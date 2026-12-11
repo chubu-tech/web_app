@@ -5,18 +5,22 @@ import {
   canOwnerQueueTransition,
   etaMinutesFor,
   isTerminal,
+  minutesToBhutanMidnight,
   orderedFor,
   orderedShopWide,
   positionOf,
   queueLockState,
   queuePreview,
   queueShopSummary,
+  queueSlotFor,
+  walkLine,
 } from "./queue-logic";
 import {
   deferredMinutesLeft,
   isDeferred,
   queueDisplayName,
   queueStatusFromWire,
+  type QueueBlock,
   type QueueEntry,
   type QueueStatus,
 } from "./types/queue";
@@ -597,5 +601,253 @@ describe("queueDisplayName", () => {
     expect(queueDisplayName({ customerName: "  Dechen  " })).toBe("Dechen");
     expect(queueDisplayName({ customerName: "   " })).toBe("Walk-in");
     expect(queueDisplayName({ customerName: null })).toBe("Walk-in");
+  });
+});
+
+/* ---------------------------------------------------------------------------
+ * The fixed day (release 1.8.0). The F-table is the literal same rows as the
+ * app's `test/queue_breaks_test.dart` and the server's
+ * `supabase/tests/queue_booking_unification_test.sql`; keep the three in step.
+ * Times are minutes from a 10:00 Bhutan "now", so local midnight is 840 away.
+ * ------------------------------------------------------------------------- */
+
+describe("walkLine — the shared F-table", () => {
+  // 10:00 Bhutan on Monday 2027-03-08.
+  const n0 = new Date(Date.UTC(2027, 2, 8, 4, 0));
+  const m = (minutes: number) => new Date(n0.getTime() + minutes * 60_000);
+  const pema = "pema";
+  const karma = "karma";
+  const b = (
+    startsIn: number,
+    minutes: number,
+    { staff = null, kind = "break", entry = null }: {
+      staff?: string | null;
+      kind?: QueueBlock["kind"];
+      entry?: string | null;
+    } = {},
+  ): QueueBlock => ({ staffMemberId: staff, startsInMinutes: startsIn, minutes, kind, entryId: entry });
+  const walk = (
+    entries: QueueEntry[],
+    blocks: QueueBlock[],
+    { staff = [pema], now = n0, dayEnd = 840 }: { staff?: string[]; now?: Date; dayEnd?: number } = {},
+  ) => walkLine({ entries, blocks, staffIds: staff, now, dayEndMinutes: dayEnd });
+
+  it("F1: a cut that would run into a 10:30 booking starts after it, at 11:00", () => {
+    const w = walk([entry("A", { staff: pema, joined: m(-10), mins: 45 })], [
+      b(30, 30, { staff: pema, kind: "booking" }),
+    ]);
+    expect(w.get("A")!.startMinutes).toBe(60);
+  });
+
+  it("F2: B waits behind A in strict queue order — no assumed skip", () => {
+    const w = walk(
+      [
+        entry("A", { staff: pema, joined: m(-10), mins: 45 }),
+        entry("B", { staff: pema, joined: m(-5), mins: 15 }),
+      ],
+      [b(30, 30, { staff: pema, kind: "booking" })],
+    );
+    expect(w.get("A")!.startMinutes).toBe(60);
+    expect(w.get("B")!.startMinutes).toBe(105);
+  });
+
+  it("F3: a 20-minute cut that fits before the booking starts now", () => {
+    const w = walk([entry("A", { staff: pema, joined: m(-10), mins: 20 })], [
+      b(30, 30, { staff: pema, kind: "booking" }),
+    ]);
+    expect(w.get("A")!.startMinutes).toBe(0);
+  });
+
+  it("F4: a checked-in appointment not yet due is its block, once", () => {
+    const q4 = entry("q4", { staff: pema, joined: m(10), mins: 30, priorityAt: m(30) });
+    const blocks = [b(30, 30, { staff: pema, kind: "booking", entry: "q4" })];
+    expect(walk([q4], blocks).has("q4")).toBe(false);
+    const slot = queueSlotFor(q4, [q4], { blocks, staffIds: [pema], now: n0, dayEndMinutes: 840 });
+    expect(slot!.startMinutes).toBe(30);
+    // Once due the server stops sending the block: an ordinary entry at the front.
+    expect(walk([q4], [], { now: m(31) }).get("q4")!.startMinutes).toBe(0);
+  });
+
+  it("F5: rigid — the second cut moves past the lunch gap, never split", () => {
+    // now = 12:30; off 13:00–14:00 and from 18:00 to midnight.
+    const w = walk(
+      [
+        entry("X", { staff: pema, joined: m(100), mins: 25 }),
+        entry("Y", { staff: pema, joined: m(110), mins: 25 }),
+      ],
+      [b(30, 60, { staff: pema, kind: "off" }), b(330, 360, { staff: pema, kind: "off" })],
+      { now: m(150), dayEnd: 690 },
+    );
+    expect(w.get("X")!.startMinutes).toBe(0);
+    expect(w.get("Y")!.startMinutes).toBe(90);
+  });
+
+  it("F6: Anyone goes to whoever can start earliest", () => {
+    const w = walk([entry("C", { joined: m(-5), mins: 30 })], [b(0, 120, { staff: pema, kind: "booking" })], {
+      staff: [pema, karma],
+    });
+    expect(w.get("C")!.staffMemberId).toBe(karma);
+    expect(w.get("C")!.startMinutes).toBe(0);
+  });
+
+  it("F7: a joiner who can't finish before the last segment ends reads Not today", () => {
+    // now = 17:15; Pema off from 18:00 until midnight (405 min away).
+    const line = [entry("X", { staff: pema, joined: m(400), mins: 30 })];
+    const blocks = [b(45, 360, { staff: pema, kind: "off" })];
+    const late = queuePreview({
+      staffId: pema, serviceMinutes: 30, line, barberCount: 1, now: m(435), blocks, staffIds: [pema],
+    });
+    expect(late.notToday).toBe(true);
+    const quick = queuePreview({
+      staffId: pema, serviceMinutes: 15, line, barberCount: 1, now: m(435), blocks, staffIds: [pema],
+    });
+    expect(quick.notToday).toBe(false);
+    expect(quick.etaMinutes).toBe(30);
+  });
+
+  it("F8: no bookings, no split hours, one barber — same as the plain estimate", () => {
+    const line = [
+      entry("S", { staff: pema, joined: m(-20), mins: 15, status: "serving", servingLeft: 13 }),
+      entry("a", { staff: pema, joined: m(-10), mins: 5 }),
+      entry("b", { joined: m(-5), mins: 5 }),
+    ];
+    const walked = etaMinutesFor(line[2], line, { now: n0, blocks: [], staffIds: [pema] });
+    const plain = etaMinutesFor(line[2], line, { barberCount: 1 });
+    expect(walked).toBe(18);
+    expect(walked).toBe(plain);
+  });
+
+  describe("the rules", () => {
+    it("a cut that runs into a break moves past it whole", () => {
+      const w = walk(
+        [
+          entry("ahead", { staff: pema, joined: m(-2), mins: 40 }),
+          entry("me", { staff: pema, joined: m(-1), mins: 20 }),
+        ],
+        [b(30, 60, { staff: pema })],
+      );
+      expect(w.get("ahead")!.startMinutes).toBe(90);
+      expect(w.get("me")!.startMinutes).toBe(130);
+    });
+
+    it("bumped entries walk behind un-bumped ones, earliest bump first (queue_front)", () => {
+      const w = walk(
+        [
+          { ...entry("late", { staff: pema, joined: m(-30), mins: 10 }), bumpedAt: m(-2) },
+          { ...entry("later", { staff: pema, joined: m(-40), mins: 10 }), bumpedAt: m(-1) },
+          entry("plain", { staff: pema, joined: m(-5), mins: 10 }),
+        ],
+        [],
+      );
+      expect(w.get("plain")!.startMinutes).toBe(0);
+      expect(w.get("late")!.startMinutes).toBe(10);
+      expect(w.get("later")!.startMinutes).toBe(20);
+    });
+
+    it("only the entry's own barber's blocks move them", () => {
+      const w = walk([entry("me", { staff: pema, joined: m(-1) })], [b(10, 60, { staff: karma })], {
+        staff: [pema, karma],
+      });
+      expect(w.get("me")!.startMinutes).toBe(0);
+    });
+
+    it("the cut in the chair is never moved, and starts the cursor", () => {
+      const w = walk(
+        [
+          entry("S", { staff: pema, joined: m(-30), status: "serving", servingLeft: 15 }),
+          entry("me", { staff: pema, joined: m(-1) }),
+        ],
+        [b(10, 30, { staff: pema })],
+      );
+      expect(w.get("me")!.startMinutes).toBe(40);
+    });
+
+    it("a barber who is off all day only takes Anyone when nobody else can", () => {
+      const off = [b(0, 840, { staff: pema, kind: "off" })];
+      const w = walk([entry("C", { joined: m(-1), mins: 30 })], off, { staff: [pema, karma] });
+      expect(w.get("C")!.staffMemberId).toBe(karma);
+      const alone = walk([entry("C", { joined: m(-1), mins: 30 })], off);
+      expect(alone.get("C")!.notToday).toBe(true);
+    });
+
+    it("ties go to the lower cursor, then the lower staff id", () => {
+      const w = walk(
+        [entry("first", { staff: karma, joined: m(-3), mins: 10 }), entry("C", { joined: m(-1), mins: 10 })],
+        [b(0, 10, { staff: pema, kind: "booking" })],
+        { staff: [pema, karma] },
+      );
+      expect(w.get("C")!.staffMemberId).toBe(pema);
+      const even = walk([entry("C", { joined: m(-1), mins: 10 })], [], { staff: [pema, karma] });
+      expect(even.get("C")!.staffMemberId).toBe(karma);
+    });
+
+    it("a seated-wait probe inside a block waits for its end", () => {
+      const s = queueShopSummary({
+        line: [], barberCount: 1, now: n0, blocks: [b(0, 25, { staff: pema })], staffIds: [pema],
+      });
+      expect(s.etaMinutes).toBe(25);
+    });
+
+    it("without blocks (an older database) the plain estimate stands", () => {
+      const line = [
+        entry("a", { staff: pema, joined: m(-2), mins: 30 }),
+        entry("me", { staff: pema, joined: m(-1), mins: 20 }),
+      ];
+      expect(etaMinutesFor(line[1], line)).toBe(30);
+      expect(etaMinutesFor(line[1], line, { blocks: null })).toBe(30);
+      expect(queuePreview({ staffId: pema, serviceMinutes: 20, line, barberCount: 1 }).notToday).toBe(false);
+      expect(
+        etaMinutesFor(line[1], line, { now: n0, blocks: [b(10, 60, { staff: pema })], staffIds: [pema] }),
+      ).toBe(100);
+    });
+
+    it("with no roster the barbers in the line and blocks stand in", () => {
+      const w = walkLine({
+        entries: [entry("me", { staff: pema, joined: m(-1) })],
+        blocks: [b(0, 15, { staff: pema })],
+        now: n0,
+        dayEndMinutes: 840,
+      });
+      expect(w.get("me")!.startMinutes).toBe(15);
+      const none = walkLine({
+        entries: [entry("a", { joined: m(-2) }), entry("b", { joined: m(-1) })],
+        blocks: [],
+        now: n0,
+        dayEndMinutes: 840,
+      });
+      expect(none.get("b")!.startMinutes).toBe(20);
+    });
+
+    it("a customer's collapsed blocks (busy, no entry id) walk exactly like a member's", () => {
+      const line = [
+        entry("q4", { staff: pema, joined: m(-20), mins: 30, priorityAt: m(30) }),
+        entry("w1", { staff: pema, joined: m(-10), mins: 45 }),
+        entry("w2", { joined: m(-5), mins: 20 }),
+      ];
+      const member = [
+        b(30, 30, { staff: pema, kind: "booking", entry: "q4" }),
+        b(120, 60, { staff: pema, kind: "booking" }),
+        b(0, 20, { staff: karma, kind: "break" }),
+      ];
+      const customer = [
+        b(30, 30, { staff: pema, kind: "busy" }),
+        b(120, 60, { staff: pema, kind: "busy" }),
+        b(0, 20, { staff: karma, kind: "break" }),
+      ];
+      const show = (w: Map<string, { staffMemberId: string | null; startMinutes: number }>) =>
+        [...w.entries()].map(([k, v]) => `${k}:${v.staffMemberId}@${v.startMinutes}`).sort().join(",");
+      const a = walk(line, member, { staff: [pema, karma] });
+      expect(show(walk(line, customer, { staff: [pema, karma] }))).toBe(show(a));
+      expect(a.has("q4")).toBe(false);
+      const opts = { staffIds: [pema, karma], now: n0, dayEndMinutes: 840 };
+      expect(queueSlotFor(line[0], line, { ...opts, blocks: customer })!.startMinutes).toBe(
+        queueSlotFor(line[0], line, { ...opts, blocks: member })!.startMinutes,
+      );
+    });
+
+    it("minutesToBhutanMidnight", () => {
+      expect(minutesToBhutanMidnight(n0)).toBe(840);
+      expect(minutesToBhutanMidnight(new Date(Date.UTC(2027, 2, 8, 17, 59)))).toBe(1);
+    });
   });
 });

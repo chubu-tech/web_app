@@ -47,7 +47,21 @@ export const QUEUE_ERROR = {
   entryNotWaiting: "P0019",
   /** `serve_entry`: that barber is already with someone. */
   barberBusy: "P0020",
+
+  /* --- the fixed day, `20261211000001` (release 1.8.0) ----------------------- */
+
+  /**
+   * `join_queue`: the walk around today's bookings, breaks and working hours
+   * can't finish this cut before midnight. For a customer that is final — book
+   * for tomorrow; a business member may add them anyway (`join_queue_anyway`).
+   */
+  fullToday: "P0041",
 } as const;
+
+/** True when `join_queue` said the shop can't fit this cut in today. */
+export function isFullToday(error: unknown): boolean {
+  return errorCode(error) === QUEUE_ERROR.fullToday;
+}
 
 /**
  * True when the customer already holds a place here.
@@ -79,6 +93,8 @@ export function joinQueueErrorMessage(error: unknown): string {
       return "Scan the shop's QR at the counter to join this queue.";
     case QUEUE_ERROR.noQueue:
       return "This shop isn't running a queue.";
+    case QUEUE_ERROR.fullToday:
+      return "Fully booked today — book for tomorrow.";
     case QUEUE_ERROR.unauthenticated:
       return "Please sign in and try again.";
     default:
