@@ -128,7 +128,36 @@ export function queueDisplayName(entry: Pick<QueueEntry, "customerName">): strin
  * A projected place in line for someone who has **not** joined yet, and the
  * shop-level summary behind the wait badge. Both come out of `queue-logic.ts`.
  */
-export type QueueProjection = { position: number; etaMinutes: number };
+/**
+ * `notToday`: with the shop's blocks known, the would-be joiner's cut can't be
+ * finished before local midnight — the same test `join_queue`'s P0041 makes.
+ * Always false without blocks.
+ */
+export type QueueProjection = { position: number; etaMinutes: number; notToday: boolean };
+
+/**
+ * A fixed block in one barber's day, from the `queue_blocks` RPC
+ * (`20261211000001_queue_fixed_blocks.sql` in the app repo), as minutes from
+ * now. `kind` is `break` (time off), `booking` (a booking nobody has checked
+ * in, or a checked-in appointment not yet due — then `entryId` names that
+ * queue entry) or `off` (not working: before opening, a lunch gap, after the
+ * last segment until midnight).
+ */
+export type QueueBlock = {
+  staffMemberId: string | null;
+  startsInMinutes: number;
+  minutes: number;
+  kind: "break" | "booking" | "off";
+  entryId: string | null;
+};
+
+/** Where `walkLine` put one entry, in minutes from now. */
+export type QueueWalkSlot = {
+  staffMemberId: string | null;
+  startMinutes: number;
+  finishMinutes: number;
+  notToday: boolean;
+};
 export type QueueShopSummary = { waiting: number; etaMinutes: number };
 
 /**

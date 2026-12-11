@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { QueueEntry } from "../types/queue";
+import type { QueueBlock, QueueEntry } from "../types/queue";
 import { toQueueEntry } from "./mappers";
 import { oneRow } from "./one-row";
 
@@ -46,6 +46,44 @@ export async function fetchActiveLine(
 }
 
 /**
+ * The shop's fixed blocks for today — bookings nobody has checked in, breaks, a
+ * checked-in appointment not yet due, and the time each barber isn't working —
+ * via `queue_blocks` (`20261211000001_queue_fixed_blocks.sql` in the app repo).
+ * `walkLine` walks the line around them so the wait agrees with the booking
+ * engine and with `join_queue`'s "fully booked today".
+ *
+ * **Null means "walk without blocks"** — the estimate this app has always shown.
+ * That is the feature detection: a database from before release 1.8.0 has no
+ * `queue_blocks` (PostgREST answers `PGRST202`, HTTP 404), and any other refusal
+ * — a signed-out visitor, a network blip — must not cost the screen its wait
+ * either. The line read reports its own failures; this one only ever refines it.
+ */
+export async function fetchQueueBlocks(
+  supabase: SupabaseClient,
+  businessId: string,
+): Promise<QueueBlock[] | null> {
+  try {
+    const { data, error } = await supabase.rpc("queue_blocks", { p_business: businessId });
+    if (error) return null;
+    return ((data ?? []) as Record<string, unknown>[]).map(toQueueBlock);
+  } catch {
+    return null;
+  }
+}
+
+/** One `queue_blocks` row. The start floors to whole minutes, as the app's parser does. */
+export function toQueueBlock(row: Record<string, unknown>): QueueBlock {
+  const kind = row.kind;
+  return {
+    staffMemberId: typeof row.staff_member_id === "string" ? row.staff_member_id : null,
+    startsInMinutes: Math.floor(Number(row.starts_in_secs ?? 0) / 60),
+    minutes: Number(row.minutes ?? 0),
+    kind: kind === "booking" || kind === "off" ? kind : "break",
+    entryId: typeof row.entry_id === "string" ? row.entry_id : null,
+  };
+}
+
+/**
  * Take a place in the line.
  *
  * **`viaQr` is always sent.** `join_queue` has two overloads and the 4-arg one
@@ -79,6 +117,39 @@ export async function joinQueue(
     p_service: serviceId,
     p_name: name,
     p_via_qr: viaQr,
+  });
+  if (error) throw error;
+  return toQueueEntry(oneRow(data, "queue RPC"));
+}
+
+/**
+ * A business member adds a walk-in the walk says can't be served before
+ * midnight — the "Add anyway" after `join_queue` answered `P0041`.
+ *
+ * A separate RPC rather than a flag on `join_queue`, because a defaulted
+ * parameter on an overloaded function is ambiguous to PostgREST (PGRST203).
+ * Member-only server-side; exists from release 1.8.0, the same release that
+ * starts raising `P0041`, so a database without it never asks for it.
+ */
+export async function joinQueueAnyway(
+  supabase: SupabaseClient,
+  {
+    businessId,
+    staffId,
+    serviceId,
+    name = null,
+  }: {
+    businessId: string;
+    staffId: string | null;
+    serviceId: string | null;
+    name?: string | null;
+  },
+): Promise<QueueEntry> {
+  const { data, error } = await supabase.rpc("join_queue_anyway", {
+    p_business: businessId,
+    p_staff: staffId,
+    p_service: serviceId,
+    p_name: name,
   });
   if (error) throw error;
   return toQueueEntry(oneRow(data, "queue RPC"));
