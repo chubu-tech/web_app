@@ -88,7 +88,7 @@ export function toQueueBlock(row: Record<string, unknown>): QueueBlock {
     staffMemberId: typeof row.staff_member_id === "string" ? row.staff_member_id : null,
     startsInMinutes: Math.floor(Number(row.starts_in_secs ?? 0) / 60),
     minutes: Number(row.minutes ?? 0),
-    kind: kind === "booking" || kind === "off" ? kind : "break",
+    kind: kind === "booking" || kind === "busy" || kind === "off" ? kind : "break",
     entryId: typeof row.entry_id === "string" ? row.entry_id : null,
   };
 }

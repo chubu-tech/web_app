@@ -422,7 +422,7 @@ export function walkLine({
     list.push(b);
     byStaff.set(b.staffMemberId, list);
   }
-  const skip = new Set(blocks.map((b) => b.entryId).filter((id): id is string => id != null));
+  const skip = new Set(queueBlockOwners(entries, blocks, now).keys());
   const line = entries
     .filter((e) => e.status === "waiting" && !skip.has(e.id))
     .sort(walkOrder(now));
@@ -469,6 +469,38 @@ export function walkLine({
 }
 
 /**
+ * Which waiting entry each checked-in-appointment block stands for. A member's
+ * `queue_blocks` names it (`entryId`); a customer's doesn't (`busy`, null
+ * entry), so the entry is found the way the server made the block: same
+ * barber, a booked time (`priorityAt`) where the block starts, within two
+ * minutes (the start is floored to whole minutes; the device clock may drift).
+ * Two bookings can't overlap on one chair, so the match is unambiguous.
+ */
+export function queueBlockOwners(
+  entries: QueueEntry[],
+  blocks: QueueBlock[],
+  now: Date = new Date(),
+): Map<string, QueueBlock> {
+  const owners = new Map<string, QueueBlock>();
+  for (const b of blocks) if (b.entryId != null) owners.set(b.entryId, b);
+  for (const b of blocks) {
+    if (b.entryId != null || b.staffMemberId == null) continue;
+    if (b.kind !== "booking" && b.kind !== "busy") continue;
+    const startsAt = now.getTime() + b.startsInMinutes * 60_000;
+    const match = entries.find(
+      (e) =>
+        e.status === "waiting" &&
+        e.priorityAt != null &&
+        e.staffMemberId === b.staffMemberId &&
+        !owners.has(e.id) &&
+        Math.abs(e.priorityAt.getTime() - startsAt) <= 120_000,
+    );
+    if (match) owners.set(match.id, b);
+  }
+  return owners;
+}
+
+/**
  * `entry`'s place in `walkLine`, or — for a checked-in appointment not yet
  * due — its own block. Null for an entry that isn't waiting.
  */
@@ -483,7 +515,8 @@ export function queueSlotFor(
   }: { blocks: QueueBlock[]; staffIds?: string[]; now?: Date; dayEndMinutes?: number },
 ): QueueWalkSlot | null {
   if (entry.status !== "waiting") return null;
-  const own = blocks.find((b) => b.entryId === entry.id);
+  const owners = queueBlockOwners(all.some((x) => x.id === entry.id) ? all : [...all, entry], blocks, now);
+  const own = owners.get(entry.id);
   if (own) {
     const dayEnd = dayEndMinutes ?? minutesToBhutanMidnight(now);
     return {

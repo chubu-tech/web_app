@@ -149,13 +149,15 @@ export type QueueProjection = { position: number; etaMinutes: number; notToday: 
  * now. `kind` is `break` (time off), `booking` (a booking nobody has checked
  * in, or a checked-in appointment not yet due — then `entryId` names that
  * queue entry) or `off` (not working: before opening, a lunch gap, after the
- * last segment until midnight).
+ * last segment until midnight). A customer or guest gets `busy` instead of
+ * `booking` and never an `entryId` — the server hides who is booked from
+ * non-members; `queueBlockOwners` keeps the walk identical.
  */
 export type QueueBlock = {
   staffMemberId: string | null;
   startsInMinutes: number;
   minutes: number;
-  kind: "break" | "booking" | "off";
+  kind: "break" | "booking" | "busy" | "off";
   entryId: string | null;
 };
 

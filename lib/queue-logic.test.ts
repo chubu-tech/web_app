@@ -818,6 +818,33 @@ describe("walkLine — the shared F-table", () => {
       expect(none.get("b")!.startMinutes).toBe(20);
     });
 
+    it("a customer's collapsed blocks (busy, no entry id) walk exactly like a member's", () => {
+      const line = [
+        entry("q4", { staff: pema, joined: m(-20), mins: 30, priorityAt: m(30) }),
+        entry("w1", { staff: pema, joined: m(-10), mins: 45 }),
+        entry("w2", { joined: m(-5), mins: 20 }),
+      ];
+      const member = [
+        b(30, 30, { staff: pema, kind: "booking", entry: "q4" }),
+        b(120, 60, { staff: pema, kind: "booking" }),
+        b(0, 20, { staff: karma, kind: "break" }),
+      ];
+      const customer = [
+        b(30, 30, { staff: pema, kind: "busy" }),
+        b(120, 60, { staff: pema, kind: "busy" }),
+        b(0, 20, { staff: karma, kind: "break" }),
+      ];
+      const show = (w: Map<string, { staffMemberId: string | null; startMinutes: number }>) =>
+        [...w.entries()].map(([k, v]) => `${k}:${v.staffMemberId}@${v.startMinutes}`).sort().join(",");
+      const a = walk(line, member, { staff: [pema, karma] });
+      expect(show(walk(line, customer, { staff: [pema, karma] }))).toBe(show(a));
+      expect(a.has("q4")).toBe(false);
+      const opts = { staffIds: [pema, karma], now: n0, dayEndMinutes: 840 };
+      expect(queueSlotFor(line[0], line, { ...opts, blocks: customer })!.startMinutes).toBe(
+        queueSlotFor(line[0], line, { ...opts, blocks: member })!.startMinutes,
+      );
+    });
+
     it("minutesToBhutanMidnight", () => {
       expect(minutesToBhutanMidnight(n0)).toBe(840);
       expect(minutesToBhutanMidnight(new Date(Date.UTC(2027, 2, 8, 17, 59)))).toBe(1);

@@ -48,6 +48,10 @@ describe("fetchQueueBlocks", () => {
     });
   });
 
+  it("keeps a customer's busy kind", () => {
+    expect(toQueueBlock({ staff_member_id: "s1", starts_in_secs: 0, minutes: 5, kind: "busy" }).kind).toBe("busy");
+  });
+
   it("an unknown kind reads as a break", () => {
     expect(toQueueBlock({ staff_member_id: "s1", starts_in_secs: 60, minutes: 5, kind: "x" }).kind)
       .toBe("break");
