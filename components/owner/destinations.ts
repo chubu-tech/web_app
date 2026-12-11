@@ -130,7 +130,6 @@ const ROW_ICONS: Record<OwnerRowIcon, typeof Icons.salon> = {
   payroll: Icons.payroll,
   tax: Icons.tax,
   premium: Icons.premium,
-  qr: Icons.qr,
 };
 
 export function rowIcon(name: OwnerRowIcon): typeof Icons.salon {

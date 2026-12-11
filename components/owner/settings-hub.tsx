@@ -90,7 +90,6 @@ export function SettingsHub({
     // The one row here that is not about the active salon — the page covers the whole
     // estate, so the count does too.
     "/business/qr": qrLine(qrReady, qrTotal),
-<<<<<<< HEAD
     /*
       An empty string, not a tier line. These three arrive as `null` when the plan does not
       include them, and the row's note is `tierNoteFor` — derived from the row's own
@@ -98,8 +97,6 @@ export function SettingsHub({
       one fact rather than two strings. Naming a tier here as well would be the second place,
       which is how a hand-written note comes to disagree with the gate it describes.
     */
-=======
->>>>>>> 1313cd262e09197e128d300d56e61e25295ec114
     "/business/clients": clientCount == null ? "" : clientsLine(clientCount),
     "/business/orders": newOrderCount == null ? "" : ordersLine(newOrderCount),
     "/business/products": products == null ? "" : productsLine(products),
