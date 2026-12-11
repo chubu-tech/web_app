@@ -122,10 +122,12 @@ export function StaffLinkCard({
   }
 
   if (pendingInvite) {
+    // A phone invite (sent from the app) has no email: show the number it went to.
+    const InviteIcon = pendingInvite.channel === "phone" ? Icons.phone : Icons.mail;
     return (
       <div>
         <div className="gap-sm flex items-start">
-          <Icons.mail
+          <InviteIcon
             className="text-muted mt-0.5 shrink-0"
             style={{ width: IconSize.xs, height: IconSize.xs }}
             aria-hidden
@@ -134,7 +136,7 @@ export function StaffLinkCard({
             {/* The address, not a name. We do not know — and must not imply — that
                 anybody holds it. */}
             <p className="text-body-sm text-ink">
-              Invite sent to <span className="font-medium">{pendingInvite.email}</span> —
+              Invite sent to <span className="font-medium">{pendingInvite.address}</span> —
               they join once they accept.
             </p>
             <p className="text-caption text-muted mt-xxs">
