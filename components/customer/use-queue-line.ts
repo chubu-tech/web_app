@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { fetchActiveLine } from "@/lib/api/queue";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchActiveLine, fetchQueueBlocks } from "@/lib/api/queue";
 import { createClient } from "@/lib/supabase/client";
-import type { QueueEntry } from "@/lib/types/queue";
+import type { QueueBlock, QueueEntry } from "@/lib/types/queue";
 import { usePollTick } from "./use-poll";
 
 /**
@@ -37,6 +37,12 @@ import { usePollTick } from "./use-poll";
  *    every render, and keeping it in a ref would mean mutating that ref during
  *    render. A plain string is a dependency the effect can hold honestly. Callers
  *    watching the *shop* rather than one place (the join form) simply omit it.
+ *
+ * It also reads the shop's **fixed blocks** (`queue_blocks`, release 1.8.0) so the
+ * wait walks around today's bookings, breaks and hours. `blocks: null` means "walk
+ * without them" — the estimate this app always showed — and is what a database
+ * from before 1.8.0 gives: the first null answer stops the hook asking again, so
+ * an old backend costs one 404 per page, not one per poll.
  */
 export function useQueueLine({
   businessId,
@@ -56,6 +62,8 @@ export function useQueueLine({
   line: QueueEntry[] | null;
   loaded: boolean;
   stopped: boolean;
+  /** Today's fixed blocks, or null to keep the plain estimate. See above. */
+  blocks: QueueBlock[] | null;
   /**
    * Re-read now, without waiting for the next tick.
    *
@@ -83,6 +91,9 @@ export function useQueueLine({
   // the same shape `tick` already is, so the two paths cannot behave differently.
   const [nonce, setNonce] = useState(0);
   const refresh = useCallback(() => setNonce((n) => n + 1), []);
+  const [blocks, setBlocks] = useState<QueueBlock[] | null>(null);
+  // Set once `queue_blocks` answers null: an older database, or a caller it refuses.
+  const blocksUnavailable = useRef(false);
 
   const halted = paused || state.stopped;
   const tick = usePollTick(intervalMs, halted);
@@ -90,7 +101,14 @@ export function useQueueLine({
   useEffect(() => {
     if (halted) return;
     let live = true;
-    fetchActiveLine(createClient(), businessId)
+    const supabase = createClient();
+    if (!blocksUnavailable.current) {
+      void fetchQueueBlocks(supabase, businessId).then((next) => {
+        if (next == null) blocksUnavailable.current = true;
+        if (live) setBlocks(next);
+      });
+    }
+    fetchActiveLine(supabase, businessId)
       .then((line) => {
         if (!live) return;
         setState({
@@ -111,7 +129,7 @@ export function useQueueLine({
     };
   }, [businessId, tick, nonce, halted, watchEntryId]);
 
-  return { ...state, refresh };
+  return { ...state, blocks, refresh };
 }
 
 function hasEntry(line: QueueEntry[], id: string): boolean {
