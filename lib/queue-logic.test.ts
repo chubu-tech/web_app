@@ -730,6 +730,20 @@ describe("walkLine — the shared F-table", () => {
       expect(w.get("me")!.startMinutes).toBe(130);
     });
 
+    it("bumped entries walk behind un-bumped ones, earliest bump first (queue_front)", () => {
+      const w = walk(
+        [
+          { ...entry("late", { staff: pema, joined: m(-30), mins: 10 }), bumpedAt: m(-2) },
+          { ...entry("later", { staff: pema, joined: m(-40), mins: 10 }), bumpedAt: m(-1) },
+          entry("plain", { staff: pema, joined: m(-5), mins: 10 }),
+        ],
+        [],
+      );
+      expect(w.get("plain")!.startMinutes).toBe(0);
+      expect(w.get("late")!.startMinutes).toBe(10);
+      expect(w.get("later")!.startMinutes).toBe(20);
+    });
+
     it("only the entry's own barber's blocks move them", () => {
       const w = walk([entry("me", { staff: pema, joined: m(-1) })], [b(10, 60, { staff: karma })], {
         staff: [pema, karma],

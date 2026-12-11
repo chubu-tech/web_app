@@ -74,6 +74,14 @@ export type QueueEntry = {
    * is the owner's own and `call_next` remains the authority on who is actually picked.
    */
   deferredSecondsLeft: number;
+  /**
+   * When the shop last bumped this entry back, or null/absent when never. The
+   * server's queue order (`private.queue_front`, `20260926000006`) puts every
+   * bumped entry behind every un-bumped one, earliest bump first. From
+   * `bumped_at` on the owner's table read, or `bumped_secs_ago` on
+   * `queue_active_line` (as now minus that — only the order matters).
+   */
+  bumpedAt?: Date | null;
   /** Only when the read joined `businesses(name)`. */
   businessName: string | null;
   /**

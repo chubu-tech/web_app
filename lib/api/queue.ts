@@ -52,23 +52,33 @@ export async function fetchActiveLine(
  * `walkLine` walks the line around them so the wait agrees with the booking
  * engine and with `join_queue`'s "fully booked today".
  *
- * **Null means "walk without blocks"** — the estimate this app has always shown.
- * That is the feature detection: a database from before release 1.8.0 has no
- * `queue_blocks` (PostgREST answers `PGRST202`, HTTP 404), and any other refusal
- * — a signed-out visitor, a network blip — must not cost the screen its wait
- * either. The line read reports its own failures; this one only ever refines it.
+ * **`blocks: null` means "walk without blocks"** — the estimate this app has
+ * always shown. Never throws: the line read reports its own failures; this one
+ * only ever refines it.
+ *
+ * `rpcMissing` is the feature detection, and the only answer worth remembering:
+ * a database from before release 1.8.0 has no `queue_blocks` (PostgREST
+ * `PGRST202`, HTTP 404), so asking again is pointless. Any other failure — a
+ * network blip, a refusal — is transient: try again on the next refresh.
  */
 export async function fetchQueueBlocks(
   supabase: SupabaseClient,
   businessId: string,
-): Promise<QueueBlock[] | null> {
+): Promise<{ blocks: QueueBlock[] | null; rpcMissing: boolean }> {
   try {
     const { data, error } = await supabase.rpc("queue_blocks", { p_business: businessId });
-    if (error) return null;
-    return ((data ?? []) as Record<string, unknown>[]).map(toQueueBlock);
+    if (error) return { blocks: null, rpcMissing: isMissingRpc(error) };
+    return { blocks: ((data ?? []) as Record<string, unknown>[]).map(toQueueBlock), rpcMissing: false };
   } catch {
-    return null;
+    return { blocks: null, rpcMissing: false };
   }
+}
+
+/** PostgREST's "no such function" — the RPC isn't deployed on this database. */
+function isMissingRpc(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const e = error as { code?: unknown; status?: unknown };
+  return e.code === "PGRST202" || e.status === 404;
 }
 
 /** One `queue_blocks` row. The start floors to whole minutes, as the app's parser does. */

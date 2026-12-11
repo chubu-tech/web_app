@@ -41,8 +41,9 @@ import { usePollTick } from "./use-poll";
  * It also reads the shop's **fixed blocks** (`queue_blocks`, release 1.8.0) so the
  * wait walks around today's bookings, breaks and hours. `blocks: null` means "walk
  * without them" — the estimate this app always showed — and is what a database
- * from before 1.8.0 gives: the first null answer stops the hook asking again, so
- * an old backend costs one 404 per page, not one per poll.
+ * from before 1.8.0 gives: a PGRST202 answer stops the hook asking again, so an
+ * old backend costs one 404 per page, not one per poll. Any other failure keeps
+ * the last good blocks and is retried on the next refresh.
  */
 export function useQueueLine({
   businessId,
@@ -92,7 +93,7 @@ export function useQueueLine({
   const [nonce, setNonce] = useState(0);
   const refresh = useCallback(() => setNonce((n) => n + 1), []);
   const [blocks, setBlocks] = useState<QueueBlock[] | null>(null);
-  // Set once `queue_blocks` answers null: an older database, or a caller it refuses.
+  // Set only when `queue_blocks` doesn't exist (PGRST202): an older database.
   const blocksUnavailable = useRef(false);
 
   const halted = paused || state.stopped;
@@ -103,9 +104,14 @@ export function useQueueLine({
     let live = true;
     const supabase = createClient();
     if (!blocksUnavailable.current) {
-      void fetchQueueBlocks(supabase, businessId).then((next) => {
-        if (next == null) blocksUnavailable.current = true;
-        if (live) setBlocks(next);
+      void fetchQueueBlocks(supabase, businessId).then(({ blocks: next, rpcMissing }) => {
+        if (rpcMissing) {
+          blocksUnavailable.current = true;
+          if (live) setBlocks(null);
+          return;
+        }
+        // A transient failure keeps the last good blocks, like the line itself.
+        if (live && next != null) setBlocks(next);
       });
     }
     fetchActiveLine(supabase, businessId)

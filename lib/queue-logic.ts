@@ -314,11 +314,11 @@ export function queueShopSummary({
 
 /**
  * The server's queue order — the five terms of `private.queue_front` since
- * `20260926000006`: stepped out last, bumped behind un-bumped (this repo does
- * not read `bumped_at`, so nobody is), an appointment that is DUE first, then
- * one timeline of booked time or arrival, then arrival. `byPriorityThenFifo`
- * above is the older class rule and still orders the position; the walk
- * needs the server's own order to agree with `queue_walk` minute for minute.
+ * `20260926000006`: stepped out last; bumped behind un-bumped, earliest bump
+ * first (`bumped_at nulls first`); an appointment that is DUE first; then one
+ * timeline of booked time or arrival; then arrival. `byPriorityThenFifo` above
+ * is the older class rule and still orders the position; the walk needs the
+ * server's own order to agree with `queue_walk` minute for minute.
  */
 function walkOrder(now: Date): (a: QueueEntry, b: QueueEntry) => number {
   const at = now.getTime();
@@ -326,6 +326,10 @@ function walkOrder(now: Date): (a: QueueEntry, b: QueueEntry) => number {
     const aHeld = isDeferred(a);
     const bHeld = isDeferred(b);
     if (aHeld !== bHeld) return aHeld ? 1 : -1;
+    const aBump = a.bumpedAt?.getTime() ?? null;
+    const bBump = b.bumpedAt?.getTime() ?? null;
+    if ((aBump == null) !== (bBump == null)) return aBump == null ? -1 : 1;
+    if (aBump != null && bBump != null && aBump !== bBump) return aBump - bBump;
     const aDue = a.priorityAt != null && at >= a.priorityAt.getTime();
     const bDue = b.priorityAt != null && at >= b.priorityAt.getTime();
     if (aDue !== bDue) return aDue ? -1 : 1;

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
+import { toQueueEntry } from "./mappers";
 import { fetchQueueBlocks, joinQueueAnyway, toQueueBlock } from "./queue";
 
 /** Just enough client for one `rpc` call. */
@@ -19,10 +20,13 @@ describe("fetchQueueBlocks", () => {
         { staff_member_id: "s2", starts_in_secs: 0, minutes: 600, kind: "off", entry_id: null },
       ],
     });
-    expect(await fetchQueueBlocks(supabase, "b1")).toEqual([
-      { staffMemberId: "s1", startsInMinutes: 1, minutes: 45, kind: "booking", entryId: "q1" },
-      { staffMemberId: "s2", startsInMinutes: 0, minutes: 600, kind: "off", entryId: null },
-    ]);
+    expect(await fetchQueueBlocks(supabase, "b1")).toEqual({
+      blocks: [
+        { staffMemberId: "s1", startsInMinutes: 1, minutes: 45, kind: "booking", entryId: "q1" },
+        { staffMemberId: "s2", startsInMinutes: 0, minutes: 600, kind: "off", entryId: null },
+      ],
+      rpcMissing: false,
+    });
     expect(rpc).toHaveBeenCalledWith("queue_blocks", { p_business: "b1" });
   });
 
@@ -30,12 +34,18 @@ describe("fetchQueueBlocks", () => {
     const { supabase } = client({
       error: { code: "PGRST202", message: "Could not find the function public.queue_blocks" },
     });
-    expect(await fetchQueueBlocks(supabase, "b1")).toBeNull();
+    expect(await fetchQueueBlocks(supabase, "b1")).toEqual({ blocks: null, rpcMissing: true });
   });
 
-  it("is null on any other refusal or a thrown fetch, never an exception", async () => {
-    expect(await fetchQueueBlocks(client({ error: { code: "42501" } }).supabase, "b1")).toBeNull();
-    expect(await fetchQueueBlocks(client(new Error("offline")).supabase, "b1")).toBeNull();
+  it("is a transient null on any other refusal or a thrown fetch, never an exception", async () => {
+    expect(await fetchQueueBlocks(client({ error: { code: "42501" } }).supabase, "b1")).toEqual({
+      blocks: null,
+      rpcMissing: false,
+    });
+    expect(await fetchQueueBlocks(client(new Error("offline")).supabase, "b1")).toEqual({
+      blocks: null,
+      rpcMissing: false,
+    });
   });
 
   it("an unknown kind reads as a break", () => {
@@ -69,5 +79,18 @@ describe("joinQueueAnyway", () => {
     await expect(
       joinQueueAnyway(supabase, { businessId: "b1", staffId: null, serviceId: null }),
     ).rejects.toMatchObject({ code: "42501" });
+  });
+});
+
+describe("toQueueEntry bumpedAt", () => {
+  const row = { id: "q", business_id: "b", status: "waiting", joined_at: "2027-03-08T04:00:00Z" };
+  it("reads bumped_at, or derives it from queue_active_line's bumped_secs_ago, else null", () => {
+    expect(toQueueEntry({ ...row, bumped_at: "2027-03-08T04:05:00Z" }).bumpedAt).toEqual(
+      new Date("2027-03-08T04:05:00Z"),
+    );
+    const before = Date.now();
+    const derived = toQueueEntry({ ...row, bumped_secs_ago: 60 }).bumpedAt!.getTime();
+    expect(derived).toBeLessThanOrEqual(before - 59_000);
+    expect(toQueueEntry(row).bumpedAt).toBeNull();
   });
 });
