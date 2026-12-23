@@ -56,3 +56,6 @@ next-env.d.ts
 # Python bytecode from the guide render scripts. `voice-guide.py` and `captions-guide.py`
 # import `render-guide.py` through `importlib`, which writes one of these next to it.
 __pycache__/
+
+# Design revamp before/after screenshots: kept local, never committed (~14 MB a set)
+docs/design-revamp/screens/
