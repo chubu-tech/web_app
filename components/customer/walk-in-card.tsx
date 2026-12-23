@@ -70,7 +70,7 @@ export function WalkInCard({
           // rather than opening a form that can only end at a wall.
           <Link
             href={`/sign-in?next=${encodeURIComponent(`/salon/${business.id}`)}`}
-            className="text-ink bg-canvas text-title hover:bg-surface-soft flex min-h-12 items-center justify-center rounded-control border-control font-medium"
+            className="border-control text-ink bg-canvas text-title hover:bg-surface-soft flex min-h-12 items-center justify-center rounded-control border font-medium"
           >
             Sign in to join the queue
           </Link>
