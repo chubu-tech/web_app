@@ -120,11 +120,11 @@ function Row({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "p-base gap-base flex w-full items-center rounded-lg border text-left",
+        "p-base gap-base flex w-full items-center rounded-control border text-left",
         "transition-colors duration-[var(--duration-fast)]",
         selected
-          ? "border-rausch-cta bg-paper"
-          : "border-hairline-soft bg-paper hover:border-border-strong",
+          ? "border-rausch bg-rausch-soft border-2"
+          : "border-control bg-canvas hover:border-ink",
       )}
     >
       <span className="shrink-0">{media}</span>
@@ -139,10 +139,10 @@ function Row({
       <span
         aria-hidden
         className={cn(
-          "shrink-0 rounded-full text-center font-medium transition-colors duration-[var(--duration-fast)]",
+          "shrink-0 rounded-control text-center font-medium transition-colors duration-[var(--duration-fast)]",
           selected
             ? "bg-rausch-cta text-on-primary grid size-11 place-items-center"
-            : "border-hairline text-ink text-title px-lg min-h-11 border leading-[2.75rem]",
+            : "border-control text-ink text-title px-lg min-h-11 border leading-[2.75rem]",
         )}
       >
         {selected ? (

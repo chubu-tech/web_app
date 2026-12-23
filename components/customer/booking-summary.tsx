@@ -100,7 +100,7 @@ export function BookingSummary({
       {/* The desktop card. `sticky` with the header's own height as the offset, so it
           settles under the fixed chrome rather than behind it. */}
       <aside className="hidden desktop:block">
-        <div className="border-hairline-soft bg-paper shadow-card p-lg sticky top-[calc(var(--header-height)+var(--spacing-lg))] rounded-lg border">
+        <div className="bg-canvas shadow-card p-lg sticky top-[calc(var(--header-height)+var(--spacing-lg))] rounded-lg">
           <Identity business={business} />
 
           {start ? <When start={start} services={services} /> : null}

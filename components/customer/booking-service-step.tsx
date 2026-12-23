@@ -194,11 +194,11 @@ function CategoryChip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "text-title px-lg min-h-11 shrink-0 rounded-full font-medium whitespace-nowrap",
+        "text-title px-lg min-h-11 shrink-0 rounded-control font-medium whitespace-nowrap",
         "transition-colors duration-[var(--duration-fast)]",
         selected
           ? "bg-ink text-on-primary"
-          : "border-hairline bg-paper text-ink hover:border-border-strong border",
+          : "border-control bg-canvas text-ink hover:border-ink border",
       )}
     >
       {label}
@@ -228,11 +228,11 @@ function ServiceRow({
       aria-pressed={selected}
       onClick={onToggle}
       className={cn(
-        "p-lg gap-base flex w-full items-center rounded-lg border text-left",
+        "p-lg gap-base flex w-full items-center rounded-control border text-left",
         "transition-colors duration-[var(--duration-fast)]",
         selected
-          ? "border-rausch-cta bg-paper"
-          : "border-hairline-soft bg-paper hover:border-border-strong",
+          ? "border-rausch bg-rausch-soft border-2"
+          : "border-control bg-canvas hover:border-ink",
       )}
     >
       <span className="min-w-0 flex-1">
@@ -253,10 +253,10 @@ function ServiceRow({
       <span
         aria-hidden
         className={cn(
-          "grid size-11 shrink-0 place-items-center rounded-full border transition-colors duration-[var(--duration-fast)]",
+          "grid size-11 shrink-0 place-items-center rounded-control border transition-colors duration-[var(--duration-fast)]",
           selected
             ? "border-rausch-cta bg-rausch-cta text-on-primary"
-            : "border-hairline text-ink",
+            : "border-control text-ink",
         )}
       >
         <Icons.add

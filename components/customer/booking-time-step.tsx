@@ -93,7 +93,7 @@ export function BookingTimeStep({
       <button
         type="button"
         onClick={onChangeStaff}
-        className="border-hairline bg-paper text-title text-ink hover:border-border-strong gap-sm mb-lg px-base inline-flex min-h-11 items-center rounded-full border font-medium"
+        className="border-control bg-canvas text-title text-ink hover:border-ink gap-sm mb-lg px-base inline-flex min-h-11 items-center rounded-control border font-medium"
       >
         {staffLabel}
         <Icons.chevronDown
@@ -218,11 +218,11 @@ export function BookingTimeStep({
                   aria-pressed={selected}
                   onClick={() => onPickSlot(slot)}
                   className={cn(
-                    "px-lg py-md flex w-full items-center rounded-lg border text-left",
+                    "px-lg py-md flex w-full items-center rounded-control border text-left",
                     "transition-colors duration-[var(--duration-fast)]",
                     selected
-                      ? "border-rausch-cta bg-paper"
-                      : "border-hairline-soft bg-paper hover:border-border-strong",
+                      ? "border-rausch bg-rausch-soft border-2"
+                      : "border-control bg-canvas hover:border-ink",
                   )}
                 >
                   <span className="text-title text-ink flex-1 font-medium tabular-nums">
@@ -285,7 +285,7 @@ function PageButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={direction === "back" ? "Earlier dates" : "Later dates"}
-      className="border-hairline text-ink hover:border-border-strong disabled:text-muted-soft grid size-11 place-items-center rounded-full border disabled:cursor-not-allowed"
+      className="border-control text-ink hover:border-ink disabled:text-muted-soft grid size-11 place-items-center rounded-full border disabled:cursor-not-allowed"
     >
       <Icon style={{ width: IconSize.sm, height: IconSize.sm }} aria-hidden />
     </button>
