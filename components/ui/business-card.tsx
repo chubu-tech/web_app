@@ -272,9 +272,9 @@ export function BusinessCard({
 }
 
 /**
- * The shell the top-left pill wears, at 92% canvas over a blur — the value
- * `FavouriteButton` already sits at on the opposite corner, so the two read as a pair
- * rather than two accidents.
+ * The shell the top-left pill wears: solid canvas with `shadow-card`, the same as
+ * `FavouriteButton` on the opposite corner, so the two read as a pair rather than two
+ * accidents.
  *
  * ## Why this is not white text on a gradient
  *
@@ -286,8 +286,8 @@ export function BusinessCard({
  * would have meant a scrim opaque enough (~82%) to stop being a gradient and start being
  * a black bar.
  *
- * Ink on 92% canvas clears it by a wide margin whatever is underneath, because at 92% the
- * photograph contributes 8% of the result.
+ * Ink on solid canvas clears it whatever is underneath, because the photograph contributes
+ * nothing to the result.
  */
 /**
  * The cover's availability pill.

@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 /**
  * A salon cover / hero banner, ported from `tho/app/lib/ui/widgets/cover_image.dart`.
  *
- * When there is no image — or the one on record fails to load — it renders a soft
- * brand-tinted gradient carrying the label's initial, so **every salon reads as
+ * When there is no image — or the one on record fails to load — it renders a flat
+ * brand tint (`palette.from`) carrying the label's initial, so **every salon reads as
  * photo-forward even before a cover is uploaded**. 4 of the 13 live salons have no
  * cover, so this is the common path, not the edge case.
  *
@@ -63,7 +63,7 @@ export type CoverImageProps = {
    * on an element around it.
    *
    * This component has no height of its own and fills itself with either a `next/image`
-   * `fill` (which is `position: absolute`) or an `h-full w-full` gradient. Both measure
+   * `fill` (which is `position: absolute`) or an `h-full w-full` tint. Both measure
    * against *this* div, so a sized grandparent is no help: five call sites wrapped it in
    * a sized `<span>` and left this div at `w × 0`, which rendered every photo-backed
    * thumbnail in the cart, the product lists, the service list and the catalogue as an

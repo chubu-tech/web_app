@@ -71,7 +71,7 @@ export function DetailTabBar({
 }
 
 /**
- * A tinted circular action with a small label under it — the Message / WhatsApp /
+ * An outlined circular action (ink glyph, `border-control` edge) with a small label under it — the Message / WhatsApp /
  * Call / Directions / Save / Share row.
  *
  * Renders as a link when `href` is given (Call, WhatsApp, Directions all leave the
