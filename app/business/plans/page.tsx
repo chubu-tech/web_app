@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Plan & billing" };
  * What this salon is on, what the other tiers cost, and how to move.
  *
  * The prices come from `lib/plans.ts` — the single place pricing lives, shared with the paywall
- * sheet, so the two cannot quote different numbers at the same owner. **Nu 399 / 699 / 1,499, and
+ * sheet, so the two cannot quote different numbers at the same owner. **Nu 999 / 2,499 / 4,499 (repriced 2026-12-09), and
  * there is no free tier**: Basic is the entry price, not a giveaway.
  *
  * The request itself, and why it exists here but not in the phone app, is documented on

@@ -115,7 +115,7 @@ It is not part of this app.
   salon owner in Thimphu should not have to decode anything.
 - **Say who pays. "Customers never pay" — and no salon plan is free.** This rule used
   to end "and Basic is free", which was wrong on the page and wrong here: upstream's
-  `plans_config.dart` states the final launch prices (**Nu 399 / 699 / 1,499** a month,
+  `plans_config.dart` states the prices (**Nu 999 / 2,499 / 4,499**, repriced 2026-12-09; launch was Nu 399 / 699 / 1,499 a month,
   set 2026-08-03) and says in as many words that **there is no free tier** — Basic is the
   entry price, not a giveaway. The page had also drifted to **Nu 799** for Growth, a price
   the product has never charged. Never describe a *salon* plan as free.

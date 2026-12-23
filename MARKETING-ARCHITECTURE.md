@@ -617,7 +617,7 @@ every width.
    product's vocabulary. If real screenshots ever do go on the page, crop the device out of
    these and drop the baked captions, or take fresh ones from the running web product.
 3. ~~**Re-check the plan prices.**~~ **Settled.** `plans_config.dart` no longer
-   flags its figures as placeholders: **Nu 399 / 699 / 1,499** are the final
+   flags its figures as placeholders: **Nu 399 / 699 / 1,499** were the launch (superseded 2026-12-09 by **Nu 999 / 2,499 / 4,499**)
    launch prices, set 2026-08-03, with no free tier. `lib/plans.ts` and
    `pricing.tiers` both carry them. The Nu 899 / 1,999 proposal in the July
    launch plan was not adopted. The app remains the source of truth.

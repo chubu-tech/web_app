@@ -543,7 +543,7 @@ export const supporter = {
 /**
  * **Prices are mirrored from `../tho/app/lib/business/plans/plans_config.dart`, never
  * set here.** That file is what a salon owner actually sees inside the app, and it is
- * explicit: the final launch prices set 2026-08-03 are **Nu 399 / 699 / 1,499** a month,
+ * explicit: the prices repriced 2026-12-09 (launch prices of 2026-08-03 were Nu 399 / 699 / 1,499) are **Nu 999 / 2,499 / 4,499** a month,
  * and **there is no free tier** — Basic is the entry price, not a giveaway, so no copy
  * anywhere may describe any *salon* plan as free. `../tho_web/lib/plans.ts` carries the
  * same three figures.
@@ -653,7 +653,7 @@ export const pricing = {
   tiers: [
     {
       name: "Basic",
-      price: "Nu 399",
+      price: "Nu 999",
       period: "/mo",
       tagline: "Get found and take bookings.",
       /*
@@ -692,7 +692,7 @@ export const pricing = {
     },
     {
       name: "Growth",
-      price: "Nu 699",
+      price: "Nu 2,499",
       period: "/mo",
       tagline: "For a full team and a full book.",
       /*
@@ -747,7 +747,7 @@ export const pricing = {
     },
     {
       name: "Pro",
-      price: "Nu 1,499",
+      price: "Nu 4,499",
       period: "/mo",
       tagline: "For busy shops with a big team.",
       /*
@@ -781,7 +781,7 @@ export const pricing = {
           credit inside the booking's own transaction.
 
           It is worth knowing why that matters on this page. Pro carried four perks at
-          Nu 1,499, one of which ("Priority placement") did not exist — which is exactly the
+          Nu 1,499 (its price before 2026-12-09), one of which ("Priority placement") did not exist — which is exactly the
           finding that got it deleted. This line is the opposite case, and the upstream
           entitlements file says so at the point of adding it: "This one ships WITH its
           implementation."
@@ -818,7 +818,7 @@ export const pricing = {
  *   the question for its subject.
  * - **The place is named in the sentence, not inferred.** An engine answering *"how do I
  *   book a salon in Bhutan"* cannot infer the country from a page it did not retrieve.
- * - **Numbers, not adjectives.** "Nu 399 a month" is citable; "affordable" is not.
+ * - **Numbers, not adjectives.** "Nu 999 a month" is citable; "affordable" is not.
  *
  * ## Two answers were removed because they were not true
  *
@@ -862,7 +862,7 @@ export const faq = [
       `AGENTS.md` requires: the hero chip, this answer, the pricing lead panel and the
       download band.
     */
-    a: "No — never. Searching salons, booking a time and joining the walk-in queue are all free for customers on THO. There is no booking fee and nothing extra to pay at the salon. Salons are the ones who pay, from Nu 399 a month.",
+    a: "No — never. Searching salons, booking a time and joining the walk-in queue are all free for customers on THO. There is no booking fee and nothing extra to pay at the salon. Salons are the ones who pay, from Nu 999 a month.",
   },
   {
     q: "What is THO?",
@@ -940,7 +940,7 @@ export const faq = [
       defaults to `pending` review. A self-served owner would land on a console with no
       salon in it." The old answer sent owners to a form that cannot serve them.
     */
-    a: "Get in touch and we will set your salon up with you — email thobhutansalons@gmail.com or message +975 17 71 65 23 on WhatsApp. We create your salon, then you add your services, prices and stylists and print the QR code for your door. Plans start at Nu 399 a month and most shops are taking bookings the same afternoon.",
+    a: "Get in touch and we will set your salon up with you — email thobhutansalons@gmail.com or message +975 17 71 65 23 on WhatsApp. We create your salon, then you add your services, prices and stylists and print the QR code for your door. Plans start at Nu 999 a month and most shops are taking bookings the same afternoon.",
   },
   {
     q: "How do salons manage their appointments and queues on THO?",
@@ -955,7 +955,7 @@ export const faq = [
       makes about them — an engine quoting this sentence must not end up telling a customer
       that any particular salon delivers.
     */
-    a: "Salon plans on THO are Nu 399, Nu 699 or Nu 1,499 a month, billed in Ngultrum. Basic gets you listed and takes online bookings with one stylist, and includes the walk-in queue with QR check-in. Growth adds unlimited stylists, automatic reminders, a client book, loyalty, products with pickup or delivery and discount codes, and reporting. Pro adds payroll, a Bhutan income-tax estimate, deposits recorded against a booking, and prepaid packs you sell up front — ten cuts paid at your counter. There is no free salon tier, and customers never pay anything.",
+    a: "Salon plans on THO are Nu 999, Nu 2,499 or Nu 4,499 a month, billed in Ngultrum. Basic gets you listed and takes online bookings with one stylist, and includes the walk-in queue with QR check-in. Growth adds unlimited stylists, automatic reminders, a client book, loyalty, products with pickup or delivery and discount codes, and reporting. Pro adds payroll, a Bhutan income-tax estimate, deposits recorded against a booking, and prepaid packs you sell up front — ten cuts paid at your counter. There is no free salon tier, and customers never pay anything.",
   },
 ] as const;
 
