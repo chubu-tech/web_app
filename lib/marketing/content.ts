@@ -257,8 +257,7 @@ export const findSalon = {
  * there is no public availability lookup.
  */
 export const search = {
-  /* No `_accent_` markers: this heading reads in one voice. The serif italic is
-     still the house style for an emphasised word elsewhere — see `pricing.title`. */
+  /* Rendered as written, in one voice; the finder does not parse `_accent_` markers. */
   title: "What do you need, and when?",
   body: "Every salon here is live on Tho. Pick what you want then book or join the queue.",
   treatment: {
@@ -406,13 +405,9 @@ export const queueSection = {
 } as const;
 
 /**
- * The owner band on the homepage.
- *
- * **`features` must stay four long.** `components/marketing/for-salons.tsx` holds
- * `ICONS = [CalendarDays, UsersRound, Users, TrendingUp]` and reads `ICONS[i]` per panel, so
- * a fifth entry here renders a panel with no icon. The shop and prepaid packs therefore
- * arrived in the `body` line and in the fourth panel's wording rather than as a fifth panel;
- * the full owner story lives on `/for-salons`, which is prose and has room for it.
+ * The owner section on the homepage: four plain points beside the demo salon's
+ * calendar. Keep it to four, so it stays one screen; the full owner story lives on
+ * `/for-salons`, which is prose and has room for it.
  */
 export const forSalons = {
   title: "Run the whole shop from one screen",
@@ -442,27 +437,25 @@ export const forSalons = {
 } as const;
 
 /**
- * The proof band, between the owner section and the price list.
+ * The live counts in the finder's fact line, under its heading.
  *
  * ## Why this is figures and not quotes
  *
- * The slot it fills is the one a landing page normally gives to testimonials, and
- * this page deliberately has none. `MARKETING-ARCHITECTURE.md` records why, under
- * "Before this goes live": *"Social proof was removed on purpose: the earlier
- * testimonials and stat figures were invented. Add them back only with real,
- * consented quotes and measured numbers."* Writing a salon owner's words for them
- * is not a design decision, and a redesign is not a licence to reopen it.
+ * The slot is the one a landing page normally gives to testimonials, and this page
+ * deliberately has none. `MARKETING-ARCHITECTURE.md` records why, under "Before this
+ * goes live": *"Social proof was removed on purpose: the earlier testimonials and stat
+ * figures were invented. Add them back only with real, consented quotes and measured
+ * numbers."* Writing a salon owner's words for them is not a design decision, and a
+ * redesign is not a licence to reopen it.
  *
- * So the band answers the same question — *is anyone actually using this?* — with
+ * So the line answers the same question — *is anyone actually using this?* — with
  * the only material that needs nobody's consent: **counts of what is already live**,
- * read from the same build-time salon index the search band runs on. Every figure is
- * derived at render from `SalonIndex`; there is no number typed into this file, and
- * there is nothing here that can drift from what the search band shows a few
- * hundred pixels above it.
+ * read from the same build-time salon index the finder searches. Every figure is
+ * derived at render (`proofLine()` in `components/marketing/proof.tsx`); there is no
+ * number typed into this file.
  *
- * The band renders **nothing at all** when the index is empty — a build that could
- * not reach the database would otherwise print four zeroes under a heading that says
- * "live right now".
+ * A count of zero is left out, and when the index is empty the finder shows its
+ * offline note instead, so the page never prints a row of zeroes.
  *
  * When there are real, consented quotes, they belong beside this — not instead of
  * it.
