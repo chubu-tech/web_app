@@ -238,7 +238,8 @@ export default function ForSalonsPage() {
         }}
       />
 
-      <header data-enter>
+      {/* The bottom room keeps the next heading off the fold of a phone. */}
+      <header data-enter className="pb-lg sm:pb-0">
         <nav aria-label="Breadcrumb" className="mb-sm">
           <ol className="text-caption text-muted gap-xxs flex items-center font-medium">
             <li>
