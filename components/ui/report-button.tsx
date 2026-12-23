@@ -35,8 +35,8 @@ export function ReportButton({
 }: ReportRef & {
   /**
    * `quiet` sits on the page. `overlay` sits on a photograph, where a muted grey has no
-   * reliable contrast — it takes a scrim and white instead, the same treatment the
-   * gallery's own "See all photos" pill uses.
+   * reliable contrast — it is a solid white circle with `shadow-card` instead, like every
+   * other control over a photograph.
    */
   variant?: "quiet" | "overlay";
   className?: string;
@@ -54,7 +54,7 @@ export function ReportButton({
           "flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-[var(--duration-fast)]",
           variant === "quiet"
             ? "text-muted-soft hover:text-error-text hover:bg-surface-soft focus-visible:outline-ink focus-visible:outline-2"
-            : "bg-canvas/85 text-ink hover:bg-canvas hover:text-error-text focus-visible:outline-ink shadow-card focus-visible:outline-2",
+            : "bg-canvas text-ink hover:text-error-text focus-visible:outline-ink shadow-card focus-visible:outline-2",
           className,
         )}
       >

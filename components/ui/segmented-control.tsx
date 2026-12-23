@@ -2,7 +2,7 @@ import { Icons, IconSize } from "./icons";
 import { cn } from "@/lib/utils";
 
 /**
- * The pill segmented control, ported from `_Segments` in
+ * The segmented control (a 12px rectangle, not a pill), ported from `_Segments` in
  * `tho/app/lib/customer/customer_home.dart:1019`. When `counts` is given each
  * segment shows its item count, so a lifecycle split (Upcoming · Completed ·
  * Cancelled) is readable without switching tabs.
