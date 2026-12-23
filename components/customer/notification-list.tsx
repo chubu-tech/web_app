@@ -426,7 +426,8 @@ function Row({
 }
 
 /**
- * TODAY / YESTERDAY / dated buckets, newest first, in **Thimphu** days.
+ * Today / Yesterday / dated ("7 Dec") buckets, newest first, in **Thimphu** days. Sentence
+ * case: the label is a heading, not a tracked eyebrow.
  *
  * The day boundary is the salon's, not the reader's: a customer in London looking at an
  * 05:00-Thimphu notification should see it filed under the day it happened in Bhutan.
@@ -444,16 +445,14 @@ function groupByDay(
     const key = thimphuDayKey(n.createdAt);
     const label =
       key === today
-        ? "TODAY"
+        ? "Today"
         : key === yesterday
-          ? "YESTERDAY"
-          : n.createdAt
-              .toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                timeZone: THIMPHU_TZ,
-              })
-              .toUpperCase();
+          ? "Yesterday"
+          : n.createdAt.toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+              timeZone: THIMPHU_TZ,
+            });
     const last = groups.at(-1);
     if (last?.label === label) last.items.push(n);
     else groups.push({ label, items: [n] });
