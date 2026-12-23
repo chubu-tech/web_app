@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Carousel } from "@/components/ui/carousel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icons, IconSize } from "@/components/ui/icons";
-import { SectionHeader } from "@/components/ui/section-header";
+import { SectionHeader, seeAllClass } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet } from "@/components/ui/sheet";
 import { CUSTOMER_HOME } from "@/lib/auth";
@@ -713,7 +713,7 @@ export function Discover({
                         type="button"
                         onClick={() => setExpanded((v) => !v)}
                         aria-expanded={expanded}
-                        className="text-caption text-rausch-cta px-sm hover:bg-rausch/10 inline-flex min-h-11 items-center justify-center rounded-full font-medium transition-colors duration-[var(--duration-fast)]"
+                        className={seeAllClass()}
                       >
                         {expanded ? "Show less" : `View all ${visible.length}`}
                       </button>
@@ -739,9 +739,7 @@ export function Discover({
               {showSections && !expanded ? (
                 <Carousel label="All salons">
                   {visible.map((b) => (
-                    <li
-                      key={b.id}
-                      className="w-[240px] shrink-0 snap-start tablet:w-[264px]">
+                    <li key={b.id} className="w-[240px] shrink-0 snap-start tablet:w-[264px]">
                       <SalonCard b={b} />
                     </li>
                   ))}
@@ -789,7 +787,7 @@ export function Discover({
               {showSections ? (
                 <Link
                   href="/salons"
-                  className="text-caption text-rausch-cta px-sm hover:bg-rausch/10 mt-base gap-xs inline-flex min-h-11 items-center rounded-full font-medium transition-colors duration-[var(--duration-fast)]"
+                  className={`${seeAllClass()} mt-base gap-xs`}
                 >
                   See all salons, sorted
                   <Icons.forward

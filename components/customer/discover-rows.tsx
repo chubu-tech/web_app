@@ -5,7 +5,7 @@ import { BusinessCard, MediaChip } from "@/components/ui/business-card";
 import { Carousel } from "@/components/ui/carousel";
 import { CoverImage } from "@/components/ui/cover-image";
 import { categoryIcon, Icons, IconSize } from "@/components/ui/icons";
-import { SectionHeader } from "@/components/ui/section-header";
+import { SectionHeader, seeAllClass } from "@/components/ui/section-header";
 import { availableLabel, type AvailableSalon } from "@/lib/available-today";
 import { formatKm } from "@/lib/discover-logic";
 import type { RankedSalon } from "@/lib/recommendations";
@@ -147,7 +147,7 @@ function SalonScroller({
           seeAllHref ? (
             <Link
               href={seeAllHref}
-              className="text-caption text-rausch-cta px-sm hover:bg-rausch/10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full font-medium transition-colors duration-[var(--duration-fast)]"
+              className={seeAllClass()}
             >
               {seeAllLabel}
             </Link>
