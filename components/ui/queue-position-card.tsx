@@ -111,7 +111,7 @@ export function QueuePositionCard({
         )}
       >
         {serving
-          ? "You're up now!"
+          ? "You're up now"
           : held
             ? "Your place is held"
             : position <= 1

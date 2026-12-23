@@ -58,10 +58,10 @@ export function ErrorState({
         message={message}
         action={
           <div className="gap-sm flex flex-col items-center">
-            {/* The kit's button, with this card's pill shape over it. It was hand-rolled
+            {/* The kit's button, as it is. It was hand-rolled
                 here, which is how it came to be the one filled control in the app with no
                 press feedback at all. */}
-            <Button onClick={retry} className="px-lg rounded-full">
+            <Button onClick={retry} className="px-lg">
               Try again
             </Button>
             {digest ? (

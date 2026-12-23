@@ -226,14 +226,14 @@ export function IdleTimeout({
               <button
                 type="button"
                 onClick={() => bumpRef.current(true)}
-                className="bg-rausch-cta text-on-primary text-title hover:bg-rausch-cta-pressed px-lg inline-flex min-h-11 items-center rounded-full font-medium"
+                className="bg-rausch-cta text-on-primary text-title hover:bg-rausch-cta-pressed px-lg inline-flex min-h-11 items-center rounded-control font-medium"
               >
                 Stay signed in
               </button>
               <button
                 type="button"
                 onClick={() => signOutRef.current()}
-                className="text-title text-muted hover:text-ink px-md inline-flex min-h-11 items-center rounded-full font-medium"
+                className="text-title text-muted hover:text-ink px-md inline-flex min-h-11 items-center rounded-control font-medium"
               >
                 Sign out
               </button>

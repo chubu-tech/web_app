@@ -11,11 +11,8 @@ import { cn } from "@/lib/utils";
  *
  * ## Where this departs from upstream, deliberately
  *
- * The Dart pairs `AppShadows.card` with a hairline border. **That is the ghost card** —
- * `card`'s first layer is a zero-blur 1px spread standing in for a hairline, so a bordered
- * surface using it draws its edge twice. `AppShadows.raised` exists precisely for the case
- * where a surface genuinely needs an edge (no spread layer, so it composes), and this is that
- * case. Same weight on the page, one edge.
+ * The Dart pairs `AppShadows.card` with a hairline border, which draws the edge twice (the
+ * ghost card). Here the card is the hairline border alone: one edge, no shadow.
  *
  * No `"use client"`: a card is markup, and the settings screens that want it are server
  * components until something in them needs a handler.
@@ -41,7 +38,7 @@ export function SectionCard({
 }) {
   return (
     <section
-      className={cn("border-hairline bg-canvas shadow-raised p-base rounded-md border", className)}
+      className={cn("border-hairline bg-canvas p-base rounded-md border", className)}
     >
       {title ? (
         <header className="mb-md">

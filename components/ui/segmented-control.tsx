@@ -40,7 +40,7 @@ export function SegmentedControl({
     <div
       role="tablist"
       aria-label={label}
-      className={cn("bg-surface-soft p-xs flex rounded-full", className)}
+      className={cn("bg-surface-soft p-xs rounded-control flex", className)}
     >
       {labels.map((text, i) => {
         const active = i === index;
@@ -52,7 +52,7 @@ export function SegmentedControl({
             aria-selected={active}
             onClick={() => onChange(i)}
             className={cn(
-              "text-caption px-sm flex h-10 flex-1 items-center justify-center gap-1 rounded-full font-medium",
+              "text-caption px-sm flex h-10 flex-1 items-center justify-center gap-1 rounded-sm font-medium",
               "transition-colors duration-[var(--duration-base)]",
               active ? "bg-canvas text-ink shadow-card" : "text-muted hover:text-ink",
             )}
