@@ -45,9 +45,7 @@ export default async function SignInPage({
           {endedMessage}
         </p>
       ) : null}
-      <p className="text-body-md text-muted mb-lg text-center">
-        Sign in to book and manage appointments.
-      </p>
+      {/* The intro line is AuthForm's: it changes with the form. */}
       <AuthForm mode="sign-in" next={target} />
     </>
   );

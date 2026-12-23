@@ -27,6 +27,18 @@ describe("AuthForm", () => {
     expect(html).not.toContain("Your name");
   });
 
+  // QA 2026-12-23: /sign-up in email mode kept "Create an account…" above a sign-in-only form.
+  it("the intro matches the form: create on the phone form, sign in on the email one", () => {
+    const phone = renderToStaticMarkup(<AuthForm mode="sign-up" next="/discover" />);
+    expect(phone).toContain("Create an account to book appointments, or to run your salon.");
+    const email = renderToStaticMarkup(<AuthForm mode="sign-up" next="/discover" initialMethod="email" />);
+    expect(email).not.toMatch(/Create an account/);
+    expect(email).toContain("Sign in with the email and password on your account.");
+    expect(email).toContain('type="email"');
+    const signIn = renderToStaticMarkup(<AuthForm mode="sign-in" next="/discover" />);
+    expect(signIn).toContain("Sign in to book and manage appointments.");
+  });
+
   it("no email sign-up path renders anywhere", () => {
     for (const mode of ["sign-in", "sign-up"] as const) {
       const html = renderToStaticMarkup(<AuthForm mode={mode} next="/discover" />);

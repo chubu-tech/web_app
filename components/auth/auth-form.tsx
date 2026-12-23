@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { emailError, nameError, signInPasswordError } from "@/lib/credentials";
 import {
   browserInstallId,
+  passwordResetErrorMessage,
   sendPasswordReset,
   sendPhoneCode,
   signInWithEmail,
@@ -48,12 +49,15 @@ import {
 export function AuthForm({
   mode,
   next,
+  initialMethod = "phone",
 }: {
   mode: "sign-in" | "sign-up";
   next: string;
+  /** Which form shows first. The pages always open on the phone form. */
+  initialMethod?: "phone" | "email";
 }) {
   const router = useRouter();
-  const [method, setMethod] = useState<"phone" | "email">("phone");
+  const [method, setMethod] = useState<"phone" | "email">(initialMethod);
   const [fullName, setFullName] = useState("");
   const [nameProblem, setNameProblem] = useState<string | null>(null);
   const [role, setRole] = useState<SignUpRole>("customer");
@@ -64,6 +68,21 @@ export function AuthForm({
 
   return (
     <div className="gap-base flex flex-col">
+      {/*
+        The intro follows the form under it. "Use email instead" is sign-in only, so on
+        /sign-up the "Create an account…" line would sit above a form that can't create one
+        (QA 2026-12-23). The app says only "to book appointments" on sign-up, because on a
+        phone the role cards are the next thing your eye lands on; on the web this line is
+        what a marketing-site visitor reads before deciding the page is not for them, so it
+        names both.
+      */}
+      <p className="text-body-md text-muted mb-sm text-center">
+        {method === "email"
+          ? "Sign in with the email and password on your account."
+          : signUp
+            ? "Create an account to book appointments, or to run your salon."
+            : "Sign in to book and manage appointments."}
+      </p>
       {method === "phone" ? (
         <>
           <PhoneOtpForm
@@ -213,7 +232,7 @@ export function EmailSignInForm({ onSignedIn }: { onSignedIn: () => Promise<void
       await sendPasswordReset(createClient(), email);
       setInfo("Check your email for a reset link");
     } catch (caught) {
-      setError(friendlyAuthError(caught));
+      setError(passwordResetErrorMessage(caught));
     } finally {
       setBusy(false);
     }
