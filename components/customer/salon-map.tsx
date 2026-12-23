@@ -41,6 +41,15 @@ const ZOOM = 13;
 
 const BUBBLE = 44;
 const BUBBLE_SELECTED = 56;
+/** The rating tag under a bubble: its height, the gap above it and the widest it gets. */
+const TAG_HEIGHT = 20;
+const TAG_GAP = 3;
+const TAG_WIDTH = 52;
+
+/** "4.8" or "New" when there is no rating yet. */
+function ratingLabel(b: Business): string {
+  return b.avgRating == null ? "New" : b.avgRating.toFixed(1);
+}
 
 /** Escape a value going into an HTML string. Only the initial and a URL do. */
 function esc(value: string): string {
@@ -53,13 +62,13 @@ function esc(value: string): string {
 }
 
 /**
- * A salon bubble: the seeded gradient and its initial as the base layer, the cover
+ * A salon bubble: a flat seeded fill and its initial as the base layer, the cover
  * photo over it.
  *
  * The photo is a plain `<img alt="">` on top rather than a `background-image`, and that
  * ordering is the fallback: a background would hide the initial whenever it loaded,
  * while a failed `<img>` with an empty alt renders nothing at all and simply reveals
- * the gradient underneath. Same outcome as `CoverImage`'s `onError`, with no
+ * the fill underneath. Same outcome as `CoverImage`'s `onError`, with no
  * JavaScript in an injected string.
  */
 function bubbleIcon(business: Business, selected: boolean): L.DivIcon {
@@ -70,18 +79,30 @@ function bubbleIcon(business: Business, selected: boolean): L.DivIcon {
     ? `<img src="${esc(business.coverUrl)}" alt="" ` +
       `style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />`
     : "";
+  const rating = ratingLabel(business);
+  const star =
+    business.avgRating == null
+      ? ""
+      : `<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true" ` +
+        `style="fill:var(--color-star);flex:none"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 ` +
+        `1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>`;
+  const width = Math.max(size, TAG_WIDTH);
 
   return L.divIcon({
     // No default class: `leaflet-div-icon` paints a white box with a border.
     className: "",
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
+    iconSize: [width, size + TAG_GAP + TAG_HEIGHT],
+    // The bubble's centre sits on the coordinate; the tag hangs below it.
+    iconAnchor: [width / 2, size / 2],
     html:
+      `<div class="salon-pin" style="width:${width}px">` +
       `<div class="salon-bubble" style="` +
       `width:${size}px;height:${size}px;border:3px solid ${ring};` +
-      `background:linear-gradient(135deg,${palette.from},${palette.to});` +
+      `background:${palette.from};` +
       `font-size:${Math.round(size * 0.34)}px">` +
-      `<span>${esc(monogramInitial(business.name))}</span>${photo}</div>`,
+      `<span>${esc(monogramInitial(business.name))}</span>${photo}</div>` +
+      `<span class="salon-pin-tag${selected ? " is-selected" : ""}">` +
+      `${star}${esc(rating)}</span></div>`,
   });
 }
 
@@ -168,7 +189,7 @@ export function SalonMap({ salons, center, selectedId, onSelect, onClear }: Salo
             // without this the one you just picked can be hidden by the other.
             zIndexOffset={b.id === selectedId ? 1000 : 0}
             eventHandlers={{ click: () => onSelect(b.id) }}
-            alt={b.name}
+            alt={b.avgRating == null ? `${b.name}, new` : `${b.name}, rated ${ratingLabel(b)}`}
           />
         ) : null,
       )}
