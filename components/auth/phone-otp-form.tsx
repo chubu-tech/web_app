@@ -152,8 +152,9 @@ export function PhoneOtpForm({
       return;
     }
     if (captchaFailure.current) {
-      // The widget already failed; say so now, and let it try again for the next press.
-      captchaFailure.current = null;
+      // The widget already failed; say so now, and ask it to try again. The failure is only
+      // forgotten when a token arrives, so a permanent one (no site key, a blocked script)
+      // keeps answering at once instead of waiting out the timer.
       turnstile.current?.reset();
       setBusy(false);
       setError(C_CAPTCHA);
