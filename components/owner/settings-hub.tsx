@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VerifyMobileRow } from "@/components/auth/add-phone";
 import { DeleteAccountCard } from "@/components/auth/delete-account";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { rowIcon } from "@/components/owner/destinations";
@@ -38,6 +39,7 @@ import { planTierFor } from "@/lib/plans";
  *   again and file a duplicate that also cannot be withdrawn.
  */
 export function SettingsHub({
+  mobile,
   business,
   services,
   staff,
@@ -54,6 +56,8 @@ export function SettingsHub({
   qrReady,
   qrTotal,
 }: {
+  /** The owner's verified mobile for display, or null — the "Mobile number · Verify" row. */
+  mobile: string | null;
   business: Business;
   services: ServiceItem[];
   staff: StaffMember[];
@@ -144,6 +148,9 @@ export function SettingsHub({
       */}
       <div className="border-hairline-soft mt-xl pt-lg border-t">
         <SectionHeader title="Account" />
+        <div className="border-hairline-soft mb-base rounded-md border">
+          <VerifyMobileRow phone={mobile} />
+        </div>
         <p className="text-body-sm text-muted mb-base">
           Signing out ends the session on this device and forgets which salon you were
           looking at. Your salon, your bookings and your team are untouched.

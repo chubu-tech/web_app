@@ -15,6 +15,8 @@ import { fetchServices, fetchStaff } from "@/lib/api/salon";
 import { offerVisibility } from "@/lib/analytics";
 import { hasFeature } from "@/lib/entitlements";
 import { getOwnerContext } from "@/lib/owner/context";
+import { verifiedPhoneOf } from "@/lib/phone-prompt";
+import { getAccount } from "@/lib/session";
 import { posterBlockReason } from "@/lib/poster";
 import { createClient } from "@/lib/supabase/server";
 
@@ -76,6 +78,7 @@ export default async function OwnerSettingsPage() {
 
   return (
     <SettingsHub
+      mobile={verifiedPhoneOf((await getAccount()).user)}
       business={active}
       services={services}
       staff={staff}

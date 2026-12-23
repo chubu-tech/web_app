@@ -3,11 +3,13 @@ import Link from "next/link";
 import { readySecondary } from "@/components/customer/destinations";
 import { ProfileEditor } from "@/components/customer/profile-editor";
 import { DeleteAccountCard } from "@/components/auth/delete-account";
+import { VerifyMobileRow } from "@/components/auth/add-phone";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icons, IconSize } from "@/components/ui/icons";
 import { fetchMyProfile } from "@/lib/api/profile";
+import { verifiedPhoneOf } from "@/lib/phone-prompt";
 import { getAccount } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { THIMPHU_TZ } from "@/lib/time";
@@ -87,6 +89,16 @@ export default async function ProfilePage() {
         }}
         email={account.user.email ?? null}
       />
+
+      {/*
+        How this account signs in. The mobile row is first because it is the sign-in now
+        (1.9.0): a verified number, or "Verify" for an email account that has none — the same
+        flow as the add-a-phone sheet. A phone-only account has no email, so the email fact
+        below simply isn't there and the number is what identifies it.
+      */}
+      <div className="mt-lg border-hairline-soft rounded-md border">
+        <VerifyMobileRow phone={verifiedPhoneOf(account.user)} />
+      </div>
 
       <dl className="mt-lg border-hairline-soft divide-hairline-soft divide-y rounded-md border">
         {account.user.email ? (
