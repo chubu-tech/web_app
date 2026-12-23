@@ -81,3 +81,11 @@ describe("friendlyAuthError", () => {
     expect(friendlyAuthError(null)).toBe("Something went wrong. Please try again.");
   });
 });
+
+describe("friendlyAuthError — phone-first sign-up (1.9.0)", () => {
+  it("shows the server's email sign-up refusal as it is", () => {
+    const message =
+      "Sign-up with email is closed. Create your account with your mobile number in the Tho app.";
+    expect(friendlyAuthError({ status: 403, message })).toBe(message);
+  });
+});

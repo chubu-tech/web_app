@@ -210,6 +210,12 @@ export function friendlyAuthError(error: unknown): string {
       : error,
   ).toLowerCase();
 
+  // The Before User Created hook's refusal (1.9.0): sign-up is phone-only now. The contract
+  // says to show the server's sentence as it is — it already says what to do instead.
+  if (s.includes("sign-up with email is closed")) {
+    return "Sign-up with email is closed. Create your account with your mobile number in the Tho app.";
+  }
+
   if (
     s.includes("already registered") ||
     s.includes("already been registered") ||

@@ -5,44 +5,45 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icons, IconSize } from "@/components/ui/icons";
+import { FormNote, PhoneOtpForm } from "@/components/auth/phone-otp-form";
 import { friendlyAuthError, homeForRole, type Role } from "@/lib/auth";
 import { DEFAULT_NEXT, safeNext } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/client";
 import { Field, FieldIcon } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
+import { emailError, nameError, signInPasswordError } from "@/lib/credentials";
 import {
-  emailError,
-  nameError,
-  newPasswordError,
-  signInPasswordError,
-} from "@/lib/credentials";
+  browserInstallId,
+  sendPasswordReset,
+  sendPhoneCode,
+  signInWithEmail,
+  verifyPhoneCode,
+} from "@/lib/phone-auth";
 
 /**
- * Email and password sign-in / sign-up, ported from
- * `tho/app/lib/auth/email_sign_in_screen.dart`.
+ * Sign in and create an account — **phone first** (Tho 1.9.0, spec 2026-12-23 §5), ported
+ * from `tho/app/lib/auth/email_sign_in_screen.dart`.
  *
- * A **route**, not a sheet, unlike the guest wall: this is where a returning
- * customer arrives deliberately, so it has to be bookmarkable, survive a refresh,
- * work with a password manager, and give the confirmation email somewhere to land.
- * The guest wall stays a sheet because its job is the opposite — never lose the
- * half-finished booking behind it.
+ * - **Create account is phone-only.** Name, the Customer/Business choice, a Bhutan mobile,
+ *   Turnstile, then the 8-digit code. There is no email sign-up anywhere any more, and the
+ *   server refuses one too (the Before User Created hook).
+ * - **Sign in** opens on the phone form. Existing email accounts get in behind
+ *   "Use email instead": email + password, **sign in only**, with "Forgot password?" sending a
+ *   reset link to `/reset-password` (D20). After an email sign-in they are asked to add a phone
+ *   (`components/auth/add-phone.tsx`).
  *
- * **The dev quick-login chips** (`email_sign_in_screen.dart:396`) are the one thing
- * deliberately not ported: they are `kDebugMode`-gated in Flutter, and a bundled seed
- * password has no safe equivalent on a public website.
+ * A **route**, not a sheet, unlike the guest wall: this is where a returning customer arrives
+ * deliberately, so it has to be bookmarkable, survive a refresh and work with a password
+ * manager.
  *
- * **The Customer/Business toggle is ported** (`_RoleToggle`,
- * `email_sign_in_screen.dart:384`). It was left out while the only way to be an owner
- * here was for an operator to create the account *and* the salon together — a
- * self-served owner would have landed on a console with no salon in it. 3b built
- * `/business/new` and `NoSalonYet`, so that is no longer true: an owner who signs up
- * here is walked straight into adding their shop.
+ * **The Customer/Business toggle stays on the phone form.** Choosing "Business" promises a
+ * console, never a listing, and nothing here grants anything: `handle_new_user` whitelists
+ * `customer | staff | owner` from the metadata, the role is a routing hint, and a salon
+ * created afterwards still opens `pending` review. The metadata is the app's exactly
+ * (`Api.sendPhoneCode`), so both clients provision the same profile.
  *
- * Choosing "Business" promises a console, never a listing, and nothing here grants
- * anything. `handle_new_user` whitelists `customer | staff | owner` from the metadata
- * before writing the profile and says in its own comment that role is a routing hint;
- * authority is `businesses.owner_id` and RLS, and a salon created this way still opens
- * `pending` review.
+ * **The dev quick-login chips** (`email_sign_in_screen.dart:396`) are deliberately not
+ * ported: a bundled seed password has no safe equivalent on a public website.
  */
 export function AuthForm({
   mode,
@@ -52,184 +53,94 @@ export function AuthForm({
   next: string;
 }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [method, setMethod] = useState<"phone" | "email">("phone");
   const [fullName, setFullName] = useState("");
+  const [nameProblem, setNameProblem] = useState<string | null>(null);
   const [role, setRole] = useState<SignUpRole>("customer");
-  const [reveal, setReveal] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
-  /*
-    **Per field, and all judged in one pass.** A form with three problems reports three, and
-    each message names the field it belongs to rather than putting one line at the foot of the
-    page about a field the person has already scrolled past.
-  */
-  const [fieldErrors, setFieldErrors] = useState<{
-    name?: string | null;
-    email?: string | null;
-    password?: string | null;
-  }>({});
+  const [onCodeStep, setOnCodeStep] = useState(false);
 
   const signUp = mode === "sign-up";
   const target = safeNext(next);
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-
-    /*
-      Judged here rather than left to the server, because the server answers about the
-      *request*: `a@` comes back as "Unable to validate email address: invalid format", which
-      says nothing about what to type instead. `lib/credentials.ts` is the one place these
-      rules live, and it is shared with the guest wall.
-
-      **The password rule differs by mode, and that is not an oversight.** Sign-up applies the
-      8-character rule; sign-in checks only that the box is filled. Somebody who set a
-      6-character password before that rule existed still has to be able to get in, and
-      telling them their correct password is too short would be a lie about why they cannot.
-    */
-    const problems = {
-      name: signUp ? nameError(fullName) : null,
-      email: emailError(email),
-      password: signUp ? newPasswordError(password) : signInPasswordError(password),
-    };
-    setFieldErrors(problems);
-    if (problems.name || problems.email || problems.password) {
-      setError(null);
-      setInfo(null);
-      return;
-    }
-
-    setBusy(true);
-    setError(null);
-    setInfo(null);
-
-    const supabase = createClient();
-    try {
-      if (signUp) {
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            // `handle_new_user` reads these to provision the profile row, which is
-            // why the role travels as auth metadata rather than being written after.
-            data: { full_name: fullName.trim() || null, role },
-            emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(target)}`,
-          },
-        });
-        if (signUpError) throw signUpError;
-
-        // With "Confirm email" on — which this project has — sign-up returns no
-        // session. Say what actually has to happen next rather than claiming
-        // success and landing them somewhere that still treats them as a stranger.
-        if (!data.session) {
-          setBusy(false);
-          // An owner's next step is not a customer's — they have a shop to add before
-          // the console has anything in it — and this note is the last thing they read
-          // before leaving for their inbox.
-          const then = role === "owner" ? " to add your salon" : "";
-          setInfo(`Account created. Check ${email.trim()} to confirm, then sign in${then}.`);
-          return;
-        }
-      } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (signInError) throw signInError;
-      }
-
-      await landAfterAuth(router, target);
-    } catch (caught) {
-      setBusy(false);
-      setError(friendlyAuthError(caught));
-    }
-  }
-
   return (
-    <form onSubmit={submit} className="gap-base flex flex-col">
-      {signUp ? (
-        <Field
-          label="Your name"
-          value={fullName}
-          onChange={(v) => {
-            setFullName(v);
-            if (fieldErrors.name) setFieldErrors((e) => ({ ...e, name: null }));
-          }}
-          error={fieldErrors.name}
-          autoComplete="name"
-          prefix={<FieldIcon icon={Icons.person} />}
-        />
-      ) : null}
-
-      <Field
-        label="Email"
-        type="email"
-        value={email}
-        onChange={(v) => {
-          setEmail(v);
-          if (fieldErrors.email) setFieldErrors((e) => ({ ...e, email: null }));
-        }}
-        error={fieldErrors.email}
-        autoComplete="email"
-        placeholder="you@example.com"
-        required
-        prefix={<FieldIcon icon={Icons.mail} />}
-      />
-
-      <Field
-        label="Password"
-        type={reveal ? "text" : "password"}
-        value={password}
-        onChange={(v) => {
-          setPassword(v);
-          if (fieldErrors.password) setFieldErrors((e) => ({ ...e, password: null }));
-        }}
-        error={fieldErrors.password}
-        autoComplete={signUp ? "new-password" : "current-password"}
-        // States the whole rule up front rather than letting somebody discover the letter and
-        // the digit one refusal at a time.
-        hint={signUp ? "At least 8 characters, with a letter and a number" : undefined}
-        required
-        prefix={<FieldIcon icon={Icons.locked} />}
-        suffix={
+    <div className="gap-base flex flex-col">
+      {method === "phone" ? (
+        <>
+          <PhoneOtpForm
+            onCodeStepChanged={setOnCodeStep}
+            beforeSend={() => {
+              if (!signUp) return true;
+              const problem = nameError(fullName);
+              setNameProblem(problem);
+              return problem == null;
+            }}
+            fields={
+              signUp ? (
+                <>
+                  <Field
+                    label="Your name"
+                    value={fullName}
+                    onChange={(v) => {
+                      setFullName(v);
+                      if (nameProblem) setNameProblem(null);
+                    }}
+                    error={nameProblem}
+                    autoComplete="name"
+                    prefix={<FieldIcon icon={Icons.person} />}
+                  />
+                  <RolePicker value={role} onChange={setRole} />
+                </>
+              ) : null
+            }
+            onSend={(phone, captchaToken) =>
+              sendPhoneCode(createClient(), {
+                phone,
+                captchaToken,
+                installId: browserInstallId(),
+                createAccount: signUp,
+                fullName: signUp ? fullName : undefined,
+                role,
+              })
+            }
+            onVerify={async (phone, code) => {
+              await verifyPhoneCode(createClient(), phone, code, signUp ? fullName : undefined);
+              await landAfterAuth(router, target);
+            }}
+          />
+          {onCodeStep ? null : (
+            <button
+              type="button"
+              onClick={() => setMethod("email")}
+              className="text-body-sm text-muted hover:text-ink self-center underline"
+            >
+              Use email instead
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <EmailSignInForm onSignedIn={() => landAfterAuth(router, target)} />
           <button
             type="button"
-            onClick={() => setReveal((r) => !r)}
-            aria-label={reveal ? "Hide password" : "Show password"}
-            className="text-muted hover:text-ink flex size-12 items-center justify-center rounded-full"
+            onClick={() => setMethod("phone")}
+            className="text-body-sm text-muted hover:text-ink self-center underline"
           >
-            {reveal ? (
-              <Icons.hidden style={{ width: IconSize.sm, height: IconSize.sm }} aria-hidden />
-            ) : (
-              <Icons.visible style={{ width: IconSize.sm, height: IconSize.sm }} aria-hidden />
-            )}
+            Use your mobile number instead
           </button>
-        }
-      />
+        </>
+      )}
 
-      {signUp ? <RolePicker value={role} onChange={setRole} /> : null}
-
-      {error ? <Note kind="error">{error}</Note> : null}
-      {info ? <Note kind="success">{info}</Note> : null}
-
-      {/* `shadow-cta-glow` is the one place in the product that shadow appears: this form has
-          exactly one action, and on a white page under the warm wash the glow is what says
-          so. See the utility's own note in `globals.css` for why it is not for a button
-          among buttons. */}
-      <Button type="submit" busy={busy} fullWidth className="mt-sm shadow-cta-glow">
-        {signUp ? "Create account" : "Sign in"}
-      </Button>
-
-      <p className="text-body-sm text-muted text-center">
-        {signUp ? "Already have an account? " : "New here? "}
-        <Link
-          href={`/${signUp ? "sign-in" : "sign-up"}?next=${encodeURIComponent(target)}`}
-          className="text-rausch-cta font-medium underline"
-        >
-          {signUp ? "Sign in" : "Create one"}
-        </Link>
-      </p>
+      {onCodeStep ? null : (
+        <p className="text-body-sm text-muted text-center">
+          {signUp ? "Already have an account? " : "New here? "}
+          <Link
+            href={`/${signUp ? "sign-in" : "sign-up"}?next=${encodeURIComponent(target)}`}
+            className="text-rausch-cta font-medium underline"
+          >
+            {signUp ? "Sign in" : "Create one"}
+          </Link>
+        </p>
+      )}
 
       {/* An account is only needed to commit to something. Anyone can look around
           first — a wall in front of the salon list asks for commitment before
@@ -249,6 +160,123 @@ export function AuthForm({
         Look around freely. You only need an account to book, join a queue or message
         a salon.
       </p>
+    </div>
+  );
+}
+
+/**
+ * Email + password, **sign in only** — for accounts made before sign-up went phone-only.
+ *
+ * The password rule is "filled in", never the new-password rule: somebody who set a
+ * 6-character password years ago still has to be able to get in.
+ *
+ * "Forgot password?" needs only the email: an empty one is a field error and no call.
+ */
+export function EmailSignInForm({ onSignedIn }: { onSignedIn: () => Promise<void> | void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [reveal, setReveal] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string | null;
+    password?: string | null;
+  }>({});
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const problems = { email: emailError(email), password: signInPasswordError(password) };
+    setFieldErrors(problems);
+    setError(null);
+    setInfo(null);
+    if (problems.email || problems.password) return;
+
+    setBusy(true);
+    try {
+      await signInWithEmail(createClient(), email, password);
+      await onSignedIn();
+    } catch (caught) {
+      setBusy(false);
+      setError(friendlyAuthError(caught));
+    }
+  }
+
+  async function forgot() {
+    const problem = emailError(email);
+    setFieldErrors({ email: problem });
+    setError(null);
+    setInfo(null);
+    if (problem) return;
+    setBusy(true);
+    try {
+      await sendPasswordReset(createClient(), email);
+      setInfo("Check your email for a reset link");
+    } catch (caught) {
+      setError(friendlyAuthError(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="gap-base flex flex-col" noValidate>
+      <Field
+        label="Email"
+        type="email"
+        value={email}
+        onChange={(v) => {
+          setEmail(v);
+          if (fieldErrors.email) setFieldErrors((e) => ({ ...e, email: null }));
+        }}
+        error={fieldErrors.email}
+        autoComplete="email"
+        placeholder="you@example.com"
+        prefix={<FieldIcon icon={Icons.mail} />}
+      />
+
+      <Field
+        label="Password"
+        type={reveal ? "text" : "password"}
+        value={password}
+        onChange={(v) => {
+          setPassword(v);
+          if (fieldErrors.password) setFieldErrors((e) => ({ ...e, password: null }));
+        }}
+        error={fieldErrors.password}
+        autoComplete="current-password"
+        prefix={<FieldIcon icon={Icons.locked} />}
+        suffix={
+          <button
+            type="button"
+            onClick={() => setReveal((r) => !r)}
+            aria-label={reveal ? "Hide password" : "Show password"}
+            className="text-muted hover:text-ink flex size-12 items-center justify-center rounded-full"
+          >
+            {reveal ? (
+              <Icons.hidden style={{ width: IconSize.sm, height: IconSize.sm }} aria-hidden />
+            ) : (
+              <Icons.visible style={{ width: IconSize.sm, height: IconSize.sm }} aria-hidden />
+            )}
+          </button>
+        }
+      />
+
+      <button
+        type="button"
+        onClick={() => void forgot()}
+        disabled={busy}
+        className="text-body-sm text-rausch-cta self-end font-medium underline"
+      >
+        Forgot password?
+      </button>
+
+      {error ? <FormNote kind="error">{error}</FormNote> : null}
+      {info ? <FormNote kind="success">{info}</FormNote> : null}
+
+      <Button type="submit" busy={busy} fullWidth className="mt-sm shadow-cta-glow">
+        Sign in
+      </Button>
     </form>
   );
 }
@@ -368,33 +396,5 @@ function RolePicker({
         })}
       </div>
     </fieldset>
-  );
-}
-
-function Note({
-  kind,
-  children,
-}: {
-  kind: "error" | "success";
-  children: React.ReactNode;
-}) {
-  const Icon = kind === "error" ? Icons.error : Icons.info;
-  return (
-    <p
-      role={kind === "error" ? "alert" : "status"}
-      className={cn(
-        "text-body-sm p-md gap-sm flex items-start rounded-sm",
-        kind === "error"
-          ? "bg-error-soft text-error-text"
-          : "bg-success-soft text-success-text",
-      )}
-    >
-      <Icon
-        className="mt-0.5 shrink-0"
-        style={{ width: IconSize.xs, height: IconSize.xs }}
-        aria-hidden
-      />
-      {children}
-    </p>
   );
 }
