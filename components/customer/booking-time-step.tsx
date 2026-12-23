@@ -164,7 +164,7 @@ export function BookingTimeStep({
         <ul className="gap-sm flex flex-col">
           {Array.from({ length: 6 }, (_, i) => (
             <li key={i}>
-              <Skeleton className="h-14 rounded-lg" />
+              <Skeleton className="h-14 rounded-control" />
             </li>
           ))}
         </ul>

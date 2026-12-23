@@ -48,7 +48,7 @@ export function BookingProfessionalStep({
 }) {
   if (staff.length === 0) {
     return (
-      <div className="border-hairline-soft bg-paper p-lg rounded-lg border">
+      <div className="border-hairline-soft bg-paper p-lg rounded-md border">
         <p className="text-title text-ink font-medium">
           No one here performs all of those together
         </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Chip } from "@/components/ui/chip";
 import { Icons, IconSize } from "@/components/ui/icons";
 import { filterByGender, serviceCategories } from "@/lib/booking-basket";
 import { GENDER_SERVICE_KINDS } from "@/lib/salon-filters";
@@ -104,7 +105,7 @@ export function BookingServiceStep({
           { value: "men", label: "Men" },
         ].map((option) => (
           <li key={option.value}>
-            <CategoryChip
+            <Chip
               label={option.label}
               selected={gender === option.value}
               onClick={() => setGender(option.value)}
@@ -116,7 +117,7 @@ export function BookingServiceStep({
       {categories.length > 0 ? (
         <ul className="gap-sm scrollbar-none mb-lg flex overflow-x-auto" aria-label="Categories">
           <li>
-            <CategoryChip
+            <Chip
               label="All"
               selected={category == null}
               onClick={() => setCategory(null)}
@@ -124,7 +125,7 @@ export function BookingServiceStep({
           </li>
           {categories.map((c) => (
             <li key={c}>
-              <CategoryChip
+              <Chip
                 label={c}
                 selected={category === c}
                 onClick={() => setCategory(c)}
@@ -176,33 +177,6 @@ export function BookingServiceStep({
         </p>
       ) : null}
     </div>
-  );
-}
-
-function CategoryChip({
-  label,
-  selected,
-  onClick,
-}: {
-  label: string;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      className={cn(
-        "text-title px-lg min-h-11 shrink-0 rounded-control font-medium whitespace-nowrap",
-        "transition-colors duration-[var(--duration-fast)]",
-        selected
-          ? "bg-ink text-on-primary"
-          : "border-control bg-canvas text-ink hover:border-ink border",
-      )}
-    >
-      {label}
-    </button>
   );
 }
 
