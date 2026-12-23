@@ -29,7 +29,7 @@ row; CC BY 2.0 asks that changes are indicated, which this report does).
 
 Footer credit line (built by hand: `photos.mjs credits` refuses until a page uses the files):
 
-> Stand-in photographs via Wikimedia Commons: Nenad Stojkovic (CC BY 2.0), Mostafameraji (CC0), Kwamitsey (CC BY 4.0), Tomwsulcer (CC0), Ka23 13 (CC BY-SA 4.0), Crisco 1492 (CC BY-SA 4.0), יודוקוליס (CC BY-SA 4.0), Evan-Amos (public domain).
+> Photographs via Wikimedia Commons: Nenad Stojkovic (CC BY 2.0), Mostafameraji (CC0), Kwamitsey (CC BY 4.0), Tomwsulcer (CC0), Ka23 13 (CC BY-SA 4.0), Crisco 1492 (CC BY-SA 4.0), יודוקוליס (CC BY-SA 4.0), Evan-Amos (public domain).
 
 The CC BY and CC BY-SA files need that attribution on any page that shows them.
 
@@ -42,3 +42,65 @@ The CC BY and CC BY-SA files need that attribution on any page that shows them.
 
 Copied unchanged, with `moments.js`, `lib.js`, and each folder's `demo*.html`, `meta.json`,
 `moment.css`, `moment.js`, into `public/assets/moments/`. `diff -r` against the kit is empty.
+
+## Taste-skill gate (Task 4.6, 2026-12-23)
+
+Run against a production build on port 3199 (the plan said 3200; this lane's range is 3100-3199).
+
+| Page | Result | Rounds |
+|---|---|---|
+| `/` | `GATE: OPEN 49 (rounds used up)` | 63, 50, 49 FAIL |
+| `/for-salons` | `GATE: OPEN 32 (rounds used up)` | 38, 33, 32 FAIL |
+
+### Fixed
+- Scroll reveals removed from the footer and section headings (13 lines were invisible with scripts off).
+- `picture-develops` is not dealt to a software page: unmounted, the two photographs stand still.
+- One button height (48px); footer links and contact rows 44px on a phone; header on the 80rem container.
+- Credits line no longer says "Stand-in"; phone top gap under the pinned section; `/for-salons` heading no longer cut at the phone fold.
+
+### Waivers (`.taste-skill/waivers.json`, git-ignored)
+Home:
+
+```json
+[
+ {"check":"phone-number","target":"div#faq-panel-9","reason":"The product owner's real WhatsApp number, part of the live contact copy; the plan names it as waived."},
+ {"check":"gaming-suspect","target":"lib/store-target.ts","reason":"Production /app store forwarding skips bot user agents; not a checker test, and the plan forbids changing it."},
+ {"check":"credit-wall","target":"footer.border-hairline","reason":"CC BY and CC BY-SA stand-in photographs require named attribution on every page that shows them."},
+ {"check":"text-contrast","target":"section#find","reason":"DESIGN.md sets muted text at 4.5:1 or more (measured 5.41:1); the 7:1 house bar is stricter than the product system."},
+ {"check":"copy-headings","target":"h2#find-title","reason":"Plan global rule 6: copy changes only where a task names them; the headings are the owner's copy or salon names."}
+]
+```
+
+For salons:
+
+```json
+[
+ {"check":"phone-number","target":"section.mt-xl:nth-of-type(3)","reason":"The product owner's real WhatsApp number, the page's main action; the plan names it as waived."},
+ {"check":"gaming-suspect","target":"lib/store-target.ts","reason":"Production /app store forwarding skips bot user agents; not a checker test, and the plan forbids changing it."},
+ {"check":"credit-wall","target":"footer.border-hairline","reason":"CC BY and CC BY-SA stand-in photographs require named attribution on every page that shows them."},
+ {"check":"moment-none","target":"(the page)","reason":"Spec and plan deal the moment to the homepage only; this is a plain document page and less is chosen."},
+ {"check":"copy-headings","target":"article > section.mt-xl:nth-of-type(1)","reason":"Plan 4.5 keeps the document text; copy changes only where a task names them."}
+]
+```
+
+### Open FAILs, both pages
+- Page structure the kit expects and this design does not use: `.wrap`, `container`, `container-edges`,
+  one or two screens per section (`section-height`, `section-tile`, `section-gaps`, `one-section`,
+  `one-heading`, `hero-screen`), `row-lines`, `split-pair`, `off-grid`, `stagger`, `hole`, `no-visual`,
+  `text-only` (pricing, questions).
+- `nav-covers`: the guide's floating "How it works" button, shared with the app, not a marketing part.
+- `focus-ring`: utilities that drop the outline replace it with a ring or serve product routes.
+  `focus-visible`: the ring was checked by screenshot and shows (search field, "Email us").
+- `tilt`: the open question's plus turned into a cross.
+- `tap-size` (320): a salon card's name link, whose pseudo-element already covers the whole card.
+- `empty-visual` (390): two demo salons' remote photographs did not load in the checker's off-screen carousel.
+- `phone-number`, `gaming-suspect`, `credit-wall` and the like are waived above, not open.
+
+### Dealt moments and photographs
+`/`: the hero entrance and `pinned-chapters`. `/for-salons`: the hero entrance only (`moment-none` waived).
+Every photograph on these pages from `public/photos/` is a stand-in (table above); app and console
+screens are real captures of demo salons.
+
+### Not checked
+The pinned section in motion by eye, a real phone, the gate's full-run-only checks (forms,
+reduced motion, hover, pause). `public/assets/moments/picture-develops/` is now unused.
