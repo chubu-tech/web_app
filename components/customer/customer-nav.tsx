@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { AppHeader } from "@/components/ui/app-header";
 import { BrandLockup } from "@/components/ui/brand-lockup";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import {
   CollapseNavButton,
   CollapseNavPanel,
@@ -117,7 +117,7 @@ export function CustomerHeader({ signedIn }: { signedIn: boolean }) {
             {signedIn ? null : (
               <Link
                 href={`/sign-in?next=${encodeURIComponent(pathname)}`}
-                className="bg-rausch-cta text-on-primary text-title hover:bg-rausch-cta-pressed hidden min-h-11 shrink-0 items-center rounded-full px-4 font-medium tablet:flex"
+                className={cn(buttonClasses({ variant: "filled" }), "hidden shrink-0 tablet:inline-flex")}
               >
                 Sign in
               </Link>
@@ -189,7 +189,7 @@ export function CustomerHeader({ signedIn }: { signedIn: boolean }) {
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-caption-sm text-muted mt-lg mb-xs font-semibold tracking-[0.16em] uppercase">
+    <p className="text-caption text-muted mt-lg mb-xs font-semibold">
       {children}
     </p>
   );

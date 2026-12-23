@@ -155,7 +155,7 @@ export function SiteFooter({
             {signedIn ? null : (
               <Link
                 href="/sign-in"
-                className="bg-ink text-on-primary text-title hover:bg-obsidian-soft gap-sm px-lg mt-lg inline-flex min-h-12 items-center rounded-full font-medium transition-colors duration-[var(--duration-fast)]"
+                className="bg-ink text-on-primary text-title hover:bg-obsidian-soft gap-sm px-lg mt-lg inline-flex min-h-12 items-center rounded-control font-medium transition-colors duration-[var(--duration-fast)]"
               >
                 Sign in
                 <Icons.forward
@@ -180,7 +180,7 @@ export function SiteFooter({
           <div className="gap-lg grid grid-cols-2 desktop:col-span-3">
             {groups.map((group) => (
               <nav key={group.label} aria-label={group.label}>
-                <h2 className="text-caption-sm text-ink mb-md font-semibold tracking-[0.14em] uppercase">
+                <h2 className="text-caption text-ink mb-md font-semibold">
                   {group.label}
                 </h2>
                 <ul className="flex flex-col">

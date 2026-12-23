@@ -154,3 +154,6 @@ so two webfonts were loading for call sites that never existed.
 **Desktop is new design work**, not a port. The Flutter screens are phone-only.
 `../tho/DESIGN.md:518-537` gives the breakpoints (`tablet` 744 / `desktop` 1128 /
 `wide` 1440) and the rule: *always reduce columns, never reflow rows*.
+
+**The header is a solid white bar** with a 1px hairline, 64px tall (`--header-height`), with
+no condensing pill, blur or stagger; the nav and footer carry no uppercase or tracked labels.
