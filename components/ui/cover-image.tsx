@@ -92,9 +92,9 @@ export function CoverImage({
       {showFallback ? (
         <div
           className={cn(
-            "flex h-full w-full items-center justify-center bg-gradient-to-br",
-            paletteFor(label).className,
+            "flex h-full w-full items-center justify-center",
           )}
+          style={{ backgroundColor: paletteFor(label).from }}
         >
           {/* Decorative: the salon's name is always in the text beside this. */}
           <span

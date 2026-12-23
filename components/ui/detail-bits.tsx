@@ -97,8 +97,8 @@ export function ActionCircle({
     <>
       <span
         className={cn(
-          "flex size-12 items-center justify-center rounded-full transition-colors duration-[var(--duration-fast)]",
-          active ? "bg-rausch-cta text-on-primary" : "bg-rausch/10 text-rausch-cta",
+          "border-control flex size-12 items-center justify-center rounded-full border transition-colors duration-[var(--duration-fast)]",
+          active ? "bg-rausch-cta text-on-primary border-transparent" : "text-ink",
         )}
       >
         <Icon
@@ -146,7 +146,7 @@ export function HeroCircleButton({
   active?: boolean;
 }) {
   const cls =
-    "bg-canvas/92 shadow-card flex size-11 items-center justify-center rounded-full backdrop-blur-sm";
+    "bg-canvas shadow-card flex size-11 items-center justify-center rounded-full";
   const glyph = (
     <Icon
       style={{ width: IconSize.sm, height: IconSize.sm }}
