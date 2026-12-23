@@ -1088,3 +1088,78 @@ Left for pass 2, none caused by this pass:
 - The staff header tabs are still tinted pills.
 - The Add service sheet's photo placeholder renders short, and the calendar summary's
   "appointments" label is cut at 390.
+
+### Pass 1 status (Task 6.2, 2026-12-24)
+
+Built on `design/revamp` from 71e1ad5. Not pushed, merged or deployed.
+
+| Task | What shipped | Commits |
+|---|---|---|
+| 0 | BEFORE screenshots, harness, baseline | 6dd85eb, 4af3f07 |
+| 1 | Tokens, Bricolage headings, 12px controls, 3:1 control edges | 0edabfc, 992b80c |
+| 2.1 | Solid header, quiet nav and footer | 396bc4d, 836f4a1, 9e4e02b |
+| 2.2 | One 14px card family, solid controls on photographs | 79ecda4, 5bbdc1a |
+| 2.3 | Pills only for chips and badges | bad2b63, 2a96799 |
+| 3.1 | Discover | d7e8f9b, 991987c, a779da6 |
+| 3.2 | Salon lists | 4a9998d, b890240 |
+| 3.3 | Map pins with rating and selection | 18adc0f, 3dc0865, 52c91c0 |
+| 3.4 | Salon page | 542465b, 2433165, 4e09447 |
+| 3.5 | Stylist page | 519de94 |
+| 3.6 | Booking flow and reschedule | 754b3e5, 87b6275, 06bd843 |
+| 3.7 | Bookings | 19c5c5e |
+| 3.8 | Queue | a66c415, f14fda4 |
+| 3.9 | Cart, orders, product sheet | 2c4ff5f |
+| 3.10 | Rewards | 75851a0 |
+| 3.11 | Messages and notifications | 2f12eed, 2576930, 3965562 |
+| 3.12 | Profile and auth | 8225ff6, 7584198 |
+| 4.1 | Stand-in photographs and moments kit | 29a9a4d, a61f546 |
+| 4.2 | Marketing chrome | 170c5aa, 8c1f51e |
+| 4.3 | Homepage hero and structure | aa5b1d0 |
+| 4.4 | Homepage lower sections | b3fed45 |
+| 4.5 | `/for-salons`, `/app`, `/waitlist`, documents | 19cbf24 |
+| 4.6 | Taste-skill gate | 0e9c0da, 85d8e94, 035fb34, c298eae, 8910ca2 |
+| 5 | Owner and staff spot-check | c30bcdf |
+| 6.1 | Orphans removed | 571a645 |
+| 6.2 | AFTER screenshots, sweep, this status | this commit |
+
+**Numbers, at 571a645.** `npm run lint` 0 errors, 3 warnings. `npm test` 1273 passed in 57
+files (baseline 1272). `npm run build` passes with 82 routes, equal to the baseline. AFTER set:
+40 routes at 1440/768/390 in `docs/design-revamp/screens/after/` (git-ignored), no image wider
+than its viewport. They were reviewed mostly at 390, plus a set at 1440, not one by one. The 768
+images were not looked at.
+
+**Route sweep** (signed out, customer, owner): every visited route answered 200 with an `h1` or
+an `EmptyState` title and no error page, except as noted here:
+
+- `/sign-in`, `/sign-up` and `/business/staff/new` have no `h1`; the signed-in join screen at
+  `/q/[id]` has neither. `AGENTS.md` already allows a missing `h1` on `/q/[id]`.
+- `/account/blocked` shows "We couldn't load your account" for an account that is not blocked.
+- `/staff` and `/staff/schedule` send the owner to `/business`; there is no seeded staff account.
+- Not visited, no link for the seeded accounts: `/rewards/[id]`, `/queue/[entryId]`,
+  `/business/bookings/[id]`, `/business/orders/[id]`.
+- A customer lands on `/discover` after sign-in and an owner on `/business`.
+
+**Harness gap.** `routes.json` gives `c-queue-join` and `c-book` a name-and-id address, which
+those two routes do not accept, so both BEFORE and AFTER show "This page isn't here" (with two
+THO headers, also in both). AFTER also has `c-queue-join-bare` and `c-book-bare`, shot with the
+bare salon id; they have no BEFORE.
+
+**Open: decisions for the owner** (spec §9).
+
+- A. Icon-only buttons stayed circles. Confirm.
+- B. `brand.stores` is still empty: the homepage badges say "Coming soon" and open the waitlist,
+  while `/app` already offers both store links. Fill it if both listings are public.
+- C. Applied: the h1 is "Book a salon or barber in Bhutan".
+- D. The site still says Nu 399 / 699 / 1,499, not the December prices.
+- E. Settled: screenshots stay out of git.
+
+**Open: taste-skill gate** (`docs/design-revamp/photo-report.md`). Both pages ended OPEN, not
+PASS: `/` with 49 FAILs, `/for-salons` with 32. Waived: the WhatsApp number, the `/app` bot
+check, the photo credit line, muted-text contrast (home only), headings copy, and no moment on
+`/for-salons`. The pinned section in motion, a real phone and the full-run checks were not done.
+
+**Open: stand-in photographs.** All eight in `public/photos/` are Wikimedia Commons stand-ins and
+need the credit line until replaced; the table is in `photo-report.md`.
+`public/assets/moments/picture-develops/` is now unused.
+
+**Open: pass 2.** The owner and staff list above (Task 5).
