@@ -213,11 +213,7 @@ export function AuthForm({
       {error ? <Note kind="error">{error}</Note> : null}
       {info ? <Note kind="success">{info}</Note> : null}
 
-      {/* `shadow-cta-glow` is the one place in the product that shadow appears: this form has
-          exactly one action, and on a white page under the warm wash the glow is what says
-          so. See the utility's own note in `globals.css` for why it is not for a button
-          among buttons. */}
-      <Button type="submit" busy={busy} fullWidth className="mt-sm shadow-cta-glow">
+      <Button type="submit" busy={busy} fullWidth className="mt-sm">
         {signUp ? "Create account" : "Sign in"}
       </Button>
 
@@ -241,7 +237,7 @@ export function AuthForm({
       </div>
       <Link
         href="/discover"
-        className="border-hairline text-title text-ink hover:bg-surface-soft inline-flex min-h-12 items-center justify-center rounded-sm border font-medium"
+        className="border-control text-title text-ink hover:bg-surface-soft inline-flex min-h-12 items-center justify-center rounded-control border font-medium"
       >
         Browse without an account
       </Link>
@@ -340,12 +336,12 @@ function RolePicker({
             <label
               key={choice}
               className={cn(
-                "py-base px-sm flex flex-1 cursor-pointer flex-col items-center rounded-md border text-center",
+                "py-base px-sm flex flex-1 cursor-pointer flex-col items-center rounded-control border text-center",
                 "transition-colors duration-[var(--duration-fast)]",
                 "has-focus-visible:outline-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
                 selected
                   ? "border-rausch bg-rausch-soft border-2"
-                  : "border-hairline hover:border-border-strong",
+                  : "border-control hover:border-ink",
               )}
             >
               <input

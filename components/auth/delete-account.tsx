@@ -175,7 +175,7 @@ function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-caption-sm text-muted mt-lg mb-sm font-semibold tracking-[0.14em] uppercase">
+    <p className="text-caption-sm text-muted mt-lg mb-sm font-semibold">
       {children}
     </p>
   );
