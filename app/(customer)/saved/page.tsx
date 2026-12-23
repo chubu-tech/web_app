@@ -65,11 +65,9 @@ export default async function SavedPage() {
            4 at 1280, 6 at 1920. `sizes` is `BusinessCard`'s own default, which is
            written for this track. */
         <ul className="gap-lg mt-lg grid grid-cols-[repeat(auto-fill,minmax(268px,1fr))]">
-          {salons.map((b, i) => (
+          {salons.map((b) => (
             <li
               key={b.id}
-              className="motion-safe:animate-card-in"
-              style={{ "--i": i, animationDelay: "calc(var(--i) * 45ms)" } as React.CSSProperties}
             >
               <BusinessCard
                 id={b.id}
