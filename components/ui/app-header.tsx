@@ -83,8 +83,7 @@ export function AppHeader({
         */}
         {/*
           Capped and centred at 86rem. `../landing_page`'s own `Section` container is 82rem;
-          this is that plus a small margin, asked for after seeing the two side by side —
-          the condensed pill read narrow against the band it floats on.
+          this is that plus a small margin, asked for after seeing the two side by side.
           It was full-bleed, which is why the two headers still read as different chrome even
           once the links matched: the marketing nav sits in a 1312px column and this one ran
           to both edges of a 1920px display. The gutters are landing's too (24 → 32), not the
