@@ -51,10 +51,37 @@ export type StaffInvite = {
 /** What the owner sees while an invite is outstanding. */
 export type PendingInvite = {
   id: string;
-  email: string;
+  /** Null on a phone-keyed invite (sent from the app; migration 20261211200001). */
+  email: string | null;
+  /** E.164 Bhutan mobile, set on a phone-keyed invite instead of `email`. */
+  phone: string | null;
+  /** What the owner sees: the email, or the phone for a phone invite. */
+  address: string;
+  /** Which of the two [address] is. */
+  channel: "email" | "phone";
   createdAt: Date;
   expiresAt: Date;
 };
+
+/**
+ * One `staff_invites` row → a [PendingInvite]. Exactly one of `email` / `phone` is set
+ * (the table's check); before that migration the row has no `phone` key at all, which
+ * reads as an email invite, as every invite was then.
+ */
+export function pendingInviteFromRow(row: Record<string, unknown>): PendingInvite {
+  const email = typeof row.email === "string" && row.email.trim() !== "" ? row.email : null;
+  const phone = typeof row.phone === "string" && row.phone.trim() !== "" ? row.phone : null;
+  const channel = email === null && phone !== null ? "phone" : "email";
+  return {
+    id: row.id as string,
+    email,
+    phone,
+    address: (channel === "phone" ? phone : email) ?? "",
+    channel,
+    createdAt: new Date(row.created_at as string),
+    expiresAt: new Date(row.expires_at as string),
+  };
+}
 
 /**
  * Invite an email address to a chair.
@@ -89,7 +116,10 @@ export async function fetchPendingInvite(
 ): Promise<PendingInvite | null> {
   const { data } = await supabase
     .from("staff_invites")
-    .select("id, email, created_at, expires_at")
+    // `*`, not a column list naming `phone`: until 20261211200001 is applied the column
+    // does not exist, and asking for it by name would fail the read — which this
+    // function's caller turns into "no pending invite".
+    .select("*")
     .eq("staff_member_id", staffId)
     .eq("status", "pending")
     .gt("expires_at", new Date().toISOString())
@@ -98,13 +128,7 @@ export async function fetchPendingInvite(
     .maybeSingle();
 
   if (!data) return null;
-  const row = data as Record<string, unknown>;
-  return {
-    id: row.id as string,
-    email: row.email as string,
-    createdAt: new Date(row.created_at as string),
-    expiresAt: new Date(row.expires_at as string),
-  };
+  return pendingInviteFromRow(data as Record<string, unknown>);
 }
 
 /** Withdraw an invite the owner sent. */
