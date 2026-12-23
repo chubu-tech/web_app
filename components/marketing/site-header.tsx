@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { brand, nav } from "@/lib/marketing/content";
+import { brand, findSalon, nav } from "@/lib/marketing/content";
 import { cn } from "@/lib/marketing/utils";
 import { Button } from "./ui/button";
 
@@ -12,8 +12,8 @@ import { Button } from "./ui/button";
  * The public top bar: a solid canvas bar with a bottom hairline, the same at every
  * scroll position. No pill morph, no blur, no magnetic button, no progress line.
  *
- * The one action is **Find a salon**, a plain link to the product's discover page
- * (`brand.appPaths.discover`). The waitlist now opens from the store badges and
+ * The one action is **Find a salon** (`findSalon` in `lib/marketing/content.ts`), a plain
+ * link to the product's discover page. The waitlist now opens from the store badges and
  * `/waitlist`, not from here.
  *
  * The mobile menu is a real dialog: full screen, Escape closes it, focus moves to the
@@ -22,8 +22,6 @@ import { Button } from "./ui/button";
  * `--site-header-height` still reserves the page's top gutter (hero, `/privacy`, every
  * scroll margin); the bar is fixed over it.
  */
-const FIND_SALON = "Find a salon";
-
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const hamburger = useRef<HTMLButtonElement>(null);
@@ -90,10 +88,10 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2">
             <Button
-              href={brand.appPaths.discover}
+              href={findSalon.href}
               className="hidden sm:inline-flex"
             >
-              {FIND_SALON}
+              {findSalon.label}
             </Button>
 
             <button
@@ -102,7 +100,7 @@ export function SiteHeader() {
               onClick={() => setOpen(true)}
               aria-label="Open menu"
               aria-expanded={open}
-              className="text-ink ring-control hover:bg-surface-soft rounded-control grid size-10 shrink-0 place-items-center ring-1 ring-inset transition-colors lg:hidden"
+              className="text-ink ring-control hover:bg-surface-soft grid size-10 rounded-full shrink-0 place-items-center ring-1 ring-inset transition-colors lg:hidden"
             >
               <Menu className="size-5" strokeWidth={2} />
             </button>
@@ -138,7 +136,7 @@ export function SiteHeader() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
-                className="text-ink ring-control rounded-control grid size-10 shrink-0 place-items-center ring-1 ring-inset"
+                className="text-ink ring-control grid size-10 rounded-full shrink-0 place-items-center ring-1 ring-inset"
               >
                 <X className="size-5" strokeWidth={2} />
               </button>
@@ -162,11 +160,11 @@ export function SiteHeader() {
 
             <div className="mt-auto flex flex-col gap-3 pt-8">
               <Button
-                href={brand.appPaths.discover}
+                href={findSalon.href}
                 size="lg"
                 className="w-full"
               >
-                {FIND_SALON}
+                {findSalon.label}
               </Button>
             </div>
           </div>

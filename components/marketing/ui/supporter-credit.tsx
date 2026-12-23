@@ -38,8 +38,7 @@ const EASE: Bezier = [0.16, 1, 0.3, 1];
  * the credit is owed and the prominence was not.
  *
  * So the credit moved to where a credit belongs — a line under the download call to
- * action, at the size a byline is set. Same artwork, same animation, a fifth of the
- * footprint. `DabtongCredit` in the footer is unchanged and still carries the name on
+ * action, at the size a byline is set. Same artwork, a fifth of the footprint. `DabtongCredit` in the footer is unchanged and still carries the name on
  * all six marketing routes.
  *
  * ## Why the wordmark is drawn here and set as text in the footer
@@ -111,16 +110,13 @@ export function SupporterCredit({
           height="163.736"
         >
           {WEAVE_CELLS.map((cell) => (
-            <motion.rect
+            <rect
               key={`${cell.x}-${cell.y}`}
               x={cell.x}
               y={cell.y}
               width={WEAVE_CELL}
               height={WEAVE_CELL}
               fill="#fff"
-              // `fill-box` so each square scales about its own centre. Without it the
-              // origin is the SVG's, and thirteen squares fly in from one corner.
-              style={{ transformBox: "fill-box", transformOrigin: "center" }}
             />
           ))}
         </mask>
@@ -152,21 +148,18 @@ export function SupporterCredit({
         </linearGradient>
       </defs>
 
-      {/* The mark, arriving one square at a time. */}
+      {/* The mark, drawn through the weave. */}
       <g mask={`url(#${weaveId})`}>
         <path transform={MARK_TRANSFORM} d={MARK_PATH} fill="currentColor" />
       </g>
 
-      {/* The wordmark, one motion group per line so they can be staggered. */}
+      {/* The wordmark, one group per line. */}
       {[WORDMARK_DABTONG, WORDMARK_HOUSE].map((line, i) => (
-        <motion.g
-          key={i}
-          fill="currentColor"
-        >
+        <g key={i} fill="currentColor">
           {line.map((glyph) => (
             <path key={glyph.t} transform={glyph.t} d={glyph.d} />
           ))}
-        </motion.g>
+        </g>
       ))}
 
       {/*
@@ -175,8 +168,8 @@ export function SupporterCredit({
         else in the file is stateful.
 
         Skipped entirely under reduced motion rather than given a zero duration: a
-        gradient parked mid-travel over the type is worse than no sweep, and unlike the
-        two entrances above there is no "finished state" worth landing on.
+        gradient parked mid-travel over the type is worse than no sweep, and there is no
+        "finished state" worth landing on.
       */}
       {!reduced && sweep > 0 && (
         <g mask={`url(#${inkId})`}>

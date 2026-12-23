@@ -209,8 +209,8 @@ export const brand = {
  * `/q/<id>`, where a bare hash would only rewrite the URL and scroll nowhere.
  * On the home page it still resolves to a plain anchor scroll.
  *
- * "Find a salon" is not a row here: it is the header's button, linking to
- * `brand.appPaths.discover`, and a third copy of one action fails the taste gate.
+ * "Find a salon" is not a row here: it is the header's button (`findSalon` below), and a
+ * third copy of one action fails the taste gate.
  */
 export const nav = [
   { label: "How it works", href: "/#how-it-works" },
@@ -234,22 +234,27 @@ export const nav = [
  * misconfigure. What keeps the button parked is a product decision rather than a technical
  * one — the header's one action is Find a salon (`/discover`), and sign-in is parked.
  *
- * The restore is now one step, not two: re-add the three render sites, all of which read
- * from here — the bar's pill and the sheet's footer in `components/marketing/site-header.tsx`,
- * and the quick-links row in `components/marketing/site-footer.tsx`. Each carries a comment
- * naming this constant.
+ * The restore is now one step, not two: render it beside `findSalon` in the bar and at the
+ * foot of the mobile menu in `components/marketing/site-header.tsx`, and re-add the
+ * quick-links row in `components/marketing/site-footer.tsx`, all reading from here.
  *
  * Two things still hold. One label serves both audiences, because `/sign-in` picks the
  * landing route from the account's role (owner → `/business`, customer → `/discover`). And
  * there is deliberately no `?next=`: `safeNext` reduces the parameter to a same-origin path,
  * and the marketing homepage is not somewhere to send somebody who just signed in.
  *
- * It is also deliberately not a row in `nav` above: that array feeds the underline-animation
- * links and the 2rem sheet list, so a sign-in row would land in the wrong visual group.
+ * It is also deliberately not a row in `nav` above: that array feeds the section links and
+ * the mobile menu's rows, so a sign-in row would land in the wrong visual group.
  */
 export const signIn = {
   label: "Sign in",
   href: brand.appPaths.signIn,
+} as const;
+
+/** The site header's one action, on the bar and at the foot of the mobile menu. */
+export const findSalon = {
+  label: "Find a salon",
+  href: brand.appPaths.discover,
 } as const;
 
 /**
