@@ -1133,16 +1133,17 @@ an `EmptyState` title and no error page, except as noted here:
 
 - `/sign-in`, `/sign-up` and `/business/staff/new` have no `h1`; the signed-in join screen at
   `/q/[id]` has neither. `AGENTS.md` already allows a missing `h1` on `/q/[id]`.
-- `/account/blocked` shows "We couldn't load your account" for an account that is not blocked.
+- `/account/blocked` opened with no `reason` shows "We couldn't load your account". That is
+  the page's own fallback copy for an unknown reason, not a fault.
 - `/staff` and `/staff/schedule` send the owner to `/business`; there is no seeded staff account.
 - Not visited, no link for the seeded accounts: `/rewards/[id]`, `/queue/[entryId]`,
   `/business/bookings/[id]`, `/business/orders/[id]`.
 - A customer lands on `/discover` after sign-in and an owner on `/business`.
 
-**Harness gap.** `routes.json` gives `c-queue-join` and `c-book` a name-and-id address, which
-those two routes do not accept, so both BEFORE and AFTER show "This page isn't here" (with two
-THO headers, also in both). AFTER also has `c-queue-join-bare` and `c-book-bare`, shot with the
-bare salon id; they have no BEFORE.
+**Harness gap, fixed in review.** `routes.json` gave `c-queue-join` and `c-book` a name-and-id
+address, which those two routes do not accept (the app links them with the bare salon id), so
+BEFORE shows "This page isn't here" for both (with two THO headers, a pre-existing not-found fault left for pass 2). `routes.json` now uses the
+bare id, and the AFTER shots under those names are the real pages; they have no usable BEFORE.
 
 **Open: decisions for the owner** (spec §9).
 
@@ -1163,3 +1164,5 @@ need the credit line until replaced; the table is in `photo-report.md`.
 `public/assets/moments/picture-develops/` is now unused.
 
 **Open: pass 2.** The owner and staff list above (Task 5).
+`queueSection` in `lib/marketing/content.ts` has had no reader since `queue-live.tsx` was
+deleted; it was left because 6.1 does not reach `lib/`.
