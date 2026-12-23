@@ -73,7 +73,7 @@ export function AppHeader({
     <>
       {/* `fixed` and opaque: a solid white bar with a hairline. It paints its own fill so
           page content never shows through, and `fixed` keeps it out of flow. */}
-      <header className="bg-canvas border-hairline-soft fixed inset-x-0 top-0 z-30 border-b">
+      <header className="bg-canvas border-hairline-soft fixed inset-x-0 top-0 z-30 h-[var(--header-height)] border-b">
         {/*
           A plain container, not a `<nav>`. The wrapper used to be the labelled `<nav>`,
           which put the whole header — wordmark, bell, sign-in, and the second row's own
@@ -94,10 +94,12 @@ export function AppHeader({
           from the filter rail. That is the marketing site's own proportion and the price of
           matching it.
         */}
-        <div className="px-lg tablet:px-xl mx-auto w-full max-w-[86rem]">
-          {/* h-16 is 64px, which is `--header-height`. The two MUST agree: `/map` subtracts
-              the token from `100svh` and `/salon/[id]`'s rail offsets by it. */}
-          <div className="gap-base flex h-16 items-center">
+        <div className="px-lg tablet:px-xl mx-auto h-full w-full max-w-[86rem]">
+          {/* The bar itself is `--header-height` tall, hairline included (border-box), and the
+              row fills what is left. The bar and the spacer below MUST agree: `/map` subtracts
+              the token from `100svh` and `/salon/[id]`'s rail offsets by it. A row of the full
+              64px plus the 1px rule made the bar 65px and covered a pixel of every page. */}
+          <div className="gap-base flex h-full items-center">
             {left}
             {nav ? (
               <nav aria-label={label} className={COLLAPSE[navFrom]}>
