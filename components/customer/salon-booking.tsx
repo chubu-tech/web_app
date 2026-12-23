@@ -282,6 +282,6 @@ function ServiceGroups({
 
 function GroupHeading({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-caption-sm text-muted mb-xs font-bold uppercase">{children}</p>
+    <p className="text-caption text-muted mb-xs font-semibold">{children}</p>
   );
 }

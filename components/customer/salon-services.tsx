@@ -123,46 +123,53 @@ export function SalonServices({
 
   return (
     <div>
-      {tagged ? (
+      {tagged || categories.length > 0 ? (
         <div className="mb-base">
-          <Carousel label="Service groups" itemGap="gap-sm">
-            <li className="shrink-0 snap-start">
-              <Chip label="All" selected={gender == null} onClick={() => setGender(null)} />
-            </li>
-            {GENDERS.filter((g) => services.some((s) => s.gender === g.value)).map((g) => (
-              <li key={g.value} className="shrink-0 snap-start">
-                <Chip
-                  label={g.label}
-                  selected={gender === g.value}
-                  onClick={() => setGender(gender === g.value ? null : g.value)}
-                />
-              </li>
-            ))}
-          </Carousel>
-        </div>
-      ) : null}
-
-      {categories.length > 0 ? (
-        <div className="mb-base">
-          <Carousel label="Service categories" itemGap="gap-sm">
-            <li className="shrink-0 snap-start">
-              <Chip
-                label="All"
-                selected={category == null}
-                onClick={() => setCategory(null)}
+          <Carousel label="Service filters" itemGap="gap-sm">
+            {tagged ? (
+              <>
+                <li className="shrink-0 snap-start">
+                  <Chip label="All" selected={gender == null} onClick={() => setGender(null)} />
+                </li>
+                {GENDERS.filter((g) => services.some((s) => s.gender === g.value)).map((g) => (
+                  <li key={g.value} className="shrink-0 snap-start">
+                    <Chip
+                      label={g.label}
+                      selected={gender === g.value}
+                      onClick={() => setGender(gender === g.value ? null : g.value)}
+                    />
+                  </li>
+                ))}
+              </>
+            ) : null}
+            {tagged && categories.length > 0 ? (
+              <li
+                aria-hidden
+                className="bg-hairline mx-xs h-6 w-px shrink-0 self-center"
               />
-            </li>
-            {categories.map((c) => (
-              <li key={c} className="shrink-0 snap-start">
-                <Chip
-                  label={c}
-                  selected={category === c}
-                  // Tapping the selected chip widens back to the whole menu, which is the
-                  // same gesture the gender row above uses.
-                  onClick={() => setCategory(category === c ? null : c)}
-                />
-              </li>
-            ))}
+            ) : null}
+            {categories.length > 0 ? (
+              <>
+                <li className="shrink-0 snap-start">
+                  <Chip
+                    label="All"
+                    selected={category == null}
+                    onClick={() => setCategory(null)}
+                  />
+                </li>
+                {categories.map((c) => (
+                  <li key={c} className="shrink-0 snap-start">
+                    <Chip
+                      label={c}
+                      selected={category === c}
+                      // Tapping the selected chip widens back to the whole menu, the same
+                      // gesture the gender chips use.
+                      onClick={() => setCategory(category === c ? null : c)}
+                    />
+                  </li>
+                ))}
+              </>
+            ) : null}
           </Carousel>
         </div>
       ) : null}
@@ -176,11 +183,11 @@ export function SalonServices({
               the tab above it. Suppressed when there is only one run — a lone heading over
               the whole list is a label, not a grouping. */}
           {group.heading !== null && groups.length > 1 ? (
-            <h3 className="text-caption text-muted mb-xs font-semibold tracking-wide uppercase">
+            <h3 className="text-caption text-muted mb-xs font-semibold">
               {group.heading}
             </h3>
           ) : null}
-          <ul className="gap-sm flex flex-col">
+          <ul className="divide-hairline-soft flex flex-col divide-y">
             {group.rows.map((s) => {
               const bookable = (staffByService[s.id]?.length ?? 0) > 0;
               const chosen = s.id === selectedId;
@@ -188,8 +195,8 @@ export function SalonServices({
                 <li
                   key={s.id}
                   className={cn(
-                    "gap-base p-base flex items-center rounded-md border transition-colors duration-[var(--duration-fast)]",
-                    chosen ? "border-ink bg-paper" : "border-hairline-soft hover:border-hairline",
+                    "gap-base py-base flex items-center",
+                    chosen && "bg-paper",
                   )}
                 >
                   <div className="min-w-0 flex-1">
@@ -220,10 +227,10 @@ export function SalonServices({
                          project's type scale and would delete the size. See the note on `cn`
                          in `lib/utils.ts`. Nothing here needs merging, so nothing is lost. */
                       className={
-                        "text-title min-h-11 shrink-0 inline-flex items-center justify-center rounded-full px-5 font-medium transition-colors duration-[var(--duration-fast)] " +
+                        "text-title min-h-11 shrink-0 inline-flex items-center justify-center rounded-control px-5 font-medium transition-colors duration-[var(--duration-fast)] " +
                         (chosen
                           ? "bg-ink text-on-primary"
-                          : "border-hairline text-ink hover:bg-surface-soft border")
+                          : "border-control text-ink hover:bg-surface-soft border")
                       }
                     >
                       {chosen ? "Selected" : "Book"}
@@ -248,7 +255,7 @@ export function SalonServices({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="border-hairline text-title text-ink hover:bg-surface-soft mt-base min-h-12 rounded-full border px-5 font-medium"
+          className="border-control text-title text-ink hover:bg-surface-soft mt-base min-h-12 rounded-control border px-5 font-medium"
         >
           {expanded ? "Show less" : `See all ${filtered.length} services`}
         </button>
