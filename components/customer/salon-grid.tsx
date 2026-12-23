@@ -49,7 +49,7 @@ export function SalonGrid({
 
   return (
     <ul className="gap-lg grid grid-cols-[repeat(auto-fill,minmax(268px,1fr))]">
-      {businesses.map((b) => (
+      {businesses.map((b, i) => (
         <li
           key={b.id}
         >
