@@ -4,6 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   C_CAPTCHA,
   C_COOLDOWN,
+  C_DAILY_LIMIT,
+  C_RESET_EMAIL_FAILED,
   C_NO_ACCOUNT,
   C_PHONE_TAKEN,
   C_PHONE_TAKEN_ADDING,
@@ -25,6 +27,7 @@ import {
   hasVerifiedPhone,
   isCompleteCode,
   parseLadder,
+  passwordResetErrorMessage,
   phoneAuthErrorMessage,
   requestOtpTicket,
   resendLabel,
@@ -175,6 +178,29 @@ describe("requestOtpTicket", () => {
     expect(caught).toBeInstanceOf(OtpTicketError);
     expect(caught.message).toBe(sentence);
     expect(phoneAuthErrorMessage(caught)).toBe(sentence);
+  });
+
+  // QA 2026-12-23: the per-install cap is 10 a DAY, so "wait a few minutes" was untrue.
+  it("a 429 for a daily cap says it is a daily limit", async () => {
+    const err = {
+      ...httpError(429),
+      context: { status: 429, json: async () => ({ error: "rate_limited", window: "day" }) },
+    };
+    const { client } = fakeClient({ invoke: { data: null, error: err } });
+    const caught = await requestOtpTicket(client, { phone: "+97517123456", token: "t", installId: "i" }).catch((e) => e);
+    expect(caught.message).toBe(C_DAILY_LIMIT);
+    expect(C_DAILY_LIMIT).toMatch(/day/);
+    expect(C_DAILY_LIMIT).not.toMatch(/few minutes/);
+  });
+
+  it("a 429 for the hourly cap is still 'too many'", async () => {
+    const err = {
+      ...httpError(429),
+      context: { status: 429, json: async () => ({ error: "rate_limited", window: "hour" }) },
+    };
+    const { client } = fakeClient({ invoke: { data: null, error: err } });
+    const caught = await requestOtpTicket(client, { phone: "+97517123456", token: "t", installId: "i" }).catch((e) => e);
+    expect(caught.message).toBe(C_TOO_MANY);
   });
 
   it("treats a network failure as a CAPTCHA failure", async () => {
@@ -410,5 +436,33 @@ describe("email sign-in (existing accounts only)", () => {
       name: "resetPasswordForEmail",
       args: ["a@b.co", { redirectTo: "https://bhutansalons.com/reset-password" }],
     });
+  });
+});
+
+describe("QA 2026-12-23 copy", () => {
+  it("the hook's no-ticket refusal is about the security check", () => {
+    const e = {
+      name: "AuthApiError",
+      status: 429,
+      message: "Security check needed: the check that you're not a robot didn't go through. Try again.",
+    };
+    expect(phoneAuthErrorMessage(e)).toBe(C_CAPTCHA);
+  });
+
+  it("Q9: the empty-wallet answer, and its echo on Auth's retry, read 'couldn't send'", () => {
+    const e = { name: "AuthApiError", status: 503, message: "Error sending code: we couldn't send a code right now" };
+    expect(phoneAuthErrorMessage(e)).toBe(C_SEND_FAILED);
+  });
+
+  it("a reset email that can't go out says so", () => {
+    for (const e of [
+      { name: "AuthApiError", status: 500, code: "unexpected_failure", message: "Error sending recovery email" },
+      { name: "AuthApiError", status: 400, code: "email_address_invalid", message: 'Email address "a@b.test" is invalid' },
+    ]) {
+      expect(passwordResetErrorMessage(e)).toBe(C_RESET_EMAIL_FAILED);
+    }
+    expect(C_RESET_EMAIL_FAILED).toBe("We couldn't send the reset email right now. Please try again later.");
+    expect(passwordResetErrorMessage({ status: 429, message: "email rate limit exceeded" })).toBe(C_TOO_MANY);
+    expect(passwordResetErrorMessage(new TypeError("Failed to fetch"))).toMatch(/Network trouble/);
   });
 });

@@ -28,6 +28,12 @@ export const C_SEND_FAILED = "We couldn't send a code right now. Please try agai
 export const C_UNAVAILABLE =
   "Signing in with a code isn't working right now. Please try again later.";
 export const C_TOO_MANY = "Too many attempts just now. Please wait a few minutes and try again.";
+/** The CAPTCHA ticket's daily caps (10 a day per install, 100 per IP): minutes won't help. */
+export const C_DAILY_LIMIT =
+  "You've asked for the most codes allowed in a day. Please try again tomorrow.";
+/** "Forgot password?" when the reset email can't go out (mailer down, no SMTP, address refused). */
+export const C_RESET_EMAIL_FAILED =
+  "We couldn't send the reset email right now. Please try again later.";
 export const C_COOLDOWN = "A code was sent moments ago. Wait a minute before asking for another.";
 export const C_BAD_NUMBER = "That number doesn't look right. Check it and try again.";
 export const C_WRONG_CODE = "That code is wrong or has expired. Check it, or send a new one.";
@@ -205,8 +211,9 @@ export class OtpTicketError extends Error {
 
 /**
  * Trade a Turnstile token for a one-use ticket for `phone`. Resolves on 200; otherwise throws
- * an {@link OtpTicketError} carrying the contract's sentence: 429 is "too many", everything
- * else — 400, 401, 503, a network failure — is the CAPTCHA sentence.
+ * an {@link OtpTicketError} carrying the contract's sentence: 429 is "too many" — or the daily
+ * limit when its body says `"window": "day"` — and everything else — 400, 401, 503, a network
+ * failure — is the CAPTCHA sentence.
  */
 export async function requestOtpTicket(
   supabase: SupabaseClient,
@@ -214,17 +221,25 @@ export async function requestOtpTicket(
 ): Promise<void> {
   if (!token) throw new OtpTicketError(C_CAPTCHA, null);
   let status: number | null = null;
+  let daily = false;
   try {
     const { error } = await supabase.functions.invoke("otp-ticket", {
       body: { phone, token, install_id: installId },
     });
     if (!error) return;
-    const context = (error as { context?: { status?: unknown } }).context;
+    const context = (error as { context?: { status?: unknown; json?: () => Promise<unknown> } }).context;
     status = typeof context?.status === "number" ? context.status : null;
+    if (status === 429 && typeof context?.json === "function") {
+      try {
+        daily = ((await context.json()) as { window?: unknown } | null)?.window === "day";
+      } catch {
+        daily = false;
+      }
+    }
   } catch {
     status = null;
   }
-  throw new OtpTicketError(status === 429 ? C_TOO_MANY : C_CAPTCHA, status);
+  throw new OtpTicketError(status === 429 ? (daily ? C_DAILY_LIMIT : C_TOO_MANY) : C_CAPTCHA, status);
 }
 
 // ---- sending and checking codes ----------------------------------------------------------
@@ -400,6 +415,10 @@ export function phoneAuthErrorMessage(
   if (error instanceof OtpTicketError) return error.message;
   const s = describe(error);
 
+  // The hook's no-ticket refusal (429 "Security check needed: …"): the ticket didn't arrive or
+  // its 2 minutes ran out. Not a rate limit.
+  if (s.includes("security check")) return C_CAPTCHA;
+
   // The provider tried and failed (incl. Wixly's empty wallet). Before the "error sending"
   // family below, which is the switched-off answer.
   if (s.includes("plan_limit_reached") || s.includes("error sending code")) return C_SEND_FAILED;
@@ -462,4 +481,26 @@ export function phoneAuthErrorMessage(
   return verifying
     ? "Couldn't check that code. Please try again."
     : "Couldn't send a code to that number. Please try again.";
+}
+
+/**
+ * "Forgot password?" failures. A rate limit or the network says so; anything else means the
+ * email didn't go out — gotrue's 500 "Error sending recovery email" when its mailer fails, or
+ * the built-in mailer's 400 `email_address_invalid` for an address it won't send to — and
+ * "Something went wrong" would leave the person guessing. The app says the same.
+ */
+export function passwordResetErrorMessage(error: unknown): string {
+  const s = describe(error);
+  if (s.includes("rate limit") || s.includes("rate_limit") || s.includes("too many requests")) {
+    return C_TOO_MANY;
+  }
+  if (
+    s.includes("network") ||
+    s.includes("failed to fetch") ||
+    s.includes("fetch failed") ||
+    s.includes("load failed")
+  ) {
+    return C_NETWORK;
+  }
+  return C_RESET_EMAIL_FAILED;
 }
