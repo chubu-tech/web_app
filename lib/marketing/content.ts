@@ -1,10 +1,9 @@
 /**
  * Landing page content — copy and imagery in one place.
  *
- * IMAGERY: every photo is a placeholder sourced from Unsplash. Replace the
- * `u()` URLs with real salon photography (drop files in `public/photos/` and
- * swap to `/photos/<name>.jpg`) before launch — the layout is photography-led,
- * so the shots do most of the design work.
+ * IMAGERY: photographs are licensed stand-ins in `public/photos/` (credited by
+ * `footer.credits`); app screenshots of demo salons are in `public/marketing/`.
+ * Replace the stand-ins with Tho's own salon photography when there is some.
  *
  * COPY RULES:
  * - Plain words only. No "dashboard", "analytics", "CRM", "admin" — a salon
@@ -18,14 +17,6 @@
  * owner actually sees in the app. Mirror it here; never the other way round.
  * (The prices are flagged as placeholders there too, so re-check before print.)
  */
-
-const UNSPLASH = "https://images.unsplash.com";
-
-/** Build a sized, cropped Unsplash URL. */
-function u(id: string, w = 1200, h?: number) {
-  const crop = h ? `&h=${h}&fit=crop&crop=entropy` : "&fit=max";
-  return `${UNSPLASH}/${id}?auto=format&q=80&w=${w}${crop}`;
-}
 
 export const brand = {
   /**
@@ -330,25 +321,17 @@ export const results = {
 } as const;
 
 export const hero = {
-  eyebrow: brand.cities.join(" · "),
-  titleLines: [
-    ["Book", "your", "chair."],
-    ["Skip", "the", "wait."],
-  ],
-  accents: ["wait."],
-  /** The product's purpose, in one sentence. Addressed to the customer. */
+  title: "Book a salon or barber in Bhutan",
+  /** The product's purpose, in one sentence. Read by the OG image, the manifest and JSON-LD. */
   purpose:
     "Book ahead or scan the QR code to join the queue and avoid waiting in line.",
-  ownerCta: { label: "I run a salon", href: "#for-salons" },
-  image: u("photo-1585747860715-2ba37e788b70", 1800, 1200),
-  imageAlt:
-    "Warmly lit Bhutanese salon interior with mirrors and styling chairs",
-  liveCard: {
-    label: "You’re in the queue",
-    salon: "Norling Hair Studio",
-    position: 3,
-    waitMinutes: 18,
-  },
+  /** Follows the salon count in the fact line under the tagline. */
+  freeLine: "Free for customers",
+  ownerCta: { label: "I run a salon", href: "/for-salons" },
+  image: "/photos/hands-comb-cut-960.webp",
+  imageAlt: "A barber's hands working a comb and clipper at the back of a head",
+  screen: "/marketing/app-salon.jpg",
+  screenAlt: "A salon's page in Tho, with its rating, photos and a book button",
 } as const;
 
 export const services = [
@@ -364,20 +347,19 @@ export const services = [
 
 /** The two ways a customer gets into a chair — the heart of the product. */
 export const twoWays = {
-  eyebrow: "How it works",
-  title: "Two ways into the chair",
+  title: "Book ahead or walk in",
   body: "Plan ahead or walk in. Either way you know exactly when it’s your turn.",
   options: [
     {
-      tag: "Book ahead",
       title: "Pick a time that fits your day",
       body: "Choose the salon, the stylist and the slot. Confirmed on the spot, with a reminder before your schedule.",
       points: ["Prices shown up front", "Reschedule in two taps"],
-      image: u("photo-1521590832167-7bcbfaa6381f", 900, 1100),
-      alt: "Bright salon floor with styling chairs and mirrors",
+      screen: "/marketing/app-book.jpg",
+      screenAlt: "Choosing an appointment time in Tho",
+      image: "/photos/back-of-head-clipper.webp",
+      alt: "A clipper at the nape of a neck during a haircut",
     },
     {
-      tag: "Walk in & scan",
       title: "Join the queue with one scan",
       body: "Scan the QR at the door and take your place in the virtual queue — then wait wherever you like.",
       /*
@@ -392,18 +374,20 @@ export const twoWays = {
         These two points are **deliberately unchanged**, for a reason that is about audience
         rather than truth:
 
-        - This card sits under the heading "Walk in & scan", beside a QR code, and its first
-          point is *"No app needed to join"*. A notification claim two lines under that would
-          read as a promise to the browser reader — who is the person this card is for, and
-          who gets no push, because Web Push is deferred by decision here.
-        - The FAQ has room to name which client does what. Two four-word chips do not.
+        - This step is about scanning a QR code, and its first point is *"No app needed to
+          join"*. A notification claim two lines under that would read as a promise to the
+          browser reader — who is the person this step is for, and who gets no push,
+          because Web Push is deferred by decision here.
+        - The FAQ has room to name which client does what. Two short lines do not.
 
         So the qualified version lives in the one place that can carry the qualification. If
         Web Push is ever built, this is the point that changes.
       */
       points: ["No app needed to join", "Your place updates live"],
-      image: u("photo-1556742049-0cfed4f6a45d", 900, 1100),
-      alt: "Customer checking in at a salon counter with their phone",
+      screen: "/marketing/app-queue.jpg",
+      screenAlt: "Joining a salon's walk-in queue, choosing a barber and a service",
+      image: "/photos/barber-chairs.webp",
+      alt: "A row of barber chairs beside a wash basin",
     },
   ],
 } as const;
@@ -967,7 +951,6 @@ export const faq = [
 ] as const;
 
 export const download = {
-  eyebrow: "Coming soon",
   title: "The chair is ready when you are",
   /**
    * Written for the pre-launch state. The app is not on either store yet, so
@@ -977,8 +960,8 @@ export const download = {
    * on their own (see `StoreBadges`).
    */
   body: "Tho is nearly here. Join the waitlist and we’ll email you the moment it’s on the App Store and Google Play — free to download, free to book.",
-  image: u("photo-1503951914875-452162b0f3f1", 1800, 1000),
-  alt: "Barber giving a client a close shave",
+  image: "/photos/salon-interior.webp",
+  alt: "An empty salon floor seen through its front glass",
 } as const;
 
 /**
@@ -1034,6 +1017,10 @@ export const waitlist = {
 } as const;
 
 export const footer = {
+  /** Attribution for the photographs in `public/photos/`; CC BY files require it. */
+  credits:
+    "Stand-in photographs via Wikimedia Commons: Nenad Stojkovic (CC BY 2.0), Mostafameraji (CC0), Kwamitsey (CC BY 4.0), Tomwsulcer (CC0), Ka23 13 (CC BY-SA 4.0), Crisco 1492 (CC BY-SA 4.0), יודוקוליס (CC BY-SA 4.0), Evan-Amos (public domain).",
+
   /** The company blurb beside the mark. Says what the product does, for a reader
    *  who scrolled past everything above and is deciding whether to come back. */
   blurb:

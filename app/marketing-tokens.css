@@ -312,3 +312,45 @@ html.m-enter-done [data-enter] > * {
     transform: none;
   }
 }
+
+/* The dealt moments (`public/assets/moments/`) are written against their kit's own
+   tokens. These map them to ours, on the hosts only. */
+[data-moment="pinned-chapters"],
+[data-moment="picture-develops"] {
+  --s-2: 0.5rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --t-lead: 1.25rem;
+  --gutter: 3rem;
+  --line: var(--color-hairline);
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --accent: var(--color-rausch);
+  --surface: var(--color-surface-soft);
+  --r-md: 0;
+  --nav-h: var(--site-header-height);
+}
+
+/* The kit sizes a visual as a landscape picture; ours are phones. */
+[data-moment="pinned-chapters"] .mo-phone {
+  width: min(15rem, 100%);
+  margin-inline: auto;
+}
+
+[data-moment="pinned-chapters"].is-live .mo-pc__visuals {
+  aspect-ratio: auto;
+  height: min(34rem, calc(100svh - 128px));
+}
+
+[data-moment="pinned-chapters"].is-live .mo-pc__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Height leads here: the frame is as wide as a phone that tall. */
+[data-moment="pinned-chapters"].is-live .mo-phone {
+  width: min(15rem, calc((min(34rem, 100svh - 128px) - 1rem) * 0.462 + 1rem));
+}
