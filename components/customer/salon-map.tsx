@@ -51,7 +51,12 @@ function ratingLabel(b: Business): string {
   return b.avgRating == null ? "New" : b.avgRating.toFixed(1);
 }
 
-/** Escape a value going into an HTML string. Only the initial and a URL do. */
+/** What a screen reader says for a pin: "Norzin Salon & Spa, rated 4.8" or "…, new". */
+function pinName(b: Business): string {
+  return b.avgRating == null ? `${b.name}, new` : `${b.name}, rated ${ratingLabel(b)}`;
+}
+
+/** Escape a value going into an HTML string: the initial, the URL, the rating and the name. */
 function esc(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -94,8 +99,15 @@ function bubbleIcon(business: Business, selected: boolean): L.DivIcon {
     iconSize: [width, size + TAG_GAP + TAG_HEIGHT],
     // The bubble's centre sits on the coordinate; the tag hangs below it.
     iconAnchor: [width / 2, size / 2],
+    /*
+      Leaflet gives a keyboard marker `role="button"` but applies `alt` only to an `<img>`
+      icon, so a div icon is named by its content. The visible bubble and tag are hidden from
+      assistive tech and one `sr-only` span carries the name and the rating instead of
+      "N 4.8".
+    */
     html:
-      `<div class="salon-pin" style="width:${width}px">` +
+      `<span class="sr-only">${esc(pinName(business))}</span>` +
+      `<div class="salon-pin" aria-hidden="true" style="width:${width}px">` +
       `<div class="salon-bubble" style="` +
       `width:${size}px;height:${size}px;border:3px solid ${ring};` +
       `background:${palette.from};` +
@@ -189,7 +201,7 @@ export function SalonMap({ salons, center, selectedId, onSelect, onClear }: Salo
             // without this the one you just picked can be hidden by the other.
             zIndexOffset={b.id === selectedId ? 1000 : 0}
             eventHandlers={{ click: () => onSelect(b.id) }}
-            alt={b.avgRating == null ? `${b.name}, new` : `${b.name}, rated ${ratingLabel(b)}`}
+            alt={pinName(b)}
           />
         ) : null,
       )}

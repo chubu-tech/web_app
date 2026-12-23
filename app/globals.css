@@ -896,7 +896,7 @@
 
 .salon-pin-tag.is-selected {
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 /* One confetti particle — the port of `confetti_burst.dart`'s per-particle tween.
