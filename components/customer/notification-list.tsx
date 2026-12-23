@@ -171,7 +171,7 @@ export function NotificationList({
                   aria-pressed={selected}
                   onClick={() => setFilter(f.id)}
                   className={cn(
-                    "text-caption px-md py-sm gap-xs flex shrink-0 items-center rounded-full border font-medium",
+                    "text-caption px-md py-sm gap-xs flex shrink-0 items-center rounded-control border font-medium",
                     "transition-colors duration-[var(--duration-fast)]",
                     selected
                       ? "border-ink bg-ink text-on-primary"
@@ -233,7 +233,7 @@ export function NotificationList({
             return (
               <section key={group.label}>
                 <div className="gap-md mb-xs flex items-baseline justify-between">
-                  <h2 className="text-caption-sm text-muted font-bold uppercase">
+                  <h2 className="text-caption-sm text-muted font-semibold">
                     {group.label}
                   </h2>
                   {groupUnread.length > 0 ? (
@@ -246,7 +246,7 @@ export function NotificationList({
                     </button>
                   ) : null}
                 </div>
-                <ul className="border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+                <ul className="border-hairline-soft divide-hairline-soft divide-y border-y">
                   {group.items.map((n) => (
                     <Row
                       key={n.id}
