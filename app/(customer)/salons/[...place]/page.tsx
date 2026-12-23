@@ -308,7 +308,7 @@ export default async function PlacePage({
               <li key={area.slug}>
                 <Link
                   href={`/salons/${place.slug}/${area.slug}`}
-                  className="border-hairline text-body-sm text-ink hover:bg-surface-soft px-base py-xs inline-flex rounded-control border font-medium"
+                  className="border-control text-body-sm text-ink hover:bg-surface-soft px-base py-xs inline-flex rounded-control border font-medium"
                 >
                   {area.name}
                   <span className="text-muted ml-1">({count})</span>
@@ -334,7 +334,7 @@ export default async function PlacePage({
               <li key={other.slug}>
                 <Link
                   href={`/salons/${other.slug}`}
-                  className="border-hairline text-body-sm text-ink hover:bg-surface-soft px-base py-xs inline-flex rounded-control border font-medium"
+                  className="border-control text-body-sm text-ink hover:bg-surface-soft px-base py-xs inline-flex rounded-control border font-medium"
                 >
                   Salons in {other.name}
                 </Link>
@@ -343,7 +343,7 @@ export default async function PlacePage({
           <li>
             <Link
               href="/salons"
-              className="border-hairline text-body-sm text-ink hover:bg-surface-soft px-base py-xs inline-flex rounded-control border font-medium"
+              className="border-control text-body-sm text-ink hover:bg-surface-soft px-base py-xs inline-flex rounded-control border font-medium"
             >
               All salons in Bhutan
             </Link>

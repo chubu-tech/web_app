@@ -66,9 +66,7 @@ export default async function SavedPage() {
            written for this track. */
         <ul className="gap-lg mt-lg grid grid-cols-[repeat(auto-fill,minmax(268px,1fr))]">
           {salons.map((b) => (
-            <li
-              key={b.id}
-            >
+            <li key={b.id}>
               <BusinessCard
                 id={b.id}
                 name={b.name}

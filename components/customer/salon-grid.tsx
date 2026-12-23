@@ -50,9 +50,7 @@ export function SalonGrid({
   return (
     <ul className="gap-lg grid grid-cols-[repeat(auto-fill,minmax(268px,1fr))]">
       {businesses.map((b, i) => (
-        <li
-          key={b.id}
-        >
+        <li key={b.id}>
           <BusinessCard
             id={b.id}
             name={b.name}
