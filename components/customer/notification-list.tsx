@@ -171,7 +171,7 @@ export function NotificationList({
                   aria-pressed={selected}
                   onClick={() => setFilter(f.id)}
                   className={cn(
-                    "text-caption px-md py-sm gap-xs flex shrink-0 items-center rounded-control border font-medium",
+                    "text-caption px-md py-sm gap-xs flex shrink-0 items-center rounded-full border font-medium",
                     "transition-colors duration-[var(--duration-fast)]",
                     selected
                       ? "border-ink bg-ink text-on-primary"
