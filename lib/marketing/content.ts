@@ -1019,7 +1019,7 @@ export const waitlist = {
 export const footer = {
   /** Attribution for the photographs in `public/photos/`; CC BY files require it. */
   credits:
-    "Stand-in photographs via Wikimedia Commons: Nenad Stojkovic (CC BY 2.0), Mostafameraji (CC0), Kwamitsey (CC BY 4.0), Tomwsulcer (CC0), Ka23 13 (CC BY-SA 4.0), Crisco 1492 (CC BY-SA 4.0), יודוקוליס (CC BY-SA 4.0), Evan-Amos (public domain).",
+    "Photographs via Wikimedia Commons: Nenad Stojkovic (CC BY 2.0), Mostafameraji (CC0), Kwamitsey (CC BY 4.0), Tomwsulcer (CC0), Ka23 13 (CC BY-SA 4.0), Crisco 1492 (CC BY-SA 4.0), יודוקוליס (CC BY-SA 4.0), Evan-Amos (public domain).",
 
   /** The company blurb beside the mark. Says what the product does, for a reader
    *  who scrolled past everything above and is deciding whether to come back. */

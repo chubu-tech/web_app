@@ -313,10 +313,9 @@ html.m-enter-done [data-enter] > * {
   }
 }
 
-/* The dealt moments (`public/assets/moments/`) are written against their kit's own
-   tokens. These map them to ours, on the hosts only. */
-[data-moment="pinned-chapters"],
-[data-moment="picture-develops"] {
+/* The dealt moment (`public/assets/moments/`) is written against its kit's own
+   tokens. These map them to ours, on the host only. */
+[data-moment="pinned-chapters"] {
   --s-2: 0.5rem;
   --s-4: 1rem;
   --s-5: 1.5rem;

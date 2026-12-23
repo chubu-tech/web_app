@@ -267,7 +267,7 @@ export default function ForSalonsPage() {
           screen. Customers book free; salons pay from Nu 399 a month. There is no
           commission on a booking — your customers pay you in the shop, as they do now.
         </p>
-        <Button href={WHATSAPP_HREF} size="lg" className="mt-lg">
+        <Button href={WHATSAPP_HREF} className="mt-lg">
           Message us on WhatsApp
         </Button>
         {/* Wider than the reading measure from `lg`, so the calendar stays legible. The

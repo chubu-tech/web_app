@@ -39,7 +39,6 @@ export function ForSalons() {
 
             <Button
               href={forSalons.cta.href}
-              size="lg"
               variant="ghost"
               className="mt-8"
             >

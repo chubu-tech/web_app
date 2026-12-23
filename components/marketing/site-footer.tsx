@@ -3,7 +3,6 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { brand, footer } from "@/lib/marketing/content";
 import { cn } from "@/lib/marketing/utils";
 import { DabtongCredit } from "./ui/dabtong-mark";
-import { Reveal, RevealGroup } from "./ui/reveal";
 import { Container } from "./ui/section";
 import { SOCIAL_ICONS, type SocialKey } from "./ui/social-icons";
 import { WaitlistCta } from "./waitlist-cta";
@@ -84,10 +83,9 @@ export function SiteFooter() {
           rather than as a rank of equal-weight lists. Below `lg` they stack, which is this
           site's rule for every grid on it: reduce columns, never reflow rows.
         */}
-        <RevealGroup className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           {/* ── The mast ──────────────────────────────────────────────── */}
-          <Reveal asChild className="lg:col-span-5">
-            <div>
+          <div className="lg:col-span-5">
               <span className="flex items-center gap-2.5">
                 {/* The mark carries its own crimson ground, so it needs no tile — but it
                     does need `overflow-hidden` to take the shape. `rounded-full` matches
@@ -163,11 +161,9 @@ export function SiteFooter() {
                 <DabtongCredit />
               </div>
             </div>
-          </Reveal>
 
           {/* ── The content beside it ─────────────────────────────────── */}
-          <Reveal asChild className="lg:col-span-6 lg:col-start-7">
-            <div>
+          <div className="lg:col-span-6 lg:col-start-7">
               {/*
                 The signup leads, because it is the only thing down here somebody can *do*.
                 In the old footer it was the fifth of five equal columns and the narrowest
@@ -223,8 +219,7 @@ export function SiteFooter() {
                 </nav>
               ) : null}
             </div>
-          </Reveal>
-        </RevealGroup>
+        </div>
 
         {/* ── The legal band ──────────────────────────────────────────────
             Copyright and the social icons — which are here rather than in a titled "Follow
@@ -325,7 +320,7 @@ function FooterLink({
     <li className="after:bg-border-strong flex items-center gap-3 after:size-0.5 after:shrink-0 after:rounded-full after:content-[''] last:after:hidden">
       <a
         href={href}
-        className="text-body hover:text-ink text-body-sm whitespace-nowrap transition-colors duration-200"
+        className="text-body hover:text-ink text-body-sm inline-flex min-h-11 items-center whitespace-nowrap transition-colors duration-200 sm:min-h-0"
       >
         {children}
       </a>
@@ -357,7 +352,7 @@ function ContactRow({
         {href ? (
           <a
             href={href}
-            className="text-ink hover:text-rausch text-body-sm break-words transition-colors duration-200"
+            className="text-ink hover:text-rausch text-body-sm inline-flex min-h-11 items-center wrap-anywhere transition-colors duration-200 sm:min-h-0"
           >
             {value}
           </a>

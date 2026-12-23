@@ -50,7 +50,7 @@ export function SiteHeader() {
   return (
     <>
       <header className="bg-canvas border-hairline fixed inset-x-0 top-0 z-50 border-b">
-        <div className="mx-auto flex h-[var(--site-header-height)] max-w-[82rem] items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex h-[var(--site-header-height)] max-w-[80rem] items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
           <Link
             href="/#top"
             className="flex shrink-0 items-center gap-2.5"
@@ -161,7 +161,6 @@ export function SiteHeader() {
             <div className="mt-auto flex flex-col gap-3 pt-8">
               <Button
                 href={findSalon.href}
-                size="lg"
                 className="w-full"
               >
                 {findSalon.label}

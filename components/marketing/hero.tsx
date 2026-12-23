@@ -41,7 +41,7 @@ export function Hero({ salonCount }: { salonCount: number }) {
             <p className="text-muted text-body-md mt-2">{facts.join(" · ")}</p>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Button href={findSalon.href} size="lg">
+              <Button href={findSalon.href}>
                 {findSalon.label}
               </Button>
               <a

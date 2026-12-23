@@ -72,7 +72,6 @@ export function Pricing() {
 
             <Button
               href={pricing.customer.cta.href}
-              size="lg"
               className="shrink-0"
             >
               {pricing.customer.cta.label}

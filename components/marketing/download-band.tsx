@@ -43,7 +43,7 @@ export function DownloadBand() {
             </p>
 
             <div className="mt-8">
-              <Button href={findSalon.href} size="lg">
+              <Button href={findSalon.href}>
                 {findSalon.label}
               </Button>
             </div>

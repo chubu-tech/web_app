@@ -1,7 +1,6 @@
+import { Fragment } from "react";
 import { parseHeading } from "@/lib/marketing/heading";
 import { cn } from "@/lib/marketing/utils";
-import { Reveal } from "./reveal";
-import { TextReveal } from "./text-reveal";
 
 /**
  * Page gutter + max width. Every band shares it so edges line up.
@@ -69,7 +68,7 @@ export function Eyebrow({
 }
 
 /**
- * Optional eyebrow + masked display heading + optional lede. Heading accepts the
+ * Optional eyebrow + display heading + optional lede. Heading accepts the
  * `_accent_` / `|` syntax from `parseHeading`.
  *
  * ## The eyebrow is OFF by default, and two of them exist on the whole site
@@ -143,10 +142,9 @@ export function SectionHeading({
         className,
       )}
     >
-      <TextReveal
-        as="h2"
+      {/* At rest: the page's motion is the hero's entrance and one dealt moment. */}
+      <h2
         id={titleId}
-        lines={parseHeading(title)}
         className={cn(
           // Bricolage, as on the hero's h1 — every display heading on the public site
           // speaks in one voice, and this component is where all but one of them are.
@@ -154,19 +152,33 @@ export function SectionHeading({
           tone === "light" ? "text-white" : "text-ink",
           titleClassName,
         )}
-      />
+      >
+        {parseHeading(title).map((line, i) => (
+          <span key={i} className="block">
+            {line.map((word, j) => (
+              <Fragment key={j}>
+                {typeof word === "string" ? (
+                  word
+                ) : (
+                  <span className={cn(word.accent && "font-normal")}>
+                    {word.text}
+                  </span>
+                )}{" "}
+              </Fragment>
+            ))}
+          </span>
+        ))}
+      </h2>
       {body && (
-        <Reveal delay={0.1}>
-          <p
-            className={cn(
-              "text-body-lg mt-4 max-w-[38rem]",
-              align === "center" && "mx-auto",
-              tone === "light" ? "text-white/75" : "text-body",
-            )}
-          >
-            {body}
-          </p>
-        </Reveal>
+        <p
+          className={cn(
+            "text-body-lg mt-4 max-w-[38rem]",
+            align === "center" && "mx-auto",
+            tone === "light" ? "text-white/75" : "text-body",
+          )}
+        >
+          {body}
+        </p>
       )}
       {children}
     </div>

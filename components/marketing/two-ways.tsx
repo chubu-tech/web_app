@@ -15,7 +15,7 @@ type Moments = {
 };
 
 /**
- * Loads the two dealt moments once React has hydrated.
+ * Loads the dealt moment once React has hydrated.
  *
  * A module script element in the markup would do it sooner, but the kit moves
  * elements and wraps text: run before hydration that is a mismatch, and a script
@@ -44,11 +44,10 @@ function useMoments() {
 /**
  * Book ahead or walk in: the whole product, one step each beside the real screen.
  *
- * The first section is the `pinned-chapters` moment and must stay a direct child of
- * `main` with these class names; the photograph below it is `picture-develops`. Both
- * are styled by the kit's own CSS, with its tokens mapped in
- * `app/marketing-tokens.css`. Without script, on a phone or under reduced motion
- * the steps are plain stacked rows.
+ * The section is the `pinned-chapters` moment and must stay a direct child of
+ * `main` with these class names. It is styled by the kit's own CSS, with its tokens
+ * mapped in `app/marketing-tokens.css`. Without script, on a phone or under reduced
+ * motion the steps are plain stacked rows. The photographs below it stand still.
  */
 export function TwoWays() {
   useMoments();
@@ -110,17 +109,11 @@ export function TwoWays() {
         </Container>
       </section>
 
-      <div className="pb-14 sm:pb-16 lg:pb-20">
+      <div className="pt-6 pb-14 sm:pb-16 lg:pb-20">
         <Container className="grid gap-6 md:grid-cols-2">
-          {twoWays.options.map((option, i) => (
+          {twoWays.options.map((option) => (
             <figure
               key={option.image}
-              // "film": the page is marked as software, where the kit would pick its
-              // halftone print instead.
-              {...(i === 0 && {
-                "data-moment": "picture-develops",
-                "data-moment-opts": '{"look":"film"}',
-              })}
               className="relative aspect-[4/3] overflow-hidden rounded-lg"
             >
               <Image
