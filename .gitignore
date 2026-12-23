@@ -59,3 +59,6 @@ __pycache__/
 
 # Design revamp before/after screenshots: kept local, never committed (~14 MB a set)
 docs/design-revamp/screens/
+
+# taste-skill photo/moment tooling state
+/.taste-skill/
