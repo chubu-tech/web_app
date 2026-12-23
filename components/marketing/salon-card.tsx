@@ -154,7 +154,7 @@ export function SalonCard({
           />
         ) : (
           <div
-            className="text-muted text-editorial-lg font-display grid h-full w-full place-items-center font-semibold"
+            className="text-ink text-editorial-lg font-display grid h-full w-full place-items-center font-semibold"
             aria-hidden
           >
             {salon.name.trim().charAt(0).toUpperCase()}
