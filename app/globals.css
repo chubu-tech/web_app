@@ -67,7 +67,7 @@
      only in *value*. When they mean different *sizes*, add a new name.
    `--text-editorial-lg` and `--text-display-sm` are different *sizes* → two names,
    opted into per element. Re-pointing the product step at the headline clamp would have
-   resized every section title with nothing in the diff to show it.
+   resized every product title that uses it, with nothing in the diff to show it.
 
    Light only. DESIGN.md has no dark mode.
 
