@@ -507,10 +507,8 @@ export const proof = {
  */
 export const supporter = {
   /**
-   * The hero byline's tracked-caps label, set as a `<span>` rather than through
-   * `Eyebrow` or as a heading. `ui/section.tsx` caps the site at two eyebrows, and the
-   * hero's only heading is the `<h1>` — see `SupporterCredit` for why this takes
-   * neither.
+   * The byline's label, set as a `<span>` rather than a heading: the hero's only
+   * heading is the `<h1>` — see `SupporterCredit`.
    */
   label: "Supported by",
   name: "Dabtong House",

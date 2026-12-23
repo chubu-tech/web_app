@@ -32,85 +32,17 @@ export function Container({
 }
 
 /**
- * The small label that opens a band.
+ * Display heading + optional lede. Heading accepts the `_accent_` / `|` syntax from
+ * `parseHeading`.
  *
- * The dot is the accent, and it is deliberately the only rausch in most sections —
- * the reference's rule is that the brand colour appears once or twice on a page
- * that is otherwise white and ink.
- */
-export function Eyebrow({
-  children,
-  tone = "ink",
-  className,
-}: {
-  children: React.ReactNode;
-  tone?: "ink" | "light";
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 text-caption-sm font-semibold",
-        tone === "light" ? "text-white/70" : "text-muted",
-        className,
-      )}
-    >
-      <span
-        className={cn(
-          "size-1.5 shrink-0 rounded-full",
-          tone === "light" ? "bg-white/80" : "bg-rausch",
-        )}
-        aria-hidden
-      />
-      {children}
-    </span>
-  );
-}
-
-/**
- * Optional eyebrow + display heading + optional lede. Heading accepts the
- * `_accent_` / `|` syntax from `parseHeading`.
+ * **No label above the heading** (DESIGN.md: no eyebrows). Where a band has a fact the
+ * heading lacks, the heading or the lede says it.
  *
- * ## The eyebrow is OFF by default, and two of them exist on the whole site
+ * **Left-aligned by default**, so the page has one consistent left edge to read down.
+ * `align="center"` is for a band that genuinely wants it.
  *
- * Every band on the home page used to pass one — nine of nine, plus the waitlist page —
- * and at that density they stop being labels and become a tic: a page of *labelled
- * lists*, where the small tracked caps say "this is an editorial site" and nothing else.
- * When every section is chaptered, none of them are. The dot beside each one also spent
- * the brand accent nine times on a page whose own rule is that rausch "appears once or
- * twice".
- *
- * Six were cut by asking one question of each — **does the eyebrow say something the
- * heading does not?** Mostly it did not: *"Live right now"* over "Already open for
- * business", *"Who pays what"* over "Customers never pay. Only salons do.",
- * *"Questions"* over "The things everyone asks". Those are the same sentence twice.
- *
- * Two survive because they carry information the heading actively lacks:
- *
- * - **`ForSalons` — "For salon owners".** The one place the page changes who it is
- *   talking to. Everything above it addresses a customer.
- * - **`DownloadBand` — "Coming soon"** (rendered inline there, not through this
- *   component). "The chair is ready when you are" reads as a live download; the app has
- *   not shipped. That is a material fact and the heading hides it.
- *
- * The hero's line is `brand.cities` — a coverage claim in the identity row beside the
- * Dzongkha greeting, not a section label — and is not counted against this.
- *
- * **Before adding a third, cut one.** And keep the stack vertical: the eyebrow sits
- * directly above its heading in the same column. A label in a narrow left column with the
- * heading to its right is the hanging-header pattern, which is the single most reliable
- * templated-editorial tell.
- *
- * **Left-aligned by default, and every band on the page now takes the default.**
- * Three sections used to centre themselves and the rest did not, so the page had no
- * consistent left edge to read down — which is most of what made the scroll feel
- * assembled rather than designed. The reference centres nothing above its footer.
- * `align="center"` is kept for the closing band, which sits over a photograph and
- * genuinely wants it.
- *
- * The heading is 600, not 700. That is the reference's central typographic claim:
- * display weights stay modest because the layout leans on photography and
- * whitespace for hierarchy.
+ * The heading is 600, not 700: display weights stay modest because the layout leans on
+ * photography and whitespace for hierarchy.
  */
 export function SectionHeading({
   title,
@@ -122,8 +54,6 @@ export function SectionHeading({
   titleId,
   children,
 }: {
-  /** Accepted so callers compile; no longer rendered (DESIGN.md: no eyebrows). */
-  eyebrow?: string;
   title: string;
   body?: string;
   tone?: "ink" | "light";

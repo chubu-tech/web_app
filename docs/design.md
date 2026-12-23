@@ -76,9 +76,9 @@ renders it. Three traps, all load-bearing:
 > **The rule for adding a token:** override a shared name only when both shells mean the same
 > *role* and differ only in *value*. When they mean different *sizes*, add a new name.
 
-`--radius-slab` versus `--radius-md` is the live example: 2rem and 14px are different
-*sizes*, not one value in two flavours, so they are two names and each element opts into the
-one it wants.
+`--text-editorial-lg` versus `--text-display-sm` is the live example: a headline clamp and an
+18px product title are different *sizes*, not one value in two flavours, so they are two names
+and each element opts into the one it wants.
 
 The rule also settled an argument that no longer exists. There used to be four
 `--text-editorial-*` clamps here, kept out of `--text-display-*` because the latter was a

@@ -2,6 +2,10 @@
 
 > Was `landing_page/README.md`. Kept because the animation map and the pre-launch checklist
 exist nowhere else. Same path caveat as `MARKETING.md`.
+>
+> **Out of date since the 2026-12 design revamp:** the marquee, woven motif, reveal,
+> count-up, parallax and queue components it describes are deleted. `docs/DESIGN.md`
+> wins where they disagree.
 
 The public marketing site. One route, statically served — no API routes, no
 auth, no runtime network calls. The platform is **Bhutan Salons**; the app you

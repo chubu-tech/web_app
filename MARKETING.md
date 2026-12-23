@@ -44,11 +44,6 @@ Four things about it are decisions, not implementation detail:
   That is the switch — not a flag anybody has to remember. `download.body` and
   `download.eyebrow` in `lib/content.ts` are the copy to revert at the same time.
 
-The **decorative** QR in `queue-live.tsx` (`QrTile`) is a different thing and was
-left alone: it illustrates scanning at a salon door to join a queue, which is a
-real product feature that has nothing to do with downloading the app. Do not
-repoint it at the waitlist.
-
 Signups land in the `bsalons` project and are read by the operator console at
 `../admin/app/(console)/waitlist`, which is also where the launch announcement
 is sent from. Schema:
@@ -138,11 +133,11 @@ It is not part of this app.
   `body-md`, `ui`, `body-sm`, `caption`, `caption-sm`. There used to be **none** — 143
   elements carried a bracketed pixel size across 18 distinct values, none of them with a
   line-height. Reach for a step; do not invent a size. The handful of arbitrary sizes left
-  are display *figures* (prices, the queue stat, the marquee) where `leading-none` on a
+  are display *figures* (prices, the queue stat) where `leading-none` on a
   numeral is the point.
 - Headings use the accent syntax: `_word_` is an accent, `|` forces a line break
   (`lib/heading.ts`). The accent is a **weight drop** against the heading — 400 against
-  600/700 — applied in `components/ui/text-reveal.tsx`. It was serif italic; one family
+  600/700 — applied in `components/marketing/ui/section.tsx`. It was serif italic; one family
   means emphasis comes from weight.
 - Add a token to `app/globals.css` rather than hardcoding a hex in a component.
 

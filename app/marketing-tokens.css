@@ -20,21 +20,18 @@
    2. **Radii are the product scale, so this file declares none.** `globals.css`
       already carries `--radius-sm` 8px, `--radius-md` 14px, `--radius-lg` 20px and
       `--radius-xl` 32px — which *are* the reference's `rounded.{sm,md,lg,xl}`, to the
-      pixel. `--radius-slab` (2rem) and `--radius-slab-lg` (2.75rem) stay declared in
-      `globals.css` for the customer shell and are simply no longer used out here.
-   3. **Four animations and one mask utility are gone**: the rotating `rim-card` and
-      its `@property` angle, the breathing `glow`, the sweeping `sheen`, the
-      `pulse-ring`, the unused `float`, and the `arch` mask. Each was a decoration
-      competing with the photography for the same attention. What is left is the
-      marquee, the kira rule's wipe, and the film grain over dark photographic bands.
+      pixel.
+   3. **The decoration is gone**: the rotating `rim-card`, the breathing `glow`, the
+      sweeping `sheen`, the `arch` mask, and since the design revamp the drifting
+      bands, the self-drawing rule, the film texture and the edge masks. Each competed
+      with the photography for the same attention.
 
    ## What is NOT taken from the reference
 
    Its palette. THO keeps its own brand: rausch `#ff385c` is the accent everywhere it
    is a colour, and `--color-rausch-cta` `#e00b41` is the fill under white text —
    white on `#ff385c` measures 3.53:1 and fails WCAG AA, which is a fixed rule in
-   `globals.css`, not a preference. The Bhutanese accents below stay for the kira rule
-   and the woven motif; they are identity, and they are ornament only.
+   `globals.css`, not a preference.
 
    Both tokens and rules here reach **every** route, because `globals.css` imports this
    file. Everything declared below is verified to be referenced from marketing files
@@ -143,13 +140,6 @@
      utility references, and these are read only from inside `calc()` in an
      arbitrary value, which the scanner cannot see as a use. Same reasoning as
      `--header-height` in `globals.css`. */
-
-  /* --- Motion -----------------------------------------------------------
-     Three, down from eight. `glow`, `sheen`, `spin-rim`, `pulse-ring` and `float`
-     went with the decorations that used them. */
-  --animate-marquee: marquee 42s linear infinite;
-  --animate-marquee-slow: marquee 70s linear infinite;
-  --animate-draw-x: draw-x 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* See the note in `@theme` above: consumed only from `calc()` inside arbitrary
@@ -161,25 +151,6 @@
 @media (min-width: 40rem) {
   :root {
     --site-header-height: 5rem; /* 80px — the reference's `top-nav` height */
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-/* Left-anchored wipe — the kira rule draws itself in. */
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
   }
 }
 
@@ -245,33 +216,6 @@
    The rule it stated is still true and still enforced from `globals.css`: a surface has
    `shadow-card` or it has nothing. `shadow-lift` is declared there for the customer
    shell and nothing under `(marketing)` uses it. */
-
-/* Edge-to-edge fade used on the category strip and the motif divider. */
-@utility mask-edges {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 8%,
-    black 92%,
-    transparent
-  );
-}
-
-@utility grain {
-  position: relative;
-
-  /* Subtle film grain over dark photography bands — keeps large flat images
-     from banding on cheap displays. */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.16;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-}
 
 /* The `prefers-reduced-motion` block that used to sit here is gone, because
    `globals.css` carries a strict superset of it.

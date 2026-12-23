@@ -8,11 +8,6 @@ import { cn } from "@/lib/marketing/utils";
  * so the modules are encoded during the build and the browser receives markup
  * it can paint immediately. No request, no layout shift, no JavaScript, and it
  * stays crisp at any size because it is vector.
- *
- * Do not confuse this with `QrTile` in `queue-live.tsx`. That one is a
- * *stylised* mark illustrating the salon-door queue scan — decoration, and
- * deliberately not scannable. This one encodes a URL somebody's camera will
- * actually follow.
  */
 export async function QrCode({
   value,

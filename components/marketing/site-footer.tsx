@@ -43,8 +43,7 @@ import { WaitlistCta } from "./waitlist-cta";
  *    they were split in the first place.
  * 4. **Visible contact labels.** "Email" above an address helps everybody, not only a screen
  *    reader, and a bare `+975 17 71 65 23` under a bare address reads as one run of text.
- * 5. **`RevealGroup`** still wraps the band, so it staggers as one gesture rather than
- *    firing an observer per column.
+ * 5. **The band renders at rest**: no scroll reveal, so it reads with scripts off.
  *
  * ## The surface is `bg-canvas`, and `paper` is what sits on it
  *
@@ -154,9 +153,7 @@ export function SiteFooter() {
                   It belongs here rather than in the legal basement because it is part
                   of who this is — the same block as the wordmark and the contact rows
                   — and not a piece of small print. It is also the **only** place the
-                  credit appears on the five document routes, and the only place it
-                  appears at all without JavaScript: `SupporterCredit` is a hero byline
-                  and starts at `opacity: 0` like every other reveal on the site. */}
+                  credit appears on the five document routes. */}
               <div className="border-hairline-soft mt-8 border-t pt-6">
                 <DabtongCredit />
               </div>
