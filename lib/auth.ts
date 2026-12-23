@@ -11,7 +11,8 @@ import { jwtIsAnonymous } from "./jwt-claims";
  * - **Guest** — a real *anonymous* Supabase session. Reads work identically, and
  *   favourites/follows persist, but the server refuses anything that commits
  *   them: booking, joining a queue, ordering, redeeming, messaging.
- * - **Registered** — email confirmed, everything unlocked.
+ * - **Registered** — a verified mobile (or, for older accounts, a confirmed email);
+ *   everything unlocked.
  *
  * The guest tier exists so that upgrading keeps the **same user id**, which is
  * why a guest's saved salons survive sign-up. That is the reason the app chose
@@ -107,81 +108,36 @@ export async function ensureGuestSession(
 /**
  * What became of an attempt to turn a guest into a registered account.
  *
- * Three outcomes, not a boolean, because the middle two need different words and a
- * different button — and conflating them is what produced the defect below.
+ * Two outcomes, not a boolean, because the second needs different words and a different
+ * button. There used to be a third, `awaitingEmailConfirmation`, for the email upgrade; since
+ * 1.9.0 a guest upgrades by phone only (`lib/phone-auth.ts`), and a verified number has no
+ * inbox round-trip to wait for.
  */
 export type GuestUpgrade =
   /** The session itself now proves a real account. Retry whatever they were doing. */
   | "ready"
-  /** The account exists; this project requires the email round-trip before it is real. */
-  | "awaitingEmailConfirmation"
   /** The account is real but this browser could not finish signing in to it. */
   | "sessionStale";
 
-/**
- * Turn the current guest into a registered user, keeping the same user id — so anything they
- * saved as a guest survives.
- *
- * **`refreshSession` is the whole fix, and it is not optional.** `auth.updateUser()` does
- * *not* re-issue the access token: gotrue copies the new user into the existing session and
- * keeps the old JWT. So `getUser()` reports the new email while every RPC still reads
- * `is_anonymous: true` from the claim and refuses with `P0010`. Before this, the customer
- * met *"Create an account to book"* **after** creating one, as often as they retried — the
- * defect upstream fixed in `e71dfa0`, and this repo had it in the same shape.
- *
- * The judgement is made from **the claim in the refreshed token**, not from the user record,
- * because the claim is what `private.is_real_user()` reads. The two can no longer disagree.
- *
- * The profile name is written **after** the refresh, so it goes out under the new token. A
- * failure there costs the name, never the account — and `handle_user_meta_update`
- * (`20260902000004`) fills a blank `profiles.full_name` from the auth metadata anyway, so
- * this is the fast path rather than the only one.
- */
-export async function upgradeGuest(
-  supabase: SupabaseClient,
-  email: string,
-  password: string,
-  fullName?: string,
-): Promise<{ ok: boolean; outcome: GuestUpgrade; error?: string }> {
-  const { error } = await supabase.auth.updateUser({
-    email,
-    password,
-    data: fullName ? { full_name: fullName } : undefined,
-  });
-  if (error) {
-    return { ok: false, outcome: "sessionStale", error: friendlyAuthError(error) };
-  }
+/*
+  **`refreshSession` is the whole fix, and it is not optional.** `auth.updateUser()` does *not*
+  re-issue the access token: gotrue copies the new user into the existing session and keeps the
+  old JWT. So `getUser()` reports the new phone while every RPC still reads `is_anonymous: true`
+  from the claim and refuses with `P0010`. Before the fix the customer met *"Create an account
+  to book"* **after** creating one, as often as they retried — the defect upstream fixed in
+  `e71dfa0`. The phone upgrade (`confirmPhoneVerification` in `lib/phone-auth.ts`) ends in
+  `resumeUpgrade` below for exactly this reason.
 
-  const outcome = await resumeUpgrade(supabase);
-
-  if (fullName && outcome === "ready") {
-    const { data } = await supabase.auth.getUser();
-    if (data.user) {
-      // Best-effort: the account is already made, so a failed name write must not report the
-      // upgrade as failed. `handle_new_user` cannot have set it — that trigger is AFTER
-      // INSERT and an anonymous user's INSERT carries no metadata, which is why the salon
-      // used to see "Guest" on a booking somebody had put their name to.
-      const { error: nameError } = await supabase
-        .from("profiles")
-        .update({ full_name: fullName })
-        .eq("id", data.user.id);
-      if (nameError) {
-        // Swallowed on purpose, and recoverable: `handle_user_meta_update`
-        // (`20260902000004`) fills a blank `profiles.full_name` from the auth metadata this
-        // upgrade just wrote, so the name still lands even when this write does not.
-      }
-    }
-  }
-
-  return { ok: true, outcome };
-}
+  The email upgrade that lived here (`upgradeGuest`, `updateUser({ email, password })`) is gone
+  with email sign-up (spec 2026-12-23 §5.1).
+*/
 
 /**
  * Re-check whether this browser's session now proves a real account, **writing nothing**.
  *
- * This is what the wall's "Continue" calls. It has to be separate from
- * {@link upgradeGuest} for one reason: a second `updateUser` would try to create the account
- * again, and the person tapping Continue has already got one.
+ * This is what the wall's "Continue" calls, and the last step of every phone upgrade. It has
+ * to be separate from the upgrade itself for one reason: a second `updateUser` would ask for
+ * another code, and the person tapping Continue has already verified one.
  */
 export async function resumeUpgrade(supabase: SupabaseClient): Promise<GuestUpgrade> {
   const { data, error } = await supabase.auth.refreshSession();
@@ -192,7 +148,9 @@ export async function resumeUpgrade(supabase: SupabaseClient): Promise<GuestUpgr
   // treating "I could not tell" as an answer either way.
   const isGuest = claim ?? isGuestUser(data.user ?? null);
 
-  return isGuest ? "awaitingEmailConfirmation" : "ready";
+  // A fresh token that still says guest: this browser has not caught up yet. "Continue"
+  // tries again.
+  return isGuest ? "sessionStale" : "ready";
 }
 
 /**

@@ -89,3 +89,30 @@ describe("friendlyAuthError — phone-first sign-up (1.9.0)", () => {
     expect(friendlyAuthError({ status: 403, message })).toBe(message);
   });
 });
+
+describe("resumeUpgrade", () => {
+  const client = (session: unknown, user: unknown, error: unknown = null) =>
+    ({ auth: { refreshSession: async () => ({ data: { session, user }, error }) } }) as never;
+
+  it("is ready once the refreshed user is real", async () => {
+    const { resumeUpgrade } = await import("./auth");
+    expect(await resumeUpgrade(client(null, { id: "u", is_anonymous: false }))).toBe("ready");
+  });
+
+  it("a token that still says guest is sessionStale — there is no email round-trip any more", async () => {
+    const { resumeUpgrade } = await import("./auth");
+    expect(await resumeUpgrade(client(null, { id: "u", is_anonymous: true }))).toBe("sessionStale");
+  });
+
+  it("a failed refresh is sessionStale", async () => {
+    const { resumeUpgrade } = await import("./auth");
+    expect(await resumeUpgrade(client(null, null, { message: "x" }))).toBe("sessionStale");
+  });
+});
+
+describe("the email guest upgrade is gone", () => {
+  it("lib/auth no longer exports upgradeGuest", async () => {
+    const auth = await import("./auth");
+    expect("upgradeGuest" in auth).toBe(false);
+  });
+});

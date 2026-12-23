@@ -319,10 +319,10 @@ export async function confirmPhoneVerification(
   phone: string,
   code: string,
   fullName?: string,
-): Promise<Exclude<GuestUpgrade, "awaitingEmailConfirmation">> {
+): Promise<GuestUpgrade> {
   const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: "phone_change" });
   if (error) throw error;
-  const outcome = (await resumeUpgrade(supabase)) === "ready" ? "ready" : "sessionStale";
+  const outcome = await resumeUpgrade(supabase);
   await fillProfileName(supabase, fullName);
   return outcome;
 }
