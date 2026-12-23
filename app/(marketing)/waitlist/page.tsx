@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, Scissors } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { WaitlistPageForm } from "@/components/marketing/waitlist-page-form";
-import { MountainRule } from "@/components/marketing/ui/bhutan";
 import { brand, waitlist } from "@/lib/marketing/content";
 import { parseHeading } from "@/lib/marketing/heading";
 
@@ -45,20 +44,9 @@ export default function WaitlistPage() {
         </Link>
 
         <div className="mt-10">
-          {/* `rausch-cta`, because this tile carries a white glyph — the same WCAG
-              rule `Button` states. `rounded-md` matches every other card corner on
-              the site. */}
-          <span className="bg-rausch-cta grid size-11 place-items-center rounded-md text-white">
-            <Scissors className="size-5" strokeWidth={2.2} aria-hidden />
-          </span>
-
-          <span className="text-rausch mt-7 block text-caption-sm font-semibold tracking-[0.14em] uppercase">
-            {waitlist.eyebrow}
-          </span>
-
           {/* `text-editorial-lg` clamps 30-48px and carries its own leading and
               tracking, so the manual pair and the `sm:` step both go. */}
-          <h1 className="text-ink text-editorial-lg font-display mt-3 font-semibold">
+          <h1 className="text-ink text-editorial-lg font-display font-semibold">
             {lines.map((line, lineIndex) => (
               <span key={lineIndex} className="block">
                 {line.map((word, wordIndex) =>
@@ -87,7 +75,6 @@ export default function WaitlistPage() {
         </div>
       </div>
 
-      <MountainRule className="text-surface-strong h-16 w-full shrink-0 sm:h-20" />
       <p className="text-muted pb-8 text-center text-caption">
         {brand.name} · {brand.cities.join(" · ")}
       </p>

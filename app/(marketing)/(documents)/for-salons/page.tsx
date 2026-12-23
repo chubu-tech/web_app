@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { brand } from "@/lib/marketing/content";
+import { Button } from "@/components/marketing/ui/button";
+import { DeviceFrame } from "@/components/marketing/ui/device-frame";
+import { brand, forSalons } from "@/lib/marketing/content";
 import { PLAN_TIERS } from "@/lib/plans";
 import { absoluteUrl } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, jsonLdScript, shareCard } from "@/lib/seo";
@@ -54,6 +56,10 @@ import { breadcrumbSchema, faqSchema, jsonLdScript, shareCard } from "@/lib/seo"
  * That group supplies the public site's header and footer and calls no auth helper, so a
  * signed-out salon owner reading this gets the marketing chrome rather than the product's
  * customer nav — the same reason the four policy pages moved there.
+ *
+ * The one screenshot is the demo salon's calendar (`forSalons.screen`, shared with the
+ * homepage). The five "how it works" points are text only: there is no second owner
+ * screen to put beside them.
  */
 
 const HOW_IT_WORKS = [
@@ -169,7 +175,10 @@ export const metadata: Metadata = {
     description:
       "Take online bookings, run a live walk-in queue, and manage staff, services and clients from one screen. From Nu 399 a month.",
   }),
+  other: { "page-type": "software", "site-kind": "software" },
 };
+
+const WHATSAPP_HREF = `https://wa.me/${brand.whatsapp.replace(/[^\d]/g, "")}`;
 
 export default function ForSalonsPage() {
   const trail = [
@@ -178,7 +187,7 @@ export default function ForSalonsPage() {
   ];
 
   return (
-    <article>
+    <article className="scroll-mt-[calc(var(--site-header-height)+1.5rem)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema(FAQ, "/for-salons")) }}
@@ -229,7 +238,7 @@ export default function ForSalonsPage() {
         }}
       />
 
-      <header>
+      <header data-enter>
         <nav aria-label="Breadcrumb" className="mb-sm">
           <ol className="text-caption text-muted gap-xxs flex items-center font-medium">
             <li>
@@ -258,6 +267,21 @@ export default function ForSalonsPage() {
           screen. Customers book free; salons pay from Nu 399 a month. There is no
           commission on a booking — your customers pay you in the shop, as they do now.
         </p>
+        <Button href={WHATSAPP_HREF} size="lg" className="mt-lg">
+          Message us on WhatsApp
+        </Button>
+        {/* Wider than the reading measure from `lg`, so the calendar stays legible. The
+            inner padding is the room the laptop's wider base takes. */}
+        <div className="mt-xl lg:-mx-24">
+          <div className="px-[3%]">
+            <DeviceFrame
+              variant="laptop"
+              src={forSalons.screen}
+              alt={forSalons.screenAlt}
+              priority
+            />
+          </div>
+        </div>
       </header>
 
       <section className="mt-xl" aria-labelledby="how-heading">
@@ -316,32 +340,36 @@ export default function ForSalonsPage() {
         </dl>
       </section>
 
-      <section className="mt-xl" aria-labelledby="start-heading">
+      <section
+        id="start"
+        className="mt-xl scroll-mt-[calc(var(--site-header-height)+1.5rem)]"
+        aria-labelledby="start-heading"
+      >
         <h2 id="start-heading" className="text-editorial-md font-display text-ink font-semibold">
           Get your salon on THO
         </h2>
+        {/*
+          Sign-up is customer-only — an owner is onboarded by an operator who creates the
+          account and the salon together, because `businesses.status` defaults to pending
+          review and a self-served owner would land on an empty console. So these buttons
+          go to a WhatsApp number and a mailbox rather than to `/sign-up`, which cannot
+          serve them.
+        */}
         <p className="text-body-md text-body mt-xs max-w-[46rem]">
-          {/*
-            Sign-up is customer-only — an owner is onboarded by an operator who creates the
-            account and the salon together, because `businesses.status` defaults to pending
-            review and a self-served owner would land on an empty console. So this points at
-            a mailbox and a WhatsApp number rather than at `/sign-up`, which cannot serve them.
-          */}
-          Email{" "}
-          <a href={`mailto:${brand.supportEmail}`} className="text-rausch-cta font-medium">
-            {brand.supportEmail}
-          </a>{" "}
-          or message{" "}
-          <a
-            href={`https://wa.me/${brand.whatsapp.replace(/[^\d]/g, "")}`}
-            className="text-rausch-cta font-medium"
-            rel="noopener noreferrer"
-          >
-            {brand.whatsapp}
-          </a>{" "}
-          on WhatsApp and we will set your salon up with you. If you already run a salon on
-          THO, <Link href="/sign-in" className="text-rausch-cta font-medium">sign in</Link>{" "}
+          Send us a WhatsApp message or an email and we will set your salon up with you. If
+          you already run a salon on THO,{" "}
+          <Link href="/sign-in" className="text-rausch-cta font-medium">sign in</Link>{" "}
           to your console.
+        </p>
+        <div className="mt-base flex flex-col gap-3 sm:flex-row">
+          <Button href={WHATSAPP_HREF}>Message us on WhatsApp</Button>
+          <Button href={`mailto:${brand.supportEmail}`} variant="ghost">
+            Email us
+          </Button>
+        </div>
+        {/* In words too, for somebody whose browser opens neither link. */}
+        <p className="text-body-sm text-muted mt-xs">
+          {brand.whatsapp} · {brand.supportEmail}
         </p>
         <p className="text-body-md text-body mt-base max-w-[46rem]">
           Curious what your customers will see? Browse the{" "}

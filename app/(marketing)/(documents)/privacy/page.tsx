@@ -35,7 +35,7 @@ export default function PrivacyPage() {
         {legal.jurisdiction}. Contact:{" "}
         <a
           href={`mailto:${legal.contactEmail}`}
-          className="text-rausch underline decoration-from-font underline-offset-2"
+          className="text-rausch-cta underline decoration-from-font underline-offset-2"
         >
           {legal.contactEmail}
         </a>
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
           Questions or requests:{" "}
           <a
             href={`mailto:${legal.contactEmail}`}
-            className="text-rausch underline decoration-from-font underline-offset-2"
+            className="text-rausch-cta underline decoration-from-font underline-offset-2"
           >
             {legal.contactEmail}
           </a>

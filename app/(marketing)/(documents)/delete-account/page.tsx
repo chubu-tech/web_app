@@ -58,7 +58,7 @@ export default function DeleteAccountPage() {
               className="text-body relative pl-8 text-body-lg leading-relaxed"
             >
               <span
-                className="text-rausch absolute top-0 left-0 text-title font-semibold tabular-nums"
+                className="text-rausch-cta absolute top-0 left-0 text-title font-semibold tabular-nums"
                 aria-hidden
               >
                 {i + 1}.
@@ -87,7 +87,7 @@ export default function DeleteAccountPage() {
                   <a
                     key="mail"
                     href={`mailto:${legal.contactEmail}?subject=Delete%20my%20account`}
-                    className="text-rausch underline decoration-from-font underline-offset-2"
+                    className="text-rausch-cta underline decoration-from-font underline-offset-2"
                   >
                     {legal.contactEmail}
                   </a>,
