@@ -180,7 +180,7 @@ export default async function JoinQueuePage({
           /* A visitor with no session at all is told up front, rather than filling in the
              whole form and meeting a wall at the end. The live wait is unavailable to them
              anyway — `queue_active_line` is revoked from `anon`. */
-          <div className="border-hairline-soft p-base rounded-lg border">
+          <div className="border-hairline-soft p-base rounded-md border">
             <EmptyState
               icon={Icons.queue}
               title={`Join the line at ${business.name}`}
@@ -193,7 +193,7 @@ export default async function JoinQueuePage({
             />
           </div>
         ) : (
-          <div className="border-hairline-soft bg-canvas rounded-lg border">
+          <div className="border-hairline-soft bg-canvas rounded-md border">
             <JoinQueueForm
               business={business}
               services={services}

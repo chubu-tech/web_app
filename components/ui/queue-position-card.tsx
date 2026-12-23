@@ -65,7 +65,7 @@ export function QueuePositionCard({
   const held = !serving && heldMinutes != null;
 
   return (
-    <div className="bg-canvas border-hairline-soft p-lg rounded-lg border text-center">
+    <div className="bg-canvas border-hairline-soft p-lg rounded-md border text-center">
       {businessName ? (
         <p className="text-title text-muted mb-base font-medium">{businessName}</p>
       ) : null}
