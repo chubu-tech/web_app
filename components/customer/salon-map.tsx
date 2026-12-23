@@ -189,7 +189,14 @@ export function SalonMap({ salons, center, selectedId, onSelect, onClear }: Salo
       <PanTo focus={focus} />
       <ClearOnMapTap onClear={onClear} />
 
-      <Marker position={[center.lat, center.lng]} icon={USER_DOT} interactive={false} />
+      {/* `keyboard={false}`: Leaflet makes every keyboard marker a focusable role="button",
+          even a non-interactive one, and this dot has no name and no action. */}
+      <Marker
+        position={[center.lat, center.lng]}
+        icon={USER_DOT}
+        interactive={false}
+        keyboard={false}
+      />
 
       {salons.map((b) =>
         hasLocation(b) ? (
