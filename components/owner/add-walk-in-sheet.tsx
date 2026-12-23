@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { ownerErrorMessage } from "@/lib/api/owner-errors";
-import { joinQueue } from "@/lib/api/queue";
+import { joinQueue, joinQueueAnyway } from "@/lib/api/queue";
+import { isFullToday } from "@/lib/api/queue-errors";
 import { createClient } from "@/lib/supabase/client";
 import type { ServiceItem, StaffMember } from "@/lib/types/salon";
 import { formatNu } from "@/lib/utils";
@@ -58,30 +59,45 @@ export function AddWalkInSheet({
   const [staffId, setStaffId] = useState("");
   const [serviceId, setServiceId] = useState("");
   const [busy, setBusy] = useState(false);
+  /**
+   * `join_queue` answered P0041 (release 1.8.0): walked around today's bookings, breaks
+   * and hours, this cut can't finish before midnight. A customer is refused outright; the
+   * counter is told, and may add them anyway through `join_queue_anyway`.
+   */
+  const [fullToday, setFullToday] = useState(false);
 
-  async function submit() {
+  async function submit(anyway = false) {
     if (!serviceId) {
       toast.error("Choose a service.");
       return;
     }
     setBusy(true);
     try {
-      await joinQueue(createClient(), {
+      const supabase = createClient();
+      const args = {
         businessId,
         staffId: staffId || null,
         serviceId,
+        name: name.trim() || "Walk-in",
+      };
+      if (anyway) {
+        await joinQueueAnyway(supabase, args);
+      } else {
         // Never a QR scan: the shop is adding them at the counter. A member is exempt from
         // the `qr_only` check anyway, so this stays honest about what happened rather than
         // borrowing an exemption it does not need.
-        viaQr: false,
-        name: name.trim() || "Walk-in",
-      });
+        await joinQueue(supabase, { ...args, viaQr: false });
+      }
       toast.success("Added to the queue.");
       reset();
       onClose();
       onAdded();
     } catch (caught) {
-      toast.error(ownerErrorMessage("addWalkIn", caught));
+      if (!anyway && isFullToday(caught)) {
+        setFullToday(true);
+      } else {
+        toast.error(ownerErrorMessage("addWalkIn", caught));
+      }
     } finally {
       setBusy(false);
     }
@@ -91,6 +107,7 @@ export function AddWalkInSheet({
     setName("");
     setStaffId("");
     setServiceId("");
+    setFullToday(false);
   }
 
   const noSetup = staff.length === 0 || services.length === 0;
@@ -102,8 +119,8 @@ export function AddWalkInSheet({
       title="Add walk-in"
       footer={
         noSetup ? undefined : (
-          <Button fullWidth busy={busy} onClick={() => void submit()}>
-            Add to queue
+          <Button fullWidth busy={busy} onClick={() => void submit(fullToday)}>
+            {fullToday ? "Add anyway" : "Add to queue"}
           </Button>
         )
       }
@@ -126,7 +143,11 @@ export function AddWalkInSheet({
           <SelectField
             label="Barber"
             value={staffId}
-            onChange={setStaffId}
+            onChange={(v) => {
+              setStaffId(v);
+              // Another barber, or a shorter cut, may well fit — ask the server again.
+              setFullToday(false);
+            }}
             options={[
               { value: "", label: "Anyone" },
               ...staff.map((s) => ({ value: s.id, label: s.displayName })),
@@ -137,7 +158,10 @@ export function AddWalkInSheet({
           <SelectField
             label="Service"
             value={serviceId}
-            onChange={setServiceId}
+            onChange={(v) => {
+              setServiceId(v);
+              setFullToday(false);
+            }}
             placeholder="Choose a service"
             options={services.map((s) => ({
               value: s.id,
@@ -145,6 +169,13 @@ export function AddWalkInSheet({
             }))}
             hint="Sets how long they'll be in the chair, and everyone else's wait."
           />
+
+          {fullToday ? (
+            <p role="alert" className="text-body-sm text-error-text">
+              Fully booked today — with today&apos;s bookings, breaks and hours, this cut
+              won&apos;t finish before closing. Add them anyway only if the barber can stay on.
+            </p>
+          ) : null}
         </div>
       )}
     </Sheet>

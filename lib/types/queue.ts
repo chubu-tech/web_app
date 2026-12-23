@@ -74,6 +74,14 @@ export type QueueEntry = {
    * is the owner's own and `call_next` remains the authority on who is actually picked.
    */
   deferredSecondsLeft: number;
+  /**
+   * When the shop last bumped this entry back, or null/absent when never. The
+   * server's queue order (`private.queue_front`, `20260926000006`) puts every
+   * bumped entry behind every un-bumped one, earliest bump first. From
+   * `bumped_at` on the owner's table read, or `bumped_secs_ago` on
+   * `queue_active_line` (as now minus that — only the order matters).
+   */
+  bumpedAt?: Date | null;
   /** Only when the read joined `businesses(name)`. */
   businessName: string | null;
   /**
@@ -128,7 +136,38 @@ export function queueDisplayName(entry: Pick<QueueEntry, "customerName">): strin
  * A projected place in line for someone who has **not** joined yet, and the
  * shop-level summary behind the wait badge. Both come out of `queue-logic.ts`.
  */
-export type QueueProjection = { position: number; etaMinutes: number };
+/**
+ * `notToday`: with the shop's blocks known, the would-be joiner's cut can't be
+ * finished before local midnight — the same test `join_queue`'s P0041 makes.
+ * Always false without blocks.
+ */
+export type QueueProjection = { position: number; etaMinutes: number; notToday: boolean };
+
+/**
+ * A fixed block in one barber's day, from the `queue_blocks` RPC
+ * (`20261211000001_queue_fixed_blocks.sql` in the app repo), as minutes from
+ * now. `kind` is `break` (time off), `booking` (a booking nobody has checked
+ * in, or a checked-in appointment not yet due — then `entryId` names that
+ * queue entry) or `off` (not working: before opening, a lunch gap, after the
+ * last segment until midnight). A customer or guest gets `busy` instead of
+ * `booking` and never an `entryId` — the server hides who is booked from
+ * non-members; `queueBlockOwners` keeps the walk identical.
+ */
+export type QueueBlock = {
+  staffMemberId: string | null;
+  startsInMinutes: number;
+  minutes: number;
+  kind: "break" | "booking" | "busy" | "off";
+  entryId: string | null;
+};
+
+/** Where `walkLine` put one entry, in minutes from now. */
+export type QueueWalkSlot = {
+  staffMemberId: string | null;
+  startMinutes: number;
+  finishMinutes: number;
+  notToday: boolean;
+};
 export type QueueShopSummary = { waiting: number; etaMinutes: number };
 
 /**

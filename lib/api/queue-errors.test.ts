@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkInErrorMessage,
   isAlreadyInLine,
+  isFullToday,
   joinQueueErrorMessage,
   needsScan,
   QUEUE_ERROR,
@@ -83,5 +84,18 @@ describe("predicates", () => {
   it("recognises a needs-scan refusal", () => {
     expect(needsScan(pg("P0004"))).toBe(true);
     expect(needsScan(pg("P0003"))).toBe(false);
+  });
+});
+
+describe("fully booked today (P0041, release 1.8.0)", () => {
+  it("tells the customer to book for tomorrow", () => {
+    expect(joinQueueErrorMessage(pg(QUEUE_ERROR.fullToday, "fully booked today — book for tomorrow")))
+      .toBe("Fully booked today — book for tomorrow.");
+  });
+
+  it("is recognised, so a member can be offered Add anyway", () => {
+    expect(isFullToday(pg("P0041"))).toBe(true);
+    expect(isFullToday(pg("P0003"))).toBe(false);
+    expect(isFullToday(null)).toBe(false);
   });
 });

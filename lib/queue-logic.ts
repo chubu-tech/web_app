@@ -3,9 +3,11 @@ import {
   isDeferred,
   type QueueEntry,
   type QueueLockState,
+  type QueueBlock,
   type QueueProjection,
   type QueueShopSummary,
   type QueueStatus,
+  type QueueWalkSlot,
 } from "./types/queue";
 import { queueIsQrOnly, runsQueue, type Business } from "./types/salon";
 
@@ -145,9 +147,23 @@ function minutesAhead(id: string, line: QueueEntry[]): number {
 export function etaMinutesFor(
   entry: QueueEntry,
   all: QueueEntry[],
-  { barberCount = 1 }: { barberCount?: number } = {},
+  {
+    barberCount = 1,
+    blocks = null,
+    staffIds = [],
+    now,
+  }: {
+    barberCount?: number;
+    /** `queue_blocks`; null (unknown, or an older database) keeps the estimate below. */
+    blocks?: QueueBlock[] | null;
+    staffIds?: string[];
+    now?: Date;
+  } = {},
 ): number {
   if (entry.status !== "waiting") return 0;
+  if (blocks != null) {
+    return queueSlotFor(entry, all, { blocks, staffIds, now })?.startMinutes ?? 0;
+  }
 
   if (entry.staffMemberId != null) {
     const line = orderedFor(entry.staffMemberId, all);
@@ -203,11 +219,17 @@ export function queuePreview({
   serviceMinutes,
   line,
   barberCount,
+  blocks = null,
+  staffIds = [],
+  now,
 }: {
   staffId: string | null;
   serviceMinutes: number;
   line: QueueEntry[];
   barberCount: number;
+  blocks?: QueueBlock[] | null;
+  staffIds?: string[];
+  now?: Date;
 }): QueueProjection {
   const latestJoin = line.reduce<number | null>(
     (max, e) => (max == null || e.joinedAt.getTime() > max ? e.joinedAt.getTime() : max),
@@ -240,9 +262,11 @@ export function queuePreview({
   };
 
   const withGhost = [...line, ghost];
+  const slot = blocks == null ? null : queueSlotFor(ghost, withGhost, { blocks, staffIds, now });
   return {
     position: positionOf(ghost, withGhost),
-    etaMinutes: etaMinutesFor(ghost, withGhost, { barberCount }),
+    etaMinutes: slot?.startMinutes ?? etaMinutesFor(ghost, withGhost, { barberCount }),
+    notToday: slot?.notToday ?? false,
   };
 }
 
@@ -256,15 +280,253 @@ export function queuePreview({
 export function queueShopSummary({
   line,
   barberCount,
+  blocks = null,
+  staffIds = [],
+  now,
 }: {
   line: QueueEntry[];
   barberCount: number;
+  blocks?: QueueBlock[] | null;
+  staffIds?: string[];
+  now?: Date;
 }): QueueShopSummary {
   return {
     waiting: line.filter((e) => e.status === "waiting").length,
-    etaMinutes: queuePreview({ staffId: null, serviceMinutes: 0, line, barberCount })
-      .etaMinutes,
+    etaMinutes: queuePreview({
+      staffId: null,
+      serviceMinutes: 0,
+      line,
+      barberCount,
+      blocks,
+      staffIds,
+      now,
+    }).etaMinutes,
   };
+}
+
+/* ---------------------------------------------------------------------------
+ * The fixed day — a port of the app's `walkLine` (`tho/app/lib/data/models.dart`)
+ * and the server's `private.queue_walk` (`20261211000001_queue_fixed_blocks.sql`).
+ * The three are pinned by one F-table: `lib/queue-logic.test.ts` here,
+ * `app/test/queue_breaks_test.dart` and `supabase/tests/queue_booking_unification_test.sql`
+ * there. Keep the rows identical.
+ * ------------------------------------------------------------------------- */
+
+/**
+ * The server's queue order — the five terms of `private.queue_front` since
+ * `20260926000006`: stepped out last; bumped behind un-bumped, earliest bump
+ * first (`bumped_at nulls first`); an appointment that is DUE first; then one
+ * timeline of booked time or arrival; then arrival. `byPriorityThenFifo` above
+ * is the older class rule and still orders the position; the walk needs the
+ * server's own order to agree with `queue_walk` minute for minute.
+ */
+function walkOrder(now: Date): (a: QueueEntry, b: QueueEntry) => number {
+  const at = now.getTime();
+  return (a, b) => {
+    const aHeld = isDeferred(a);
+    const bHeld = isDeferred(b);
+    if (aHeld !== bHeld) return aHeld ? 1 : -1;
+    const aBump = a.bumpedAt?.getTime() ?? null;
+    const bBump = b.bumpedAt?.getTime() ?? null;
+    if ((aBump == null) !== (bBump == null)) return aBump == null ? -1 : 1;
+    if (aBump != null && bBump != null && aBump !== bBump) return aBump - bBump;
+    const aDue = a.priorityAt != null && at >= a.priorityAt.getTime();
+    const bDue = b.priorityAt != null && at >= b.priorityAt.getTime();
+    if (aDue !== bDue) return aDue ? -1 : 1;
+    const byClaim =
+      (a.priorityAt ?? a.joinedAt).getTime() - (b.priorityAt ?? b.joinedAt).getTime();
+    if (byClaim !== 0) return byClaim;
+    return a.joinedAt.getTime() - b.joinedAt.getTime();
+  };
+}
+
+/** Minutes from `now` until the next Bhutan midnight (Asia/Thimphu, UTC+6, no DST). */
+export function minutesToBhutanMidnight(now: Date): number {
+  const local = now.getTime() + 6 * 3_600_000;
+  const day = 86_400_000;
+  const nextMidnight = Math.floor(local / day) * day + day;
+  return Math.ceil((nextMidnight - local) / 60_000);
+}
+
+function endsIn(b: QueueBlock): number {
+  return b.startsInMinutes + b.minutes;
+}
+
+/**
+ * The earliest start at or after `cursor` where `minutes` of work overlaps none
+ * of `blocks` — the rigid rule: a cut is never split around a booking, a break
+ * or a lunch gap. A 0-minute probe counts as blocked by a block it sits inside.
+ */
+function firstFit(blocks: QueueBlock[], cursor: number, minutes: number): number {
+  let t = cursor;
+  let moved = true;
+  while (moved) {
+    moved = false;
+    for (const b of blocks) {
+      const overlaps =
+        endsIn(b) > t &&
+        (b.startsInMinutes < t + minutes || (minutes <= 0 && b.startsInMinutes <= t));
+      if (overlaps) {
+        t = endsIn(b);
+        moved = true;
+      }
+    }
+  }
+  return t;
+}
+
+/**
+ * The whole line walked through every barber's fixed day. Each barber starts at
+ * what is left of the cut in their chair; waiting entries go in the server's
+ * order, strictly; a named entry goes to its barber and an "Anyone" entry to the
+ * barber who can START it earliest (ties: lower cursor, then lower staff id). An
+ * entry named by a block's `entryId` is skipped — it is that block until its
+ * booked time. `staffIds` is the active roster; without one, the barbers in the
+ * line and blocks stand in, and failing those a single chair.
+ */
+export function walkLine({
+  entries,
+  blocks,
+  staffIds = [],
+  now = new Date(),
+  dayEndMinutes,
+}: {
+  entries: QueueEntry[];
+  blocks: QueueBlock[];
+  staffIds?: string[];
+  now?: Date;
+  dayEndMinutes?: number;
+}): Map<string, QueueWalkSlot> {
+  const dayEnd = dayEndMinutes ?? minutesToBhutanMidnight(now);
+  const set = new Set<string>(staffIds);
+  if (staffIds.length === 0) {
+    for (const e of entries) if (e.staffMemberId != null) set.add(e.staffMemberId);
+    for (const b of blocks) if (b.staffMemberId != null) set.add(b.staffMemberId);
+  }
+  const roster = [...set].sort();
+  if (roster.length === 0) roster.push("");
+
+  const cursor = new Map<string, number>();
+  for (const id of roster) {
+    cursor.set(
+      id,
+      entries
+        .filter((e) => e.status === "serving" && e.staffMemberId === id)
+        .reduce((sum, e) => sum + e.servingRemainingMinutes, 0),
+    );
+  }
+  const byStaff = new Map<string, QueueBlock[]>();
+  for (const b of blocks) {
+    if (b.staffMemberId == null) continue;
+    const list = byStaff.get(b.staffMemberId) ?? [];
+    list.push(b);
+    byStaff.set(b.staffMemberId, list);
+  }
+  const skip = new Set(queueBlockOwners(entries, blocks, now).keys());
+  const line = entries
+    .filter((e) => e.status === "waiting" && !skip.has(e.id))
+    .sort(walkOrder(now));
+
+  const out = new Map<string, QueueWalkSlot>();
+  for (const e of line) {
+    const minutes = e.serviceMinutes;
+    let staff: string;
+    let start: number;
+    if (e.staffMemberId != null) {
+      staff = e.staffMemberId;
+      if (!cursor.has(staff)) {
+        roster.push(staff);
+        cursor.set(staff, 0);
+      }
+      start = firstFit(byStaff.get(staff) ?? [], cursor.get(staff)!, minutes);
+    } else {
+      let best: string | null = null;
+      let bestStart = 0;
+      for (const id of roster) {
+        const t = firstFit(byStaff.get(id) ?? [], cursor.get(id)!, minutes);
+        if (
+          best == null ||
+          t < bestStart ||
+          (t === bestStart && cursor.get(id)! < cursor.get(best)!)
+        ) {
+          best = id;
+          bestStart = t;
+        }
+      }
+      staff = best!;
+      start = bestStart;
+    }
+    const finish = start + minutes;
+    cursor.set(staff, finish);
+    out.set(e.id, {
+      staffMemberId: staff === "" ? null : staff,
+      startMinutes: start,
+      finishMinutes: finish,
+      notToday: start + Math.max(minutes, 1) > dayEnd,
+    });
+  }
+  return out;
+}
+
+/**
+ * Which waiting entry each checked-in-appointment block stands for. A member's
+ * `queue_blocks` names it (`entryId`); a customer's doesn't (`busy`, null
+ * entry), so the entry is found the way the server made the block: same
+ * barber, a booked time (`priorityAt`) where the block starts, within two
+ * minutes (the start is floored to whole minutes; the device clock may drift).
+ * Two bookings can't overlap on one chair, so the match is unambiguous.
+ */
+export function queueBlockOwners(
+  entries: QueueEntry[],
+  blocks: QueueBlock[],
+  now: Date = new Date(),
+): Map<string, QueueBlock> {
+  const owners = new Map<string, QueueBlock>();
+  for (const b of blocks) if (b.entryId != null) owners.set(b.entryId, b);
+  for (const b of blocks) {
+    if (b.entryId != null || b.staffMemberId == null) continue;
+    if (b.kind !== "booking" && b.kind !== "busy") continue;
+    const startsAt = now.getTime() + b.startsInMinutes * 60_000;
+    const match = entries.find(
+      (e) =>
+        e.status === "waiting" &&
+        e.priorityAt != null &&
+        e.staffMemberId === b.staffMemberId &&
+        !owners.has(e.id) &&
+        Math.abs(e.priorityAt.getTime() - startsAt) <= 120_000,
+    );
+    if (match) owners.set(match.id, b);
+  }
+  return owners;
+}
+
+/**
+ * `entry`'s place in `walkLine`, or — for a checked-in appointment not yet
+ * due — its own block. Null for an entry that isn't waiting.
+ */
+export function queueSlotFor(
+  entry: QueueEntry,
+  all: QueueEntry[],
+  {
+    blocks,
+    staffIds = [],
+    now = new Date(),
+    dayEndMinutes,
+  }: { blocks: QueueBlock[]; staffIds?: string[]; now?: Date; dayEndMinutes?: number },
+): QueueWalkSlot | null {
+  if (entry.status !== "waiting") return null;
+  const owners = queueBlockOwners(all.some((x) => x.id === entry.id) ? all : [...all, entry], blocks, now);
+  const own = owners.get(entry.id);
+  if (own) {
+    const dayEnd = dayEndMinutes ?? minutesToBhutanMidnight(now);
+    return {
+      staffMemberId: own.staffMemberId,
+      startMinutes: own.startsInMinutes,
+      finishMinutes: endsIn(own),
+      notToday: own.startsInMinutes + Math.max(own.minutes, 1) > dayEnd,
+    };
+  }
+  return walkLine({ entries: all, blocks, staffIds, now, dayEndMinutes }).get(entry.id) ?? null;
 }
 
 /**

@@ -39,6 +39,7 @@ export function QueuePositionCard({
   businessName,
   staffName,
   heldMinutes = null,
+  notToday = false,
 }: {
   serving: boolean;
   position: number;
@@ -52,6 +53,11 @@ export function QueuePositionCard({
    * somebody is racing, "0m" is the difference between having a place and not.
    */
   heldMinutes?: number | null;
+  /**
+   * The walk around today's bookings, breaks and hours (release 1.8.0) can't reach
+   * this place before closing. Said plainly rather than quoting a wait past midnight.
+   */
+  notToday?: boolean;
 }) {
   // Serving wins if both were somehow true. `set_queue_deferral` raises `P0018` unless the
   // entry is `waiting`, so it cannot be — but the card must not render two states at once
@@ -117,9 +123,11 @@ export function QueuePositionCard({
           ? "Head over to the counter."
           : held
             ? `For the next ${heldMinutes} min. Come back inside that and you keep your place ahead of anyone who joined after you.`
-            : etaMinutes <= 0
-              ? "Any moment now"
-              : `About ${etaMinutes} min to wait`}
+            : notToday
+              ? "Not today — the shop is full until closing"
+              : etaMinutes <= 0
+                ? "Any moment now"
+                : `About ${etaMinutes} min to wait`}
       </p>
 
       {/* Suppressed while held: "with Sonam · about 25 min" beside a countdown reads as

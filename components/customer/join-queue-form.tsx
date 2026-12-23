@@ -12,7 +12,12 @@ import { QueueWaitBadge } from "@/components/ui/queue-wait-badge";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SelectTile } from "@/components/ui/select-tile";
 import { fetchActiveEntryForBusiness, joinQueue } from "@/lib/api/queue";
-import { isAlreadyInLine, joinQueueErrorMessage, needsScan } from "@/lib/api/queue-errors";
+import {
+  isAlreadyInLine,
+  isFullToday,
+  joinQueueErrorMessage,
+  needsScan,
+} from "@/lib/api/queue-errors";
 import { queueLockState, queuePreview, queueShopSummary } from "@/lib/queue-logic";
 import { createClient } from "@/lib/supabase/client";
 import type { QueueEntry } from "@/lib/types/queue";
@@ -62,6 +67,8 @@ export function JoinQueueForm({
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** `join_queue` said P0041: today can't fit this cut. Offers tomorrow's booking instead. */
+  const [fullToday, setFullToday] = useState(false);
   const [wallOpen, setWallOpen] = useState(false);
 
   /** Bumped per opening of the wall so its form starts empty — as in the guest wall's other callers. */
@@ -71,7 +78,7 @@ export function JoinQueueForm({
 
   // Locked shops never poll: `queue_active_line` would refuse a basic shop anyway,
   // and there is nothing on screen for the numbers to feed.
-  const { line, loaded } = useQueueLine({
+  const { line, loaded, blocks } = useQueueLine({
     businessId: business.id,
     intervalMs: 10_000,
     initial: initialLine,
@@ -103,13 +110,19 @@ export function JoinQueueForm({
     );
   }
 
-  const summary = line ? queueShopSummary({ line, barberCount }) : null;
+  // With `queue_blocks` (release 1.8.0) the wait walks around today's bookings,
+  // breaks and hours; on an older database `blocks` is null and this is the
+  // estimate it always was.
+  const staffIds = staff.map((s) => s.id);
+  const summary = line ? queueShopSummary({ line, barberCount, blocks, staffIds }) : null;
   const projection = line
     ? queuePreview({
         staffId,
         serviceMinutes: service?.durationMinutes ?? 0,
         line,
         barberCount,
+        blocks,
+        staffIds,
       })
     : null;
 
@@ -134,6 +147,7 @@ export function JoinQueueForm({
 
     setBusy(true);
     setError(null);
+    setFullToday(false);
     try {
       const entry = await joinQueue(supabase, {
         businessId: business.id,
@@ -160,6 +174,7 @@ export function JoinQueueForm({
       }
       setBusy(false);
       setError(joinQueueErrorMessage(caught));
+      setFullToday(isFullToday(caught));
       // A `qr_only` change server-side since this form rendered — reload so the
       // lock state catches up rather than leaving a button that cannot work.
       if (needsScan(caught)) router.refresh();
@@ -253,14 +268,18 @@ export function JoinQueueForm({
       {projection ? (
         <div className="bg-surface-soft p-base rounded-md">
           <p aria-live="polite" className="text-title text-ink font-medium">
-            {projection.etaMinutes === 0
-              ? "You'd walk straight in"
-              : `You'd be #${projection.position} in line`}
+            {projection.notToday
+              ? "Not today"
+              : projection.etaMinutes === 0
+                ? "You'd walk straight in"
+                : `You'd be #${projection.position} in line`}
           </p>
           <p className="text-body-sm text-muted mt-xxs">
-            {projection.etaMinutes === 0
-              ? "No one ahead of you right now."
-              : `About ${projection.etaMinutes} min to wait`}
+            {projection.notToday
+              ? "The shop is full until closing — book a time for tomorrow instead."
+              : projection.etaMinutes === 0
+                ? "No one ahead of you right now."
+                : `About ${projection.etaMinutes} min to wait`}
           </p>
           <p className="text-caption-sm text-muted mt-sm gap-xs flex items-start">
             <Icons.timer
@@ -284,6 +303,15 @@ export function JoinQueueForm({
         <p role="alert" className="text-body-sm text-error-text">
           {error}
         </p>
+      ) : null}
+
+      {fullToday || projection?.notToday ? (
+        <Link
+          href={`/salon/${business.id}/book`}
+          className="text-body-sm text-rausch-cta font-medium underline"
+        >
+          Book for tomorrow
+        </Link>
       ) : null}
 
       <Button fullWidth busy={busy} onClick={join}>

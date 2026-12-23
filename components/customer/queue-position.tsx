@@ -11,7 +11,13 @@ import { QueuePositionCard } from "@/components/ui/queue-position-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { leaveQueue, setQueueDeferral } from "@/lib/api/queue";
 import { leaveQueueErrorMessage, queueDeferralErrorMessage } from "@/lib/api/queue-errors";
-import { canCustomerLeave, etaMinutesFor, isTerminal, positionOf } from "@/lib/queue-logic";
+import {
+  canCustomerLeave,
+  etaMinutesFor,
+  isTerminal,
+  positionOf,
+  queueSlotFor,
+} from "@/lib/queue-logic";
 import { createClient } from "@/lib/supabase/client";
 import {
   deferredMinutesLeft,
@@ -72,7 +78,7 @@ export function QueuePosition({
    * A *failed* read never counts as gone. Treating it as terminal would tell a customer
    * still standing in the shop that their turn had finished.
    */
-  const { line, loaded, stopped, refresh } = useQueueLine({
+  const { line, loaded, stopped, refresh, blocks } = useQueueLine({
     businessId: entry.businessId,
     intervalMs: 4_000,
     initial: initialLine,
@@ -163,7 +169,16 @@ export function QueuePosition({
       <QueuePositionCard
         serving={current.status === "serving"}
         position={positionOf(current, line)}
-        etaMinutes={etaMinutesFor(current, line, { barberCount })}
+        etaMinutes={etaMinutesFor(current, line, {
+          barberCount,
+          blocks,
+          staffIds: Object.keys(staffNames),
+        })}
+        notToday={
+          blocks != null &&
+          (queueSlotFor(current, line, { blocks, staffIds: Object.keys(staffNames) })?.notToday ??
+            false)
+        }
         heldMinutes={held ? deferredMinutesLeft(current) : null}
         // The polled rows are PII-free and carry no salon name, so it comes from
         // the server-read entry instead.

@@ -472,6 +472,14 @@ function deferredSecondsFrom(m: Row): number {
   return Math.max(0, Math.floor((until.getTime() - Date.now()) / 1000));
 }
 
+/** `bumped_at` (owner read) or `bumped_secs_ago` (`queue_active_line`); null when never bumped. */
+function bumpedAtFrom(m: Row): Date | null {
+  const at = dateOrNull(m.bumped_at);
+  if (at) return at;
+  const ago = numOrNull(m.bumped_secs_ago);
+  return ago == null ? null : new Date(Date.now() - ago * 1000);
+}
+
 export function toQueueEntry(m: Row, fallbackBusinessId?: string): QueueEntry {
   const service = (m.services ?? null) as Row | null;
   const biz = (m.businesses ?? null) as Row | null;
@@ -507,6 +515,7 @@ export function toQueueEntry(m: Row, fallbackBusinessId?: string): QueueEntry {
     serviceMinutes: embedded ?? numOrNull(m.service_minutes) ?? 20,
     servingRemainingMinutes: numOrNull(m.serving_remaining_min) ?? 0,
     deferredSecondsLeft: deferredSecondsFrom(m),
+    bumpedAt: bumpedAtFrom(m),
     businessName: biz ? str(biz.name) : null,
     customerPhone: profile ? str(profile.phone) : null,
     customerAvatarUrl: profile ? str(profile.avatar_url) : null,
