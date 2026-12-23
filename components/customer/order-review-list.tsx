@@ -106,14 +106,14 @@ export function OrderReviewList({
 
   return (
     <>
-      <ul className="gap-md mb-lg flex flex-col">
+      <ul className="mb-lg flex flex-col">
         {items.map((item) => {
           const review = saved[item.productId];
           const busy = busyId === item.productId;
           return (
             <li
               key={item.productId}
-              className="border-hairline-soft p-sm gap-xs flex flex-col rounded-md border"
+              className="border-hairline-soft py-sm gap-xs flex flex-col border-b"
             >
               <span className="text-title text-ink font-medium">{item.name}</span>
               <div className="gap-sm flex flex-wrap items-center">
@@ -174,7 +174,7 @@ export function OrderReviewList({
               onChange={(e) => setNoteText(e.target.value)}
               rows={4}
               placeholder="What was it like? (optional)"
-              className="border-hairline text-body-md text-ink placeholder:text-muted-soft p-md focus:border-ink w-full rounded-sm border focus:border-2 focus:outline-none"
+              className="border-control text-body-md text-ink placeholder:text-muted-soft p-md focus:border-ink w-full rounded-control border focus:border-2 focus:outline-none"
             />
           </label>
           {/* An empty note clears the one that was there — the RPC stores a blank body as null

@@ -67,7 +67,7 @@ export function CartBar() {
     >
       <Link
         href="/cart"
-        className="bg-ink text-on-primary px-base py-md gap-sm flex items-center rounded-md shadow-lg"
+        className="bg-ink text-on-primary border-hairline px-base py-md gap-sm flex items-center rounded-control border"
       >
         <Icons.cart
           className="shrink-0"
