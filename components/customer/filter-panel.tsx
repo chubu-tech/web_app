@@ -144,14 +144,14 @@ export function FilterPanel({
 
       <div className="border-hairline p-base gap-md flex shrink-0 border-t">
         <Button
-          variant="pillQuiet"
+          variant="outlined"
           className="flex-5"
           onClick={() => setDraft(EMPTY_FILTERS)}
         >
           Reset
         </Button>
         <Button
-          variant="pill"
+          variant="filled"
           className="flex-7"
           onClick={() => {
             onApply(draft);

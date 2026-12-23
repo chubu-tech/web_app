@@ -53,13 +53,13 @@
   /* --- Type -------------------------------------------------------------
      **Two families out here, one everywhere else.** Body is Inter — the same face the
      product and the Flutter app render in, so the seam between marketing and product is
-     a URL change and nothing else. Display is **Fraunces**, via `--font-display` in
+     a URL change and nothing else. Display is **Bricolage Grotesque**, via `--font-display` in
      `globals.css`, and it is the one thing about type that the public pages do and the
      product does not.
 
      This block used to open "**One family.** Inter", and the steps below were built on
      that: every size carries its own leading and tracking precisely because weight and
-     size were the only levers a single family left. They still hold — Fraunces is applied
+     size were the only levers a single family left. They still hold — Bricolage is applied
      by the `font-display` utility at four call sites (the hero's h1, `SectionHeading`'s
      h2, and the two wordmarks) and inherits these steps rather than replacing them. A
      heading that does not opt in is still Inter, which is correct: the display face is a

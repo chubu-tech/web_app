@@ -19,6 +19,8 @@
    AGENTS.md. Excluding the directory closes that whole class of bug at the source.
 --------------------------------------------------------------------------- */
 @source not "../.claude";
+/* The taste-skill kit copied here in Task 4.1 must never be scanned. */
+@source not "../public/assets";
 /*
   The marketing site's token set, kept in its own file rather than folded into the
   `@theme` below. One file per system is what makes the two legible: this one is the
@@ -137,6 +139,8 @@
      Chip and SelectTile, so widening it would have reshaped the owner console to
      restyle one customer card. Reusing an existing value beats minting a token
      two pixels from one we already have. */
+  /* Buttons, fields, selects, segmented controls, select tiles. */
+  --radius-control: 12px;
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -364,51 +368,15 @@
      scope block below no longer touches `font-family` at all. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* **The display face. Marketing routes only — read the rule before adding a call site.**
+  /* The display face: Bricolage Grotesque, loaded variable in `app/layout.tsx`. As of
+     2026-12-23 it carries every h1 and h2, product and marketing alike (the `:where` rule
+     in `@layer base`), plus anything given the `font-display` utility explicitly. Body,
+     labels and h3 and below stay Inter. A serif anywhere is the bug. Never set `font-family`
+     in a shell scope to achieve this; the note above `--font-sans` records what that cost. */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 
-     This token was here once before, for Bricolage Grotesque, alongside `--font-serif`
-     and four `--text-editorial-*` clamps. All six were deleted because **nothing in the
-     repo referenced any of them**: two webfonts were being downloaded for call sites that
-     never arrived. That deletion was right, and it is not what is being reversed.
-
-     What is being reversed is the conclusion drawn from it — that "one family needs no
-     display alias, and hierarchy here comes from the weight and size steps above". That
-     holds for the console and it does not hold for a public marketing page. Size and
-     weight are the levers the body copy already uses, so a headline built only from them
-     is a large paragraph rather than a different kind of object, and the page reads as
-     untyped. `marketing-tokens.css` also caps display weight at 600 on purpose — the
-     brand "trusts photography and generous whitespace over typographic muscle" — which
-     removes the one lever that could have carried it. A second family is the axis left.
-
-     Fraunces, loaded variable in `app/layout.tsx`, where the reasoning for the face is.
-
-     THE RULE, and it is a tier rather than a list of files: **the display face carries
-     the editorial steps, and nothing below them.**
-
-       `--text-display-2xl` and `--text-editorial-{xl,lg,md}`  → Fraunces
-       `--text-heading`, `--text-subheading`, `--text-title`, body  → Inter
-
-     So a page title, a section title, the closing headline and the two figures the page
-     offers as proof are set in the display face; a card title, a document's sub-heading,
-     a label and all running text are not. That split is what keeps the serif reading as
-     a voice rather than a skin — and it is why the two wordmarks take it too, per
-     `typography.md`: a wordmark collapsed into the body family reads un-branded.
-
-     Two deliberate exclusions:
-
-     - **The mobile nav's rows** (`site-header.tsx`) sit at an editorial *size* and stay
-       Inter. They are navigation, which is UI voice; the tier is about what carries a
-       page, not about how big something is.
-     - **Every product route.** The console is a dense operational tool whose largest step
-       is a 32px figure, and a display serif on a payroll column is decoration on a
-       spreadsheet. If a product surface ever wants display voice, take that decision on
-       its own merits rather than by reaching for a token that happens to exist.
-
-     It emits a `font-display` **utility**, applied as an explicit class. Never set
-     `font-family` in a shell scope to achieve the same thing — that is precisely the bug
-     that left the console on the visitor's OS font, and the note above `--font-sans`
-     records what it cost. */
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  /* 3.03:1 on white (WCAG 1.4.11). Control edges only: inputs, outlined buttons, selects. */
+  --color-control: #949494;
 
   /* Generous radii for the editorial layer. Do NOT re-point --radius-md (14px)
      at these: it would reshape every shared card, Sheet, Chip and SelectTile. */
@@ -724,6 +692,12 @@
   h3,
   h4 {
     text-wrap: balance;
+  }
+
+  /* `:where` keeps this at zero specificity, so an explicit `font-sans` on a heading
+     still wins over the heading face. */
+  :where(h1, h2) {
+    font-family: var(--font-display);
   }
 
   /* The brand's selection colour, app-wide. `--color-on-primary`, not the `#fff` this

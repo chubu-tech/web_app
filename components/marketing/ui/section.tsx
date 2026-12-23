@@ -153,7 +153,7 @@ export function SectionHeading({
         id={titleId}
         lines={parseHeading(title)}
         className={cn(
-          // Fraunces, as on the hero's h1 — every display heading on the public site
+          // Bricolage, as on the hero's h1 — every display heading on the public site
           // speaks in one voice, and this component is where all but one of them are.
           "text-editorial-lg font-display mt-4 font-semibold",
           tone === "light" ? "text-white" : "text-ink",

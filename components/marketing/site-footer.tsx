@@ -100,7 +100,7 @@ export function SiteFooter() {
                     className="size-full object-cover"
                   />
                 </span>
-                {/* Fraunces, as in the header. `typography.md`'s rule for editorial pages:
+                {/* Bricolage, as in the header. `typography.md`'s rule for editorial pages:
                     collapsing the wordmark into the body family flattens the hierarchy and
                     the page reads un-branded. */}
                 <span className="text-subheading text-ink font-display font-semibold">

@@ -1,5 +1,15 @@
 ## Design
 
+### Design revamp, 2026-12-23
+
+Headings (every h1 and h2, product and marketing) are Bricolage Grotesque via `--font-display`;
+text stays Inter. Controls (buttons, fields, selects) use `--radius-control` (12px) and edges
+use `--color-control` (`#949494`, 3.03:1 on white, WCAG 1.4.11). The `pill` and `pillQuiet`
+button variants are gone. The Bricolage/Fraunces history paragraphs below are superseded.
+The reference system is `docs/tho-design-system.md` (a copy of the revamp's DESIGN.md; it
+cannot be named `docs/DESIGN.md` because that collides with this file on case-insensitive
+filesystems).
+
 `app/globals.css` ports `../tho/app/lib/ui/tokens.dart` for colour, radii and motion. Add a
 token there rather than hardcoding a hex, radius or duration in a component.
 
@@ -130,8 +140,8 @@ element `inter.variable` lands on. Two consequences worth keeping:
   original bug, silently. Measure `getComputedStyle(document.documentElement).fontFamily`
   on a console route, not a customer one.
 
-Bricolage Grotesque and Instrument Serif went with the rewrite. `--font-display`,
-`--font-serif` and the four `--text-editorial-*` clamps were declared and **no component
+Instrument Serif went with the rewrite, and Bricolage Grotesque came back in the
+2026-12-23 revamp as the heading face. `--font-serif` and the four `--text-editorial-*` clamps were declared and **no component
 ever referenced any of them**, so two webfonts were loading for call sites that never
 existed.
 

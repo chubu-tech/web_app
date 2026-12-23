@@ -91,7 +91,7 @@ export function Hero() {
               // 600, not the 900 this used to carry. The token already sets 1.08
               // leading and -0.026em tracking, so nothing is hand-set here.
               //
-              // `font-display` is Fraunces — the page's one display voice, and the
+              // `font-display` is Bricolage — the page's one display voice, and the
               // reason a 54px headline reads as a different *kind* of thing rather
               // than a large paragraph. It is safe beside `font-semibold` because
               // the two land in different `twMerge` groups (family vs weight); do

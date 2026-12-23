@@ -129,12 +129,11 @@ It is not part of this app.
   not the typeface. The cream ground, the slab radii and the oversized display clamps are
   a marketing-only layer the in-app system does not use. Divergence by design, not drift;
   do not "resync" it to the Flutter tokens.
-- **One typeface: Inter.** It replaced three — DM Sans for body, Inter Black 900 for the
-  hero, Instrument Serif italic for accent words. `--font-serif` and `--font-display` are
-  gone, so a stray `font-serif` class now resolves to Tailwind's default Georgia stack
-  rather than to nothing: if you see a serif on this site, that is the bug. The same face
-  carries `../tho_web` and the Flutter app, so the seam between marketing and product is a
-  URL change and nothing else.
+- **Two faces: Inter for text, Bricolage Grotesque for headings (product and marketing);
+  a serif anywhere is the bug.** `--font-display` is Bricolage and every h1/h2 takes it
+  from `globals.css`; body, labels and h3 and below stay Inter. A stray `font-serif` class
+  resolves to Tailwind's default Georgia stack, so if you see a serif on this site, that is
+  the bug.
 - **There is a type scale now; use it.** Ten steps in `@theme`, each carrying its own
   line-height and tracking: the display clamps, then `heading`, `subheading`, `body-lg`,
   `body-md`, `ui`, `body-sm`, `caption`, `caption-sm`. There used to be **none** — 143
