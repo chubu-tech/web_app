@@ -40,7 +40,7 @@ export default async function SignInPage({
       {endedMessage ? (
         <p
           role="status"
-          className="border-hairline bg-surface text-body-sm text-body px-md py-sm mb-lg rounded-lg border text-center"
+          className="border-hairline bg-surface text-body-sm text-body px-md py-sm mb-lg rounded-md border text-center"
         >
           {endedMessage}
         </p>
