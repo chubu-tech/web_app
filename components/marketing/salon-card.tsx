@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { MapPin, Star } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { RatingPill } from "@/components/ui/rating";
 import { results as copy } from "@/lib/marketing/content";
 import { formatDistance, type Match } from "@/lib/marketing/search";
 import { cn } from "@/lib/marketing/utils";
 import { salonPath } from "@/lib/slug";
-import { MotifDiamond } from "./ui/bhutan";
 
 /**
  * How many reviews the salon has, in words — or nothing at all.
@@ -26,8 +26,8 @@ function reviewLine(count: number): string | null {
  *
  * Everything shown is read from the database at build time, so nothing here is
  * invented — which also means fields can be blank. A salon with no cover photo gets
- * the woven motif rather than a stock photograph of somebody else's salon, and a
- * salon with no reviews reads "New" rather than a fabricated rating.
+ * its initial on a flat tint rather than a stock photograph of somebody else's salon,
+ * and a salon with no reviews reads "New" rather than a fabricated rating.
  *
  * ## It has no card surface, and that is the point
  *
@@ -130,7 +130,7 @@ export function SalonCard({
 
   return (
     <article className="group relative flex flex-col">
-      <div className="bg-surface-soft relative aspect-[4/3] w-full overflow-hidden rounded-md">
+      <div className="bg-surface-strong relative aspect-[4/3] w-full overflow-hidden rounded-md">
         {salon.coverUrl ? (
           <Image
             src={salon.coverUrl}
@@ -150,14 +150,14 @@ export function SalonCard({
             }
             fill
             sizes={sizes}
-            className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+            className="object-cover"
           />
         ) : (
           <div
-            className="from-surface-soft to-surface-strong grid h-full w-full place-items-center bg-gradient-to-br"
+            className="text-muted text-editorial-lg font-display grid h-full w-full place-items-center font-semibold"
             aria-hidden
           >
-            <MotifDiamond className="text-muted-soft/50 size-9" />
+            {salon.name.trim().charAt(0).toUpperCase()}
           </div>
         )}
 
@@ -187,16 +187,12 @@ export function SalonCard({
               {salon.name}
             </a>
           </h3>
-          {salon.reviewCount > 0 && salon.rating != null ? (
-            <span className="text-ink inline-flex shrink-0 items-center gap-1 text-body-sm font-medium tabular-nums">
-              <Star className="text-star size-3.5 fill-current" aria-hidden />
-              {salon.rating.toFixed(1)}
-            </span>
-          ) : (
-            <span className="text-muted-soft shrink-0 text-body-sm font-medium">
-              {copy.noRating}
-            </span>
-          )}
+          <RatingPill
+            rating={salon.rating}
+            count={salon.reviewCount}
+            showCount={false}
+            className="shrink-0"
+          />
         </div>
 
         <p className="text-muted inline-flex items-center gap-1.5 text-body-sm">
@@ -205,7 +201,7 @@ export function SalonCard({
         </p>
 
         {detail && (
-          <p className="text-muted-soft line-clamp-1 text-body-sm">{detail}</p>
+          <p className="text-muted line-clamp-1 text-body-sm">{detail}</p>
         )}
       </div>
     </article>

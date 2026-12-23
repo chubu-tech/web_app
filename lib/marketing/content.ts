@@ -257,7 +257,6 @@ export const findSalon = {
  * there is no public availability lookup.
  */
 export const search = {
-  eyebrow: "Find a salon",
   /* No `_accent_` markers: this heading reads in one voice. The serif italic is
      still the house style for an emphasised word elsewhere — see `pricing.title`. */
   title: "What do you need, and when?",
@@ -314,7 +313,6 @@ export const results = {
   emptyTitle: "Nothing matched everything",
   emptyBody: "Try widening one of your choices.",
   featured: "Featured",
-  noRating: "New",
   cta: "Book in the app",
   offline:
     "The salon list isn’t available right now. Everything else on this page still works.",
@@ -417,7 +415,6 @@ export const queueSection = {
  * the full owner story lives on `/for-salons`, which is prose and has room for it.
  */
 export const forSalons = {
-  eyebrow: "For salon owners",
   title: "Run the whole shop from one screen",
   body: "Today’s bookings, the walk-in line, your stylists, your price list, the things you sell and how the week is going — all in one place you open on a laptop or a phone.",
   features: [
@@ -438,6 +435,10 @@ export const forSalons = {
       body: "Bookings, customers who came back, your busiest hours and what sold — in plain numbers.",
     },
   ],
+  screen: "/marketing/console-calendar.jpg",
+  screenAlt:
+    "The owner calendar in Tho for a demo salon: one day’s appointment, what it is expected to take, and buttons to complete it or mark a no-show",
+  cta: { label: "See plans for salons", href: "/for-salons" },
 } as const;
 
 /**
@@ -467,14 +468,12 @@ export const forSalons = {
  * it.
  */
 export const proof = {
-  eyebrow: "Live right now",
-  title: "Already open for business",
-  body: "Counted from the salons on Tho today, refreshed every hour.",
+  /** Words that follow each count in the finder's fact line: one, then many. */
   stats: {
-    salons: "Salons listed",
-    treatments: "Treatments to book",
-    professionals: "Stylists and barbers",
-    towns: "Towns covered",
+    salons: ["salon listed", "salons listed"],
+    treatments: ["treatment to book", "treatments to book"],
+    professionals: ["stylist or barber", "stylists and barbers"],
+    towns: ["town covered", "towns covered"],
   },
 } as const;
 
@@ -615,7 +614,6 @@ export const supporter = {
  *   renders today: the KPI figures, the revenue trend and the monthly goal.
  */
 export const pricing = {
-  eyebrow: "Who pays what",
   title: "Customers never pay. Only salons do.",
   body: "Booking a chair and joining a queue cost you no booking fee.",
   note: "Paid salon plans are billed monthly in Ngultrum. Pay by bank transfer or mBoB — we switch your plan on within a day.",
@@ -638,8 +636,10 @@ export const pricing = {
     */
     body: "Everything a customer needs is free — searching salons, booking a time and joining the walk-in queue.",
     points: ["No booking fee", "No card needed", "No charge at the door"],
-    cta: { label: "Get the app", href: "#download" },
+    cta: findSalon,
   },
+  /** Where every plan's button goes: the owner page's "get started" block. */
+  planHref: "/for-salons#start",
   salonHeading: "If you run a salon",
   tiers: [
     {

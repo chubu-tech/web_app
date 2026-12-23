@@ -5,7 +5,6 @@ import { FindSalon } from "@/components/marketing/find-salon";
 import { ForSalons } from "@/components/marketing/for-salons";
 import { Hero } from "@/components/marketing/hero";
 import { Pricing } from "@/components/marketing/pricing";
-import { Proof } from "@/components/marketing/proof";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { TwoWays } from "@/components/marketing/two-ways";
@@ -285,22 +284,12 @@ export default async function Home() {
         <TwoWays />
         {/* 4. The owner side. */}
         <ForSalons />
-        {/* 5. Proof that any of this is real, immediately before the price list.
-            Four counts derived from the same prerendered index the search band
-            filters — deliberately NOT testimonials, which this site removed on
-            purpose because the ones it had were invented. See `proof` in
-            `lib/marketing/content.ts`. Renders nothing when the index is empty. */}
-        <Proof index={salonIndex} />
-        {/* 6. Who pays what, 7. questions, 8. download.
+        {/* 5. Who pays what, 6. questions, 7. download.
 
-            There is no supporter band here any more. It stood between the proof
-            figures and the price list, and a partner's mark on its own `bg-paper`
-            card — given a ninth of the page's vertical rhythm — read as the loudest
-            thing on a page that is meant to be selling chairs. The credit is owed;
-            that much prominence was not. It is now a byline under the hero's store
-            badges (`SupporterCredit`, same artwork at a fifth of the size) and a line in the footer mast (`DabtongCredit`, which is a
-            server component and therefore the one that survives scripting being
-            off). Do not restore the band without moving one of those. */}
+            The partner credit is a byline under the hero's store badges
+            (`SupporterCredit`) and a line in the footer (`DabtongCredit`, a server
+            component and therefore the one that survives scripting being off).
+            It does not get a band of its own. */}
         <Pricing />
         <Faq />
         <DownloadBand />

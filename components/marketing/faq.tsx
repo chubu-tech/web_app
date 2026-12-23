@@ -5,8 +5,7 @@ import { motion } from "motion/react";
 import { Plus } from "lucide-react";
 import { faq } from "@/lib/marketing/content";
 import { cn } from "@/lib/marketing/utils";
-import { Reveal, RevealGroup } from "./ui/reveal";
-import { Container, Section, SectionHeading } from "./ui/section";
+import { Container, Section } from "./ui/section";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -50,22 +49,28 @@ export function Faq() {
       <Container>
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:sticky lg:top-[calc(var(--site-header-height)+2rem)] lg:col-span-5 lg:self-start">
-            <SectionHeading
-              title="The things _everyone asks_"
-              body="Still stuck? Message us on WhatsApp"
-              titleId="faq-title"
-            />
+            <h2
+              id="faq-title"
+              className="text-editorial-lg font-display text-ink font-semibold text-balance"
+            >
+              The things everyone asks
+            </h2>
+            <p className="text-body text-body-lg mt-4">
+              Still stuck? Message us on WhatsApp
+            </p>
           </div>
 
-          <RevealGroup className="lg:col-span-7" stagger={0.06}>
+          <div className="lg:col-span-7">
             {faq.map((item, i) => {
               const isOpen = open === i;
               const panelId = `faq-panel-${i}`;
               const buttonId = `faq-question-${i}`;
 
               return (
-                <Reveal asChild key={item.q}>
-                  <div className="border-hairline-soft border-b first:border-t">
+                  <div
+                    key={item.q}
+                    className="border-hairline-soft border-b first:border-t"
+                  >
                     <h3>
                       <button
                         type="button"
@@ -85,18 +90,14 @@ export function Faq() {
                         >
                           {item.q}
                         </span>
-                        {/* `icon-button-circle` from the reference — a
-                            `surface-strong` disc, taking the accent only while the
-                            panel it controls is open. */}
                         <span
                           className={cn(
-                            // The disc swaps fill and label colour and rotates. Those three, named — the
-                            // rotate is a `transform`, so it composites; the blanket transition was
-                            // also animating layout properties it never changes.
+                            // Fill and rotation, named: the rotate is a `transform`, so it
+                            // composites, and nothing that affects layout is transitioned.
                             "grid size-9 shrink-0 place-items-center rounded-full",
                             "transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
                             isOpen
-                              ? "bg-rausch-cta rotate-135 text-white"
+                              ? "bg-ink rotate-135 text-white"
                               : "bg-surface-strong text-ink",
                           )}
                         >
@@ -128,10 +129,9 @@ export function Faq() {
                       </p>
                     </motion.div>
                   </div>
-                </Reveal>
               );
             })}
-          </RevealGroup>
+          </div>
         </div>
       </Container>
     </Section>

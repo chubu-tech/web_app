@@ -74,23 +74,21 @@ export function SearchPanel({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         className={cn(
-          "flex w-full min-w-0 items-center gap-3 rounded-full px-5 py-3 text-left",
+          "flex w-full min-w-0 items-center gap-3 rounded-sm px-4 py-2 text-left",
           "transition-colors duration-200",
-          // The bar itself is white now, so the open segment tints *down* rather
-          // than lifting onto paper — a white-on-white lift with a second shadow
-          // inside a shadowed bar was two elevations where the system has one.
+          // The bar is white, so the open segment tints down rather than lifting.
           open ? "bg-surface-soft" : "hover:bg-surface-soft",
         )}
       >
         <Icon className="text-muted size-[1.125rem] shrink-0" aria-hidden />
         <span className="min-w-0">
-          <span className="text-muted block text-caption-sm font-semibold tracking-[0.12em] uppercase">
+          <span className="text-muted block text-caption-sm font-medium">
             {label}
           </span>
           <span
             className={cn(
               "block truncate text-title",
-              value ? "text-ink font-medium" : "text-muted-soft",
+              value ? "text-ink font-medium" : "text-muted",
             )}
           >
             {value ?? placeholder}
@@ -109,11 +107,8 @@ export function SearchPanel({
             exit={{ opacity: 0, y: reduced ? 0 : -8 }}
             transition={{ duration: 0.28, ease: EASE }}
             className={cn(
-              // `rounded-md` + the one shadow tier. The reference applies exactly
-              // this definition to its own dropdowns — account menu, language
-              // picker, date picker — and has no second tier to reach for.
+              // An overlay: the one shadow tier, and no edge as well.
               "bg-paper shadow-card absolute top-[calc(100%+0.75rem)] z-30 overflow-hidden rounded-md",
-              "ring-hairline ring-1 ring-inset",
               width,
               align === "right" ? "right-0" : "left-0",
             )}
@@ -157,7 +152,7 @@ export function PanelOption({
     >
       <span className="truncate">{children}</span>
       {meta && (
-        <span className="text-muted-soft shrink-0 text-caption tabular-nums">
+        <span className="text-muted shrink-0 text-caption tabular-nums">
           {meta}
         </span>
       )}
@@ -165,7 +160,7 @@ export function PanelOption({
   );
 }
 
-/** Small pill used for the time-of-day row and the entity counts. */
+/** Choice chip for the day and time-of-day rows. */
 export function PanelChip({
   active,
   onSelect,
@@ -187,7 +182,7 @@ export function PanelChip({
         "transition-colors duration-200",
         active
           ? "bg-ink text-white"
-          : "text-body ring-hairline hover:ring-border-strong hover:bg-surface-soft ring-1 ring-inset",
+          : "text-body ring-control hover:ring-ink hover:bg-surface-soft ring-1 ring-inset",
       )}
     >
       <span className="block">{children}</span>
@@ -195,7 +190,7 @@ export function PanelChip({
         <span
           className={cn(
             "block text-caption-sm font-normal",
-            active ? "text-white/65" : "text-muted-soft",
+            active ? "text-white/65" : "text-muted",
           )}
         >
           {hint}
@@ -207,7 +202,7 @@ export function PanelChip({
 
 export function PanelHeading({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-muted px-5 pt-4 pb-1.5 text-caption-sm font-semibold tracking-[0.16em] uppercase">
+    <p className="text-muted px-5 pt-4 pb-1.5 text-caption font-medium">
       {children}
     </p>
   );
