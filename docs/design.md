@@ -10,6 +10,12 @@ The reference system is `docs/tho-design-system.md` (a copy of the revamp's DESI
 cannot be named `docs/DESIGN.md` because that collides with this file on case-insensitive
 filesystems).
 
+Where that reference and this revamp's decisions differ, the decision wins:
+
+- It names the edge colour `control-border`; here the token is `--color-control`.
+- It sets optical size explicitly per heading step (that is the Flutter app). Here optical
+  size is left to `font-optical-sizing: auto`, and no `font-variation-settings` is written.
+
 `app/globals.css` ports `../tho/app/lib/ui/tokens.dart` for colour, radii and motion. Add a
 token there rather than hardcoding a hex, radius or duration in a component.
 
@@ -141,9 +147,9 @@ element `inter.variable` lands on. Two consequences worth keeping:
   on a console route, not a customer one.
 
 Instrument Serif went with the rewrite, and Bricolage Grotesque came back in the
-2026-12-23 revamp as the heading face. `--font-serif` and the four `--text-editorial-*` clamps were declared and **no component
-ever referenced any of them**, so two webfonts were loading for call sites that never
-existed.
+2026-12-23 revamp as the heading face. Back then `--font-serif` and the four
+`--text-editorial-*` clamps were declared and **no component ever referenced any of them**,
+so two webfonts were loading for call sites that never existed.
 
 **Desktop is new design work**, not a port. The Flutter screens are phone-only.
 `../tho/DESIGN.md:518-537` gives the breakpoints (`tablet` 744 / `desktop` 1128 /

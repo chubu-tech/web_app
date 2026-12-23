@@ -51,19 +51,17 @@
      whole palette; this file adds none of it. */
 
   /* --- Type -------------------------------------------------------------
-     **Two families out here, one everywhere else.** Body is Inter — the same face the
+     **Two families, the same two as the product.** Body is Inter — the same face the
      product and the Flutter app render in, so the seam between marketing and product is
-     a URL change and nothing else. Display is **Bricolage Grotesque**, via `--font-display` in
-     `globals.css`, and it is the one thing about type that the public pages do and the
-     product does not.
+     a URL change and nothing else. Headings are **Bricolage Grotesque**, via
+     `--font-display` in `globals.css`, which since 2026-12-23 sets every h1 and h2 on
+     every route, product included.
 
      This block used to open "**One family.** Inter", and the steps below were built on
      that: every size carries its own leading and tracking precisely because weight and
-     size were the only levers a single family left. They still hold — Bricolage is applied
-     by the `font-display` utility at four call sites (the hero's h1, `SectionHeading`'s
-     h2, and the two wordmarks) and inherits these steps rather than replacing them. A
-     heading that does not opt in is still Inter, which is correct: the display face is a
-     voice for the things that carry the page, not a default.
+     size were the only levers a single family left. They still hold — Bricolage inherits
+     these steps rather than replacing them. Outside h1/h2 it is opt-in through the
+     `font-display` utility (the two wordmarks); everything else stays Inter.
 
      Every step carries its own leading and tracking. Two rules the numbers follow,
      both from the reference:
