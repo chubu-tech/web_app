@@ -287,3 +287,28 @@
    so a reduced-motion visitor would have seen a blank nav. Two blocks that disagree
    about the fix mean the weaker one is one import-order change away from being the one
    that applies. */
+
+/* The entrance. A head script adds `m-enter` to the root, then `m-enter-done` 700ms
+   later; direct children of `[data-enter]` rise 12px and fade in over 600ms. Without
+   script the class is never set, so nothing is hidden. */
+html.m-enter:not(.m-enter-done) [data-enter] > * {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+html.m-enter [data-enter] > * {
+  transition:
+    opacity 600ms var(--ease-out-expo),
+    transform 600ms var(--ease-out-expo);
+}
+
+html.m-enter-done [data-enter] > * {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.m-enter:not(.m-enter-done) [data-enter] > * {
+    transform: none;
+  }
+}

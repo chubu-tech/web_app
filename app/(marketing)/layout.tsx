@@ -84,6 +84,17 @@ export default function MarketingLayout({
         data-shell="marketing"
         className="bg-canvas flex min-h-full flex-col"
       >
+        {/*
+          The entrance kit's head line: marks the page as entering, then as done. Without
+          script the class is never set, so nothing is hidden. See `html.m-enter` in
+          `app/marketing-tokens.css`.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)",
+          }}
+        />
         {children}
         {/*
           Out here nobody has signed in, so the route is the only evidence of who is reading

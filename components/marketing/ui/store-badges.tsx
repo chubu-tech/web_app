@@ -103,11 +103,11 @@ export function StoreBadges({
    * The min-width keeps the two the same size when they wrap onto separate lines.
    */
   const shell = cn(
-    "group/badge inline-flex h-12 min-w-[10.5rem] items-center gap-2.5 rounded-full px-4 text-left",
+    "group/badge inline-flex h-12 min-w-[10.5rem] items-center gap-2.5 rounded-control px-4 text-left",
     "transition-colors duration-200",
     tone === "ink"
       ? "bg-ink text-white hover:bg-obsidian"
-      : "bg-white/14 text-white ring-1 ring-white/30 ring-inset backdrop-blur-md hover:bg-white/24",
+      : "bg-white text-ink hover:bg-surface-soft",
   );
 
   return (
@@ -117,7 +117,12 @@ export function StoreBadges({
           <>
             {badge.mark}
             <span className="min-w-0 text-left">
-              <span className="block text-badge tracking-[0.1em] text-white/65 uppercase">
+              <span
+                className={cn(
+                  "block text-badge",
+                  tone === "ink" ? "text-white/65" : "text-muted",
+                )}
+              >
                 {badge.href ? badge.top : "Coming soon to"}
               </span>
               <span className="block truncate text-title leading-tight font-semibold">

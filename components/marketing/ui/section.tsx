@@ -33,7 +33,7 @@ export function Container({
 }
 
 /**
- * The small uppercase label that opens a band.
+ * The small label that opens a band.
  *
  * The dot is the accent, and it is deliberately the only rausch in most sections —
  * the reference's rule is that the brand colour appears once or twice on a page
@@ -51,7 +51,7 @@ export function Eyebrow({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 text-caption-sm font-semibold tracking-[0.14em] uppercase",
+        "inline-flex items-center gap-2 text-caption-sm font-semibold",
         tone === "light" ? "text-white/70" : "text-muted",
         className,
       )}
@@ -114,7 +114,6 @@ export function Eyebrow({
  * whitespace for hierarchy.
  */
 export function SectionHeading({
-  eyebrow,
   title,
   body,
   tone = "ink",
@@ -124,6 +123,7 @@ export function SectionHeading({
   titleId,
   children,
 }: {
+  /** Accepted so callers compile; no longer rendered (DESIGN.md: no eyebrows). */
   eyebrow?: string;
   title: string;
   body?: string;
@@ -143,11 +143,6 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow && (
-        <Reveal>
-          <Eyebrow tone={tone}>{eyebrow}</Eyebrow>
-        </Reveal>
-      )}
       <TextReveal
         as="h2"
         id={titleId}

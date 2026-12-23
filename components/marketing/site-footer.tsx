@@ -2,7 +2,6 @@ import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { brand, footer } from "@/lib/marketing/content";
 import { cn } from "@/lib/marketing/utils";
-import { TextileRule } from "./ui/bhutan";
 import { DabtongCredit } from "./ui/dabtong-mark";
 import { Reveal, RevealGroup } from "./ui/reveal";
 import { Container } from "./ui/section";
@@ -70,6 +69,8 @@ export function SiteFooter() {
     instagram: brand.social.instagram || "/",
   };
 
+  // Photo credits: `footer.credits` is added by Task 4.3; nothing renders until then.
+  const credits = (footer as { credits?: string }).credits;
   const legalLinks = footer.legal.links.filter((link) => link.href.length > 0);
 
   return (
@@ -107,8 +108,6 @@ export function SiteFooter() {
                   {brand.name}
                 </span>
               </span>
-
-              <TextileRule className="mt-5 w-24" />
 
               {/* 34rem written out, not `max-w-lg`. `globals.css` declares `--spacing-lg`,
                   and a named width resolves against the spacing namespace before
@@ -272,15 +271,18 @@ export function SiteFooter() {
             © {year} {brand.name}. {footer.rights}
           </span>
         </div>
+        {credits ? (
+          <p className="text-muted text-caption pb-6">{credits}</p>
+        ) : null}
       </Container>
     </footer>
   );
 }
 
-/** The small tracked label above a link row. */
+/** The small label above a link row. */
 function LinkRowLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-muted text-caption-sm font-semibold tracking-[0.14em] uppercase">
+    <h2 className="text-muted text-caption-sm font-semibold">
       {children}
     </h2>
   );

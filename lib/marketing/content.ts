@@ -208,9 +208,11 @@ export const brand = {
  * Root-relative (`/#id`, not `#id`) so the same header works on `/privacy` and
  * `/q/<id>`, where a bare hash would only rewrite the URL and scroll nowhere.
  * On the home page it still resolves to a plain anchor scroll.
+ *
+ * "Find a salon" is not a row here: it is the header's button, linking to
+ * `brand.appPaths.discover`, and a third copy of one action fails the taste gate.
  */
 export const nav = [
-  { label: "Find a salon", href: "/#find" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "Live queue", href: "/#queue" },
   // A real route since `/for-salons` shipped — an anchor cannot rank, and this is the
@@ -230,7 +232,7 @@ export const nav = [
  * **That hazard is gone: the product is these same routes now.** `/sign-in` is a real
  * route in this application, same origin, no environment variable involved and nothing to
  * misconfigure. What keeps the button parked is a product decision rather than a technical
- * one — the site is not launched, and the download calls to action all open the waitlist.
+ * one — the header's one action is Find a salon (`/discover`), and sign-in is parked.
  *
  * The restore is now one step, not two: re-add the three render sites, all of which read
  * from here — the bar's pill and the sheet's footer in `components/marketing/site-header.tsx`,

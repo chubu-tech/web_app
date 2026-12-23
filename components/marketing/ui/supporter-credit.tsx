@@ -26,9 +26,6 @@ type Bezier = [number, number, number, number];
 /** The site's motion curve — expo-out, as in `Reveal` and every hero transition. */
 const EASE: Bezier = [0.16, 1, 0.3, 1];
 
-/** Slight overshoot, used only where a shape lands. Same curve as `--animate-offer-stamp`. */
-const SETTLE: Bezier = [0.34, 1.56, 0.64, 1];
-
 /**
  * The supporter credit, inline under the hero's store badges.
  *
@@ -58,51 +55,18 @@ const SETTLE: Bezier = [0.34, 1.56, 0.64, 1];
  * mark-plus-caption treatment, because that is where the tradeoff the footer already
  * made starts applying here too.
  *
- * ## What animates, and why each one is here
+ * ## No entrance (design revamp)
  *
- * The band's four gestures, kept whole because they are what makes a small mark worth
- * looking at at all:
- *
- * 1. **The lattice weaves itself, square by square, from the middle out.** Specific to
- *    *this* logo — the mark is a 1·3·5·3·1 diamond of squares, so `WEAVE_CELLS`
- *    staggers by Manhattan ring and 13 shapes arrive in three beats. It is a mask, so
- *    the pixels are the supplied artwork's; see the note on `WEAVE_CELLS`.
- * 2. **The two wordmark lines fade up behind it**, DABTONG then HOUSE, reading order.
- * 3. **One light sweep across the finished lockup.** One-shot, not a loop: the only
- *    infinite animation this project allows itself is `offer-drift`.
- * 4. **Hover replays the sweep** — `sweep` is a counter keyed onto the rect, so each
- *    hover remounts it and it runs again. The one bit of state in the file.
- *
- * ## It animates on mount, not on scroll
- *
- * The band used `useInView`, because it sat two thirds of the way down the page. This
- * sits above the fold on every viewport, so an observer would fire on the first frame
- * anyway and would only add a way for the entrance to be missed. Instead `delay` chains
- * it to the hero's own sequence — the caller passes the beat after the badges land, and
- * everything below is relative to it. That is also why there is no `Reveal` wrapper:
- * `hero.tsx` animates its own children with explicit delays and nothing in it is
- * scroll-triggered.
- *
- * `useReducedMotion` collapses every duration and delay to zero, which lands the whole
- * thing in its finished state on the first frame. That is the same contract `Reveal`
- * honours, and it is why the hidden states below are all `opacity`/`scale` rather than
- * anything that would leave a shape half-drawn.
- *
- * ## The no-JavaScript case is answered in the footer, not here
- *
- * Like every entrance in the hero, the initial state is `opacity: 0`, so with scripting
- * off this line is blank. What makes that acceptable for a credit somebody is owed is
- * that `DabtongCredit` in the footer is a **server** component with no animation on it
- * at all, so the name and the mark render statically on this page and on all five
- * documents. Do not "fix" this by dropping its entrance; fix it by never removing that
- * one.
+ * The lockup renders finished on the first frame, so it is present with scripting off and
+ * nothing weaves, fades or slides in. The one motion left is the sheen a hover replays:
+ * `sweep` is a counter keyed onto the rect, so each hover remounts it. `delay` is still
+ * accepted so existing callers compile, and is no longer read.
  */
 export function SupporterCredit({
   className,
-  /** Seconds to wait before the first square lands. Everything below is relative to it. */
-  delay = 0,
 }: {
   className?: string;
+  /** Accepted so callers compile; unused now there is no entrance. */
   delay?: number;
 }) {
   const reduced = useReducedMotion();
@@ -118,12 +82,6 @@ export function SupporterCredit({
   const weaveId = `dh-weave-${uid}`;
   const inkId = `dh-ink-${uid}`;
   const sheenId = `dh-sheen-${uid}`;
-
-  const t = (at: number, duration: number, ease: Bezier = EASE) => ({
-    duration: reduced ? 0 : duration,
-    delay: reduced ? 0 : delay + at,
-    ease,
-  });
 
   const linked = supporter.href.length > 0;
 
@@ -163,9 +121,6 @@ export function SupporterCredit({
               // `fill-box` so each square scales about its own centre. Without it the
               // origin is the SVG's, and thirteen squares fly in from one corner.
               style={{ transformBox: "fill-box", transformOrigin: "center" }}
-              initial={{ scale: 0.2, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={t(cell.ring * 0.13, 0.62, SETTLE)}
             />
           ))}
         </mask>
@@ -207,9 +162,6 @@ export function SupporterCredit({
         <motion.g
           key={i}
           fill="currentColor"
-          initial={{ opacity: 0, x: -14 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={t(0.46 + i * 0.12, 0.75)}
         >
           {line.map((glyph) => (
             <path key={glyph.t} transform={glyph.t} d={glyph.d} />
@@ -226,7 +178,7 @@ export function SupporterCredit({
         gradient parked mid-travel over the type is worse than no sweep, and unlike the
         two entrances above there is no "finished state" worth landing on.
       */}
-      {!reduced && (
+      {!reduced && sweep > 0 && (
         <g mask={`url(#${inkId})`}>
           <motion.rect
             key={sweep}
@@ -238,7 +190,7 @@ export function SupporterCredit({
             animate={{ x: 700 }}
             transition={{
               duration: 1.15,
-              delay: sweep === 0 ? delay + 1.2 : 0,
+              delay: 0,
               ease: EASE,
             }}
           />
@@ -261,18 +213,11 @@ export function SupporterCredit({
       lockup's box — the mark is the tallest thing in it, so this reads as centred on
       the logo rather than on the wordmark.
     */
-    <motion.div
-      initial={{ opacity: 0, y: reduced ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: reduced ? 0 : 0.7,
-        delay: reduced ? 0 : delay,
-        ease: EASE,
-      }}
-      onHoverStart={() => setSweep((n) => n + 1)}
+    <div
+      onMouseEnter={() => setSweep((n) => n + 1)}
       className={cn("inline-flex items-center gap-3", className)}
     >
-      <span className="text-muted text-caption-sm font-semibold tracking-[0.14em] uppercase">
+      <span className="text-muted text-caption-sm font-semibold">
         {supporter.label}
       </span>
 
@@ -288,6 +233,6 @@ export function SupporterCredit({
       ) : (
         lockup
       )}
-    </motion.div>
+    </div>
   );
 }
