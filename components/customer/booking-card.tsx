@@ -74,7 +74,7 @@ export function BookingCard({ booking, now }: { booking: Booking; now: Date }) {
         <div className="gap-sm flex items-center">
           <StatusPill status={booking.status} />
           {relative ? (
-            <span className="bg-surface-soft text-badge text-ink px-sm py-xxs rounded-control font-semibold">
+            <span className="bg-surface-soft text-badge text-ink px-sm py-xxs rounded-full font-semibold">
               {relative}
             </span>
           ) : null}

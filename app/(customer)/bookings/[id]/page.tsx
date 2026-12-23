@@ -176,7 +176,7 @@ export default async function BookingDetailPage({
             completed booking gets a status pill and nothing else.
           */}
           {relative ? (
-            <span className="bg-surface-soft text-badge text-ink px-sm py-xxs shrink-0 rounded-control font-semibold">
+            <span className="bg-surface-soft text-badge text-ink px-sm py-xxs shrink-0 rounded-full font-semibold">
               {relative}
             </span>
           ) : null}

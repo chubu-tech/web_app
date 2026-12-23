@@ -55,7 +55,7 @@ export function BookingsList({ bookings, now }: { bookings: Booking[]; now: Date
             action={
               <Link
                 href="/discover"
-                className="border-hairline text-title text-ink hover:bg-surface-soft inline-flex min-h-12 items-center rounded-control border px-4 font-medium"
+                className="border-control text-title text-ink hover:bg-surface-soft inline-flex min-h-12 items-center rounded-control border px-4 font-medium"
               >
                 Explore salons
               </Link>

@@ -96,7 +96,7 @@ export function ReviewSheet({
             onChange={(e) => setBody(e.target.value)}
             rows={3}
             placeholder="Share a few words (optional)"
-            className="border-hairline text-body-md text-ink placeholder:text-muted-soft p-md focus:border-ink w-full rounded-control border focus:border-2 focus:outline-none"
+            className="border-control text-body-md text-ink placeholder:text-muted-soft p-md focus:border-ink w-full rounded-control border focus:border-2 focus:outline-none"
           />
         </label>
 
