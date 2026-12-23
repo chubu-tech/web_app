@@ -142,7 +142,7 @@ const FALLBACK: Record<OwnerAction, string> = {
   enableCatalogService: "Couldn't update.",
   createStaff: "Couldn't add staff.",
   saveStaff: "Some changes couldn't be saved — please try again.",
-  inviteStaff: "Couldn't send that invite. Check the email and try again.",
+  inviteStaff: "Couldn't send that invite. Check the number and try again.",
   unlinkStaff: "Couldn't unlink.",
   saveStaffPay: "Couldn't save pay.",
   recordPayment: "Couldn't record that payment. Please try again.",
