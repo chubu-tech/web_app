@@ -1050,3 +1050,41 @@ Run on the task's diff (`git show <sha>`), with the BEFORE and AFTER screenshots
 ## Status
 
 (Filled in by Tasks 5 and 6.2.)
+
+### Owner spot-check (Task 5, 2026-12-24)
+
+Production build at 8910ca2, demo owner on Norzin Salon & Spa. Each route was shot at
+1440/768/390 and compared with `before/`, then again at 1024 (no `before/` set at that width).
+Read-only: sheets and views were opened, nothing was submitted.
+
+**Result: no shared change broke an owner page, so there is no fix commit.** No route has
+horizontal page overflow at 390, 768, 1024 or 1440, and no control lost its edge.
+
+Changes seen on all seven routes: the header is solid with a hairline and 64px tall (the nav
+fits at 1024), h1 and h2 render in Bricolage, and kit buttons and fields are 12px, fields and
+outlined buttons with the darker control edge.
+
+| Route | What changed beyond the above | Fix |
+|---|---|---|
+| `/business` (`o-calendar`) | Segmented control is squared to 12px. Day, Week and List views hold. | none |
+| `/business/queue` | Show QR and No-show have the darker edge. Add walk-in and QR sheets open and fit. | none |
+| `/business/insights` | Headings only. Trend chips stay pills. | none |
+| `/business/settings` | Headings and the Delete account edge. Row cards are unchanged. | none |
+| `/business/services` | Custom service button is 12px. Add service sheet and catalogue open. | none |
+| `/business/walk-in` | Inputs, select and slot buttons have the darker edge; the slot grid holds at 390 and 1024. | none |
+| `/business/clients` | Headings only. Status pills and filter chips stay pills. | none |
+
+`/staff` was **not checked in a browser** (no seeded account). From the source, it uses these
+changed kit parts directly: `AppHeader`, `SignOutButton` (the kit button), `SegmentedControl`,
+`SectionHeader` and `ErrorState`, and it shares `OwnerBookingCard` with the calendar list.
+
+Left for pass 2, none caused by this pass:
+
+- `Sheet` adds no body padding, and the Add walk-in, Add service, salon switcher and QR sheets
+  supply none, so their content touches the sheet edge. `components/owner` and `sheet.tsx` are
+  untouched by this branch; the darker field edges make it easier to see.
+- Hand-styled owner and staff link-buttons (Browse common services, booking detail contacts,
+  the not-linked page) are still 8px with a hairline, next to 12px kit buttons.
+- The staff header tabs are still tinted pills.
+- The Add service sheet's photo placeholder renders short, and the calendar summary's
+  "appointments" label is cut at 390.
