@@ -52,6 +52,16 @@ export function verifiedPhoneOf(user: PhoneUser): string | null {
   return hasVerifiedPhone(user) ? formatPhoneForDisplay(user!.phone!) : null;
 }
 
+/**
+ * The verified number as E.164 (`+97517123456`), or null — what a new salon's phone defaults
+ * to (QA Q2). An owner who signed up with their phone is never sent through a verify step, so
+ * the default can't wait for one.
+ */
+export function verifiedPhoneE164(user: PhoneUser): string | null {
+  if (!hasVerifiedPhone(user)) return null;
+  return `+${user!.phone!.replace(/[^0-9]/g, "")}`;
+}
+
 export async function fetchPhonePromptedAt(
   supabase: SupabaseClient,
   userId: string,

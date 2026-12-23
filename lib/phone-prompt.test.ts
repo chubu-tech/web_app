@@ -6,6 +6,7 @@ import {
   markPhonePrompted,
   phoneBannerShown,
   shouldAskForPhone,
+  verifiedPhoneE164,
   verifiedPhoneOf,
 } from "./phone-prompt";
 
@@ -104,5 +105,20 @@ describe("markPhonePrompted", () => {
   it("swallows a failure: a dismissal must never trap anyone in the sheet", async () => {
     const rpc = vi.fn(async () => ({ data: null, error: { message: "x" } }));
     await expect(markPhonePrompted({ rpc } as never)).resolves.toBeUndefined();
+  });
+});
+
+describe("verifiedPhoneE164 (the new salon's default number, QA Q2)", () => {
+  it("is the verified number in E.164", () => {
+    expect(verifiedPhoneE164(phoneUser)).toBe("+97517123456");
+    expect(verifiedPhoneE164({ phone: "+97577123456", phone_confirmed_at: "2026-12-01T00:00:00Z" })).toBe(
+      "+97577123456",
+    );
+  });
+
+  it("is null without a verified phone", () => {
+    expect(verifiedPhoneE164(emailUser)).toBeNull();
+    expect(verifiedPhoneE164({ phone: "97517123456", phone_confirmed_at: null })).toBeNull();
+    expect(verifiedPhoneE164(null)).toBeNull();
   });
 });
