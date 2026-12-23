@@ -512,7 +512,7 @@ export function Discover({
           labels={["Salons", "Products"]}
           index={onProducts ? 1 : 0}
           onChange={(i) => goToTab(i === 1 ? "products" : "salons")}
-          className="order-1 flex-1 tablet:max-w-[280px] tablet:flex-none"
+          className="order-1 flex-1 tablet:w-[280px] tablet:flex-none"
         />
         {/*
           A real `<form>`, so Enter commits the search to the URL.
