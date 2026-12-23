@@ -221,7 +221,7 @@ export function QrScanner() {
             onClick={() => void toggleTorch()}
             aria-pressed={torch}
             aria-label={torch ? "Turn off the light" : "Turn on the light"}
-            className="bg-canvas/85 text-ink hover:bg-canvas top-base right-base shadow-card absolute flex size-11 items-center justify-center rounded-full"
+            className="bg-canvas text-ink hover:bg-surface-soft top-base right-base shadow-card absolute flex size-11 items-center justify-center rounded-full"
           >
             <Icons.qr style={{ width: IconSize.sm, height: IconSize.sm }} aria-hidden />
           </button>

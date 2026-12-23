@@ -65,14 +65,14 @@ export function QueuePositionCard({
   const held = !serving && heldMinutes != null;
 
   return (
-    <div className="bg-canvas shadow-card p-lg rounded-md text-center">
+    <div className="bg-canvas border-hairline-soft p-lg rounded-lg border text-center">
       {businessName ? (
         <p className="text-title text-muted mb-base font-medium">{businessName}</p>
       ) : null}
 
       <div
         className={cn(
-          "mx-auto flex size-24 flex-col items-center justify-center rounded-full",
+          "mx-auto flex size-32 flex-col items-center justify-center rounded-full",
           serving
             ? "bg-success-soft"
             : held
@@ -96,7 +96,9 @@ export function QueuePositionCard({
             <span className="text-title text-ink mt-xxs tabular-nums">{heldMinutes}m</span>
           </>
         ) : (
-          <span className="text-display-xl text-ink tabular-nums">#{position}</span>
+          <span className="font-display text-ink text-[3.5rem] leading-none font-semibold tabular-nums">
+            #{position}
+          </span>
         )}
       </div>
 
@@ -107,7 +109,7 @@ export function QueuePositionCard({
         aria-live="polite"
         className={cn(
           "mt-base",
-          serving ? "text-display-lg text-ink font-medium" : "text-title text-ink font-medium",
+          serving ? "text-display-lg font-display text-ink font-medium" : "text-title text-ink font-medium",
         )}
       >
         {serving

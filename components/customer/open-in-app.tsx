@@ -91,7 +91,7 @@ export function OpenInApp({
       <div className="gap-2 mb-base flex flex-col">
         <a
           href={appLink}
-          className="border-hairline-soft bg-surface-soft px-base gap-2 flex min-h-12 w-full items-center justify-center rounded-md border"
+          className="border-control bg-canvas px-base gap-2 flex min-h-12 w-full items-center justify-center rounded-control border"
         >
           <Icons.mobileApp
             style={{ width: IconSize.xs, height: IconSize.xs }}

@@ -77,7 +77,7 @@ export function ScanActions({
           <Link
             key={row.href}
             href={row.href}
-            className="border-hairline-soft bg-canvas p-base gap-base hover:bg-surface-soft flex items-center rounded-md border transition-colors"
+            className="border-control bg-canvas p-base gap-base hover:bg-surface-soft flex items-center rounded-control border transition-colors"
           >
             <row.icon
               style={{ width: IconSize.md, height: IconSize.md }}
