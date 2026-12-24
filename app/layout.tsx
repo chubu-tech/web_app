@@ -246,6 +246,9 @@ export default function RootLayout({
       */
       lang="en-BT"
       className={`${inter.variable} ${bricolage.variable} h-full overflow-x-clip antialiased`}
+      // The marketing entrance script adds `m-enter` classes to this element before
+      // React hydrates; this covers the root element only, not its children.
+      suppressHydrationWarning
     >
       <body className="bg-canvas text-ink flex min-h-full flex-col overflow-x-clip">
         {/*

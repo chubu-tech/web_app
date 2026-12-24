@@ -232,8 +232,8 @@
    about the fix mean the weaker one is one import-order change away from being the one
    that applies. */
 
-/* The entrance. A head script adds `m-enter` to the root, then `m-enter-done` 700ms
-   later; direct children of `[data-enter]` rise 12px and fade in over 600ms. Without
+/* The entrance. A head script adds `m-enter` to the root, then `m-enter-done` two
+   frames later (so the hero is hidden for one paint, not 700ms of LCP); direct children of `[data-enter]` rise 12px and fade in over 600ms. Without
    script the class is never set, so nothing is hidden. */
 html.m-enter:not(.m-enter-done) [data-enter] > * {
   opacity: 0;

@@ -92,7 +92,7 @@ export default function MarketingLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)",
+              "document.documentElement.classList.add('m-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('m-enter-done')))",
           }}
         />
         {children}

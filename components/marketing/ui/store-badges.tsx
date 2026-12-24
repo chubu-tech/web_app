@@ -74,7 +74,7 @@ export function StoreBadges({
 
   const badges = [
     {
-      mark: <AppleMark className="text-white" />,
+      mark: <AppleMark className={tone === "ink" ? "text-white" : "text-ink"} />,
       top: "Download on the",
       store: "App Store",
       href: brand.stores.ios,

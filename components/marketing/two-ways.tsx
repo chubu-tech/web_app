@@ -14,6 +14,9 @@ type Moments = {
   unmountAll: (root: Document) => void;
 };
 
+/** An element the kit has mounted a moment on; it keeps the instance here. */
+type MountedElement = Element & { __moment?: { destroy?: () => void } };
+
 /**
  * Loads the dealt moment once React has hydrated.
  *
@@ -24,18 +27,33 @@ type Moments = {
 function useMoments() {
   useEffect(() => {
     let kit: Moments | undefined;
+    let mounted: MountedElement[] = [];
     let gone = false;
     (window as { __momentsManual?: boolean }).__momentsManual = true;
     import(/* webpackIgnore: true */ /* turbopackIgnore: true */ LOADER)
-      .then((loaded: Moments) => {
+      .then(async (loaded: Moments) => {
         if (gone) return;
         kit = loaded;
-        return kit.mountAll(document);
+        await kit.mountAll(document);
+        mounted = Array.from(
+          document.querySelectorAll<MountedElement>("[data-moment-mounted]"),
+        );
       })
       // Without the kit every section already shows its finished state.
       .catch(() => {});
     return () => {
       gone = true;
+      // React has already taken the section out of the document by the time this
+      // runs, so `unmountAll(document)` alone finds nothing to destroy and the
+      // moment's resize and reduced-motion listeners would stay behind. Destroy the
+      // elements held from mount time, then let the kit reset its own state.
+      for (const el of mounted) {
+        try {
+          el.__moment?.destroy?.();
+        } catch {
+          /* already gone */
+        }
+      }
       kit?.unmountAll(document);
     };
   }, []);
