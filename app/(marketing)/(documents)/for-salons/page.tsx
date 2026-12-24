@@ -102,7 +102,7 @@ const HOW_IT_WORKS = [
 const FAQ = [
   {
     q: "What is THO for salon owners?",
-    a: "THO is salon booking and management software for Bhutan. It lists your salon so customers can find and book it, runs your appointments and your walk-in queue, and keeps your services, prices, staff and opening hours in one place. Plans are Nu 399, Nu 699 or Nu 1,499 a month.",
+    a: "THO is salon booking and management software for Bhutan. It lists your salon so customers can find and book it, runs your appointments and your walk-in queue, and keeps your services, prices, staff and opening hours in one place. Plans are Nu 999, Nu 2,499 or Nu 4,499 a month.",
   },
   {
     q: "How do salons manage appointments and queues on THO?",
@@ -110,7 +110,7 @@ const FAQ = [
   },
   {
     q: "How much does salon booking software cost in Bhutan?",
-    a: "THO costs Nu 399 a month for Basic, Nu 699 for Growth or Nu 1,499 for Pro, billed monthly in Ngultrum. There is no free tier and no commission on bookings — customers pay you directly in the shop, and THO takes nothing from the transaction.",
+    a: "THO costs Nu 999 a month for Basic, Nu 2,499 for Growth or Nu 4,499 for Pro, billed monthly in Ngultrum. There is no free tier and no commission on bookings — customers pay you directly in the shop, and THO takes nothing from the transaction.",
   },
   {
     q: "Do my customers pay to book?",
@@ -160,7 +160,7 @@ const FAQ = [
 export const metadata: Metadata = {
   title: "Salon Management & Booking Software in Bhutan",
   description:
-    "THO is salon booking and management software for Bhutan. Take online appointments, run a live walk-in queue by QR code, and manage staff, services, prices and clients from one screen. From Nu 399 a month.",
+    "THO is salon booking and management software for Bhutan. Take online appointments, run a live walk-in queue by QR code, and manage staff, services, prices and clients from one screen. From Nu 999 a month.",
   keywords: [
     "salon software Bhutan",
     "salon booking software",
@@ -173,7 +173,7 @@ export const metadata: Metadata = {
     url: "/for-salons",
     title: "Salon Management & Booking Software in Bhutan",
     description:
-      "Take online bookings, run a live walk-in queue, and manage staff, services and clients from one screen. From Nu 399 a month.",
+      "Take online bookings, run a live walk-in queue, and manage staff, services and clients from one screen. From Nu 999 a month.",
   }),
   other: { "page-type": "software", "site-kind": "software" },
 };
@@ -265,7 +265,7 @@ export default function ForSalonsPage() {
         <p className="text-body-lg text-body mt-base max-w-[46rem]">
           THO lets salons and barbershops in Bhutan take online bookings, run a live
           walk-in queue, and manage services, prices, stylists and customers from one
-          screen. Customers book free; salons pay from Nu 399 a month. There is no
+          screen. Customers book free; salons pay from Nu 999 a month. There is no
           commission on a booking — your customers pay you in the shop, as they do now.
         </p>
         <Button href={WHATSAPP_HREF} className="mt-lg">
