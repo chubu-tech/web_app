@@ -1,6 +1,6 @@
 import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import { brand } from "@/lib/marketing/content";
 import { shareCard } from "@/lib/seo";
@@ -8,10 +8,10 @@ import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 /**
- * **One face across the product; a second one only where the site has to have a voice.**
- * Inter carries the whole product — the 25 customer routes and the 26 owner-console
- * routes alike — and Fraunces carries display type on the public marketing pages only.
- * See the `fraunces` loader below for why the split falls exactly there.
+ * **Inter for text, Bricolage Grotesque for headings, everywhere.**
+ * Inter carries the whole product — the customer routes and the owner-console routes
+ * alike — and Bricolage carries h1/h2 across product and marketing (decision of
+ * 2026-12-23). See the `bricolage` loader below.
  *
  * ## What this replaced, and why it was wrong
  *
@@ -51,57 +51,16 @@ const inter = Inter({
 });
 
 /**
- * **The display face, and it renders on the seven public marketing routes only.**
- *
- * ## Why a second family exists at all
- *
- * Until now this file loaded exactly one, and the whole product — marketing, customer and
- * console — set every headline in Inter at a heavier weight. A single-family page has no
- * display *voice*: hierarchy comes only from size and weight, which is the same lever the
- * body copy already uses, so a 54px headline is a big paragraph rather than a different
- * kind of thing. That reads as untyped, and it is the most-cited signature of a generated
- * layout.
- *
- * ## Why it is Fraunces
- *
- * `marketing-tokens.css` is explicit that display weights stay modest — 500/600, never the
- * 700+ an enterprise system leans on — "because the brand trusts photography and generous
- * whitespace over typographic muscle". A heavier grotesque would have fought that; a serif
- * adds voice without adding weight, which is the one axis this design has already spent.
- * Fraunces is variable, so its 600 comes from the same file as its 400, and it is warm
- * rather than austere — the right register for a salon marketplace and for the Bhutanese
- * identity the kira rule and the woven motif carry elsewhere on the page.
- *
- * ## Why the console does NOT get it
- *
- * The seam this repo cares about is marketing → product, and it is a *colour* seam, closed
- * by `data-shell` on the marketing layout. Typeface is the opposite case: the console is a
- * dense operational tool somebody works at a till, its largest step is a 32px figure, and a
- * display serif on a payroll column is decoration on a spreadsheet. So `--font-display` is
- * referenced only by marketing components, and every product route stays exactly as it was.
- *
- * ## The mechanism, and the trap it shares with Inter
- *
- * `globals.css` maps this to `--font-display` in `@theme`, which is what emits the
- * `font-display` utility. That is an **explicit class on an element**, not an inherited
- * `font-family` — which matters, because a `font-family` set in a shell scope is the exact
- * bug that once left the console on the visitor's OS font (see above). `fraunces.variable`
- * must therefore stay on `<html>` beside `inter.variable`: both resolve at `:root`, and
- * moving either onto a layout's `<div>` breaks it silently.
- *
- * `--font-display` was declared here once before, for Bricolage Grotesque, and deleted
- * because **nothing referenced it**. This time the call sites land in the same change:
- * `hero.tsx`'s `h1`, `SectionHeading`'s `h2`, and the two wordmarks.
+ * **The heading face: one across product and marketing (decision of 2026-12-23).**
+ * `globals.css` maps this to `--font-display` and sets it on every h1/h2. The variable must
+ * stay on `<html>` beside `inter.variable` for the same reason as Inter's: both resolve at
+ * `:root`, and moving either onto a layout's `<div>` breaks it silently. Optical size is left
+ * to `font-optical-sizing: auto`; `opsz` is requested so the axis is actually loaded.
  */
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
   display: "swap",
-  // Fraunces ships four axes. `opsz` is requested explicitly because the face is drawn
-  // with optical sizing and the browser will not apply it from a bare variable load;
-  // `SOFT` and `WONK` are deliberately left at their defaults — the wonky leg on the
-  // `g` is a personality this page does not need, and it is the axis that would make
-  // the face read as a costume rather than a voice.
   axes: ["opsz"],
 });
 
@@ -286,7 +245,10 @@ export default function RootLayout({
         one country.
       */
       lang="en-BT"
-      className={`${inter.variable} ${fraunces.variable} h-full overflow-x-clip antialiased`}
+      className={`${inter.variable} ${bricolage.variable} h-full overflow-x-clip antialiased`}
+      // The marketing entrance script adds `m-enter` classes to this element before
+      // React hydrates; this covers the root element only, not its children.
+      suppressHydrationWarning
     >
       <body className="bg-canvas text-ink flex min-h-full flex-col overflow-x-clip">
         {/*

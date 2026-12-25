@@ -355,11 +355,11 @@ export function CartView({
         </p>
       ) : null}
 
-      <ul className="gap-md mb-lg flex flex-col">
+      <ul className="mb-lg flex flex-col">
         {cart.lines.map((line) => (
           <li
             key={line.productId}
-            className="border-hairline-soft p-sm gap-md flex items-center rounded-md border"
+            className="border-hairline-soft py-sm gap-md flex items-center border-b"
           >
             <span className="size-13 shrink-0 overflow-hidden rounded-sm">
               <CoverImage label={line.name} imageUrl={line.photoUrl} sizes="52px" className="size-full" />
@@ -431,7 +431,7 @@ export function CartView({
       */}
       <div className="mb-lg">
         {promo ? (
-          <div className="border-hairline-soft p-sm gap-sm flex items-center rounded-md border">
+          <div className="border-control p-sm gap-sm flex items-center rounded-control border">
             <Icons.offer className="text-rausch-cta size-5 shrink-0" aria-hidden />
             <span className="text-body-sm text-ink min-w-0 flex-1">
               <span className="font-medium">{promo.code.toUpperCase()}</span> applied —{" "}

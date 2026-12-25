@@ -88,7 +88,7 @@ export default async function ProfilePage() {
         email={account.user.email ?? null}
       />
 
-      <dl className="mt-lg border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+      <dl className="mt-lg border-hairline-soft divide-hairline-soft divide-y border-y">
         {account.user.email ? (
           <Fact icon={Icons.mail} label="Email" value={account.user.email} />
         ) : null}
@@ -103,7 +103,7 @@ export default async function ProfilePage() {
           carries only the five app tabs. Driven off the same list as the nav so the two
           can never disagree about what exists, and My bookings leads because it is what
           someone opening Profile most often wants. */}
-      <ul className="mt-lg border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+      <ul className="mt-lg border-hairline-soft divide-hairline-soft divide-y border-y">
         <Row href="/bookings" icon={Icons.booking} label="My bookings" />
         {readySecondary().map((d) => (
           <Row key={d.href} href={d.href} icon={d.icon} label={d.label} />
@@ -120,7 +120,7 @@ export default async function ProfilePage() {
         reachable and can say where blocking actually happens. The block sheet promises this
         row by name.
       */}
-      <ul className="mt-lg border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+      <ul className="mt-lg border-hairline-soft divide-hairline-soft divide-y border-y">
         <Row href="/profile/blocked" icon={Icons.locked} label="Blocked accounts" />
       </ul>
 
@@ -163,10 +163,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 function About() {
   return (
     <section className="mt-xl">
-      <h2 className="text-caption text-muted mb-sm font-semibold tracking-wide uppercase">
+      <h2 className="text-caption text-muted mb-sm font-semibold">
         About
       </h2>
-      <dl className="border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+      <dl className="border-hairline-soft divide-hairline-soft divide-y border-y">
         <Fact
           icon={Icons.clock}
           label="Time zone"

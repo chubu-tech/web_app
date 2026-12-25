@@ -41,7 +41,7 @@ export async function InLineBar() {
   return (
     <Link
       href={`/queue/${first.id}`}
-      className="bg-rausch-cta text-on-primary hover:bg-rausch-cta-pressed px-base py-sm gap-sm flex items-center justify-center"
+      className="bg-canvas text-ink border-hairline-soft hover:bg-surface-soft px-base py-sm gap-sm flex items-center justify-center border-b"
     >
       <Icons.timer
         style={{ width: IconSize.xs, height: IconSize.xs }}

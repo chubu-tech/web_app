@@ -152,7 +152,7 @@ export function ChatThread({
                 // no chance to edit is too easy to do by accident, and these are
                 // starting points, not final answers (`chat_thread_screen.dart:145`).
                 onClick={() => setDraft(text)}
-                className="border-hairline bg-surface-soft text-body-sm text-ink px-md py-sm hover:border-border-strong shrink-0 rounded-full border disabled:opacity-50"
+                className="border-control bg-surface-soft text-body-sm text-ink px-md py-sm hover:border-border-strong shrink-0 rounded-control border disabled:opacity-50"
               >
                 {text}
               </button>
@@ -190,7 +190,7 @@ export function ChatThread({
             }}
             rows={1}
             placeholder="Write a message…"
-            className="border-hairline px-md py-sm text-body-md text-ink placeholder:text-muted-soft focus:border-ink max-h-32 min-h-12 w-full resize-y rounded-sm border focus:border-2 focus:outline-none"
+            className="border-control px-md py-sm text-body-md text-ink placeholder:text-muted-soft focus:border-ink max-h-32 min-h-12 w-full resize-y rounded-control border focus:border-2 focus:outline-none"
           />
         </label>
         <button

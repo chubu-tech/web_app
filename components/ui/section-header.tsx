@@ -34,5 +34,5 @@ export function SectionHeader({
 
 /** The trailing "See all" treatment, so every section spells it the same way. */
 export function seeAllClass() {
-  return "text-caption text-rausch-cta inline-flex min-h-11 min-w-11 items-center justify-center px-sm font-medium";
+  return "text-caption text-rausch-cta inline-flex min-h-11 min-w-11 items-center justify-center px-sm font-medium hover:underline";
 }

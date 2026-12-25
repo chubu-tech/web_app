@@ -62,7 +62,7 @@ export function BlockedUsers({ initial }: { initial: BlockedUser[] }) {
   }
 
   return (
-    <ul className="border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+    <ul className="border-hairline-soft divide-hairline-soft divide-y border-y">
       {users.map((user) => (
         <li key={user.id} className="p-base gap-md flex items-center">
           <Avatar name={displayName(user)} photoUrl={user.avatarUrl} size={44} />

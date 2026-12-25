@@ -19,6 +19,8 @@
    AGENTS.md. Excluding the directory closes that whole class of bug at the source.
 --------------------------------------------------------------------------- */
 @source not "../.claude";
+/* The taste-skill kit copied here in Task 4.1 must never be scanned. */
+@source not "../public/assets";
 /*
   The marketing site's token set, kept in its own file rather than folded into the
   `@theme` below. One file per system is what makes the two legible: this one is the
@@ -63,10 +65,9 @@
 
      Override a shared name only when both shells mean the same *role* and differ
      only in *value*. When they mean different *sizes*, add a new name.
-   `--radius-slab` (2rem) and `--radius-md` (14px) are different *sizes* → two names,
-   opted into per element. Re-pointing `--radius-md` at the slab value would have
-   reshaped every shared card, Sheet, Chip and SelectTile with nothing in the diff to
-   show it.
+   `--text-editorial-lg` and `--text-display-sm` are different *sizes* → two names,
+   opted into per element. Re-pointing the product step at the headline clamp would have
+   resized every product title that uses it, with nothing in the diff to show it.
 
    Light only. DESIGN.md has no dark mode.
 
@@ -137,6 +138,8 @@
      Chip and SelectTile, so widening it would have reshaped the owner console to
      restyle one customer card. Reusing an existing value beats minting a token
      two pixels from one we already have. */
+  /* Buttons, fields, selects, segmented controls, select tiles. */
+  --radius-control: 12px;
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -330,8 +333,6 @@
      --color-canvas, so reclassifying a shared surface from `bg-canvas` to
      `bg-paper` is a no-op there and the correct white-on-cream card here. */
   --color-paper: #ffffff;
-  --color-canvas-deep: #efe9e1;
-  --color-sand: #e6ded2;
   /* The palest brand tint: a *selected* fill carrying rausch's own label on top of it, not
      white. Selected chips, the business-type picker, the product category plate, the "packed"
      availability badge.
@@ -345,13 +346,6 @@
   --color-obsidian: #141312;
   --color-obsidian-soft: #201e1c;
 
-  /* Bhutanese accents. Decorative only — rausch stays the single action colour,
-     and --color-star stays the product's #e8a317 for every rating. */
-  --color-saffron: #e8a33d;
-  --color-saffron-soft: #fbeed6;
-  --color-maroon: #722030;
-  --color-jade: #1f6f5c;
-
   /* **This is what puts Inter on every route.** Preflight declares
      `font-family: var(--default-font-family)` on `html, :host`, and
      `--default-font-family` resolves `--font-sans` at `:root` — which is the same
@@ -364,65 +358,23 @@
      scope block below no longer touches `font-family` at all. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* **The display face. Marketing routes only — read the rule before adding a call site.**
+  /* The display face: Bricolage Grotesque, loaded variable in `app/layout.tsx`. As of
+     2026-12-23 it carries every h1 and h2, product and marketing alike (the `:where` rule
+     in `@layer base`), plus anything given the `font-display` utility explicitly. Body,
+     labels and h3 and below stay Inter. A serif anywhere is the bug. Never set `font-family`
+     in a shell scope to achieve this; the note above `--font-sans` records what that cost. */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 
-     This token was here once before, for Bricolage Grotesque, alongside `--font-serif`
-     and four `--text-editorial-*` clamps. All six were deleted because **nothing in the
-     repo referenced any of them**: two webfonts were being downloaded for call sites that
-     never arrived. That deletion was right, and it is not what is being reversed.
-
-     What is being reversed is the conclusion drawn from it — that "one family needs no
-     display alias, and hierarchy here comes from the weight and size steps above". That
-     holds for the console and it does not hold for a public marketing page. Size and
-     weight are the levers the body copy already uses, so a headline built only from them
-     is a large paragraph rather than a different kind of object, and the page reads as
-     untyped. `marketing-tokens.css` also caps display weight at 600 on purpose — the
-     brand "trusts photography and generous whitespace over typographic muscle" — which
-     removes the one lever that could have carried it. A second family is the axis left.
-
-     Fraunces, loaded variable in `app/layout.tsx`, where the reasoning for the face is.
-
-     THE RULE, and it is a tier rather than a list of files: **the display face carries
-     the editorial steps, and nothing below them.**
-
-       `--text-display-2xl` and `--text-editorial-{xl,lg,md}`  → Fraunces
-       `--text-heading`, `--text-subheading`, `--text-title`, body  → Inter
-
-     So a page title, a section title, the closing headline and the two figures the page
-     offers as proof are set in the display face; a card title, a document's sub-heading,
-     a label and all running text are not. That split is what keeps the serif reading as
-     a voice rather than a skin — and it is why the two wordmarks take it too, per
-     `typography.md`: a wordmark collapsed into the body family reads un-branded.
-
-     Two deliberate exclusions:
-
-     - **The mobile nav's rows** (`site-header.tsx`) sit at an editorial *size* and stay
-       Inter. They are navigation, which is UI voice; the tier is about what carries a
-       page, not about how big something is.
-     - **Every product route.** The console is a dense operational tool whose largest step
-       is a 32px figure, and a display serif on a payroll column is decoration on a
-       spreadsheet. If a product surface ever wants display voice, take that decision on
-       its own merits rather than by reaching for a token that happens to exist.
-
-     It emits a `font-display` **utility**, applied as an explicit class. Never set
-     `font-family` in a shell scope to achieve the same thing — that is precisely the bug
-     that left the console on the visitor's OS font, and the note above `--font-sans`
-     records what it cost. */
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-
-  /* Generous radii for the editorial layer. Do NOT re-point --radius-md (14px)
-     at these: it would reshape every shared card, Sheet, Chip and SelectTile. */
-  --radius-slab: 2rem;
-  --radius-slab-lg: 2.75rem;
+  /* 3.03:1 on white (WCAG 1.4.11). Control edges only: inputs, outlined buttons, selects. */
+  --color-control: #949494;
 
   /* landing_page's single easing curve, used for every transition there. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* The collapse nav's two animations. Written with the curve inlined rather
+  /* The collapse nav's panel animation. Written with the curve inlined rather
      than `var(--ease-out-expo)`: a theme variable whose only reference is
      another theme variable's value is not worth betting the pruner on. */
   --animate-nav-reveal: nav-reveal 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-nav-row: nav-row 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 
   /* The circle reveal. The origin is a custom property so the panel opens from
      whichever button opened it, set from that button's bounding rect. */
@@ -439,91 +391,9 @@
     }
   }
 
-  @keyframes nav-row {
-    from {
-      opacity: 0;
-      transform: translateY(28px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* The browse grid's entrance, staggered per card by an inline `--i` off the same
-     pattern `NavRow` uses. A grid of 13 salons then arrives as one wave instead of
-     13 simultaneous pops.
-     TWO THINGS ARE LOAD-BEARING:
-     1. `both` fill holds the closing frame for ever, and that frame sets
-        `transform: none`. An animation's filled value beats a specified one, so
-        whichever element carries this class can never be transformed again — which
-        is why the class goes on the list item and the hover lift on the card
-        surface inside it. Put both on one element and the lift silently stops
-        working, with nothing in the diff to show why.
-     2. It is applied under `motion-safe` rather than left to the reduced-motion
-        block below. That block neutralises duration AND delay, so this would
-        resolve instantly and correctly either way — but an opening frame at
-        opacity 0 behind a stagger delay is exactly the shape that made the nav
-        render blank once, and not relying on it twice is cheap. */
-  --animate-card-in: card-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-
-  @keyframes card-in {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* --- The offers banner -------------------------------------------------
-     Four animations for one component, which is more than anything else in this
-     file asks for, and the reason is that Offers is now the **first** thing on
-     Discover: it is the only row that has to earn attention rather than reward a
-     search for it.
-
-     Three of the four are one-shot entrances with `both` fill, so the app-wide
-     `prefers-reduced-motion` rule at the foot of this file resolves them to their
-     `to` keyframe — the banner arrives finished rather than arriving blank. The
-     fourth (`offer-drift`) is the only infinite one, and it is deliberately safe to
-     truncate: it drifts a scaled cover, so `animation-iteration-count: 1` at
-     0.01ms lands on the *end* of the pan, which is still a filled box. A keyframe
-     whose `to` state was a hole would have to be dropped instead. */
-
-  --animate-offer-in: offer-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
-
-  @keyframes offer-in {
-    from {
-      opacity: 0;
-      transform: translateY(20px) scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* The discount medallion lands after the card it sits on — `--ease-spring`'s
-     overshoot is what makes it read as *stamped* rather than faded in. */
-  --animate-offer-stamp: offer-stamp 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-
-  @keyframes offer-stamp {
-    from {
-      opacity: 0;
-      transform: scale(0.5) rotate(-12deg);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* A loyalty stamp landing. The same spring as the medallion above and for the
-     same reason — a stamp is pressed onto a card, not faded onto one — but
-     square-on rather than rotated, because these are a countable row and a tilt
-     would read as one of them being crooked.
+  /* A loyalty stamp landing. It overshoots on a spring because a stamp is pressed
+     onto a card, not faded onto one, and it lands square-on rather than rotated,
+     because these are a countable row and a tilt would read as one being crooked.
 
      No delay of its own: `StampCard` sets `animation-delay` inline per stamp, so
      a run of them arrives one after another. `prefers-reduced-motion` is handled
@@ -541,35 +411,6 @@
       transform: none;
     }
   }
-
-  /* One diagonal specular pass over the cover, once, on arrival. It runs on a
-     skewed pseudo-element inside `overflow-hidden`, so `left` is travelling from
-     outside one edge to outside the other. */
-  --animate-offer-sheen: offer-sheen 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-
-  @keyframes offer-sheen {
-    from {
-      transform: translateX(-140%) skewX(-18deg);
-    }
-    to {
-      transform: translateX(440%) skewX(-18deg);
-    }
-  }
-
-  /* A slow Ken Burns on the cover, so a still photograph is not the only thing
-     holding the top of the page. 1.06 → 1.12 is small on purpose: the text sits
-     over this, and a pan wide enough to notice is a pan wide enough to walk the
-     salon's name out from under its scrim. */
-  --animate-offer-drift: offer-drift 18s ease-in-out infinite alternate;
-
-  @keyframes offer-drift {
-    from {
-      transform: scale(1.06) translate3d(0, 0, 0);
-    }
-    to {
-      transform: scale(1.12) translate3d(-2%, -1.5%, 0);
-    }
-  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -585,16 +426,11 @@
    is invisible until someone opens that page at 390px.
 --------------------------------------------------------------------------- */
 :root {
-  /* One top bar, at every width. Constant on purpose: the header condenses
-     visually *inside* a fixed box, so nothing has to re-measure it on scroll.
-
-     76px, not 64px — matching `../landing_page`'s expanded header (a 36px lockup
-     inside 20px of vertical padding). At 64px the same content read as clustered
-     next to the marketing site's, which is the whole complaint this closes. Every
-     consumer reads the token, so `/map`'s height subtraction and `/salon/[id]`'s
-     sticky rail offset followed without either being touched — which is the reason
-     it is a token and not a literal in eight files. */
-  --header-height: 76px;
+  /* One top bar, at every width: a solid white bar with a hairline, 64px. Constant
+     on purpose, so nothing re-measures it on scroll. `/map`'s height subtraction and
+     `/salon/[id]`'s sticky rail offset both read this token, which is why it is a
+     token and not a literal in eight files. */
+  --header-height: 64px;
 
   /* Clearance for a fixed CTA footer: p-base twice + min-h-12 + a note line.
      A floor rather than a measurement, the same trade the map page states — and a floor is only
@@ -628,10 +464,6 @@
    are a no-op. A surface that needs to read as lifted therefore needs `shadow-card`, which is
    how the app does it too (`AppShadows.card`, and never a border alongside it — that pairing
    is the ghost card).
-
-   `--color-canvas-deep` and `--color-sand` stay declared. They are separate names for
-   deliberate editorial tints rather than overrides of a shared role, and Tailwind prunes any
-   token no rule references.
 --------------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------------
@@ -726,6 +558,12 @@
     text-wrap: balance;
   }
 
+  /* `:where` keeps this at zero specificity, so an explicit `font-sans` on a heading
+     still wins over the heading face. */
+  :where(h1, h2) {
+    font-family: var(--font-display);
+  }
+
   /* The brand's selection colour, app-wide. `--color-on-primary`, not the `#fff` this
      carried when it lived in `marketing-tokens.css`: rausch is a brand fill under
      white text, which is exactly what that token names, and a raw hex in a file whose
@@ -798,52 +636,6 @@
     rgba(0, 0, 0, 0.08) 0 6px 16px;
 }
 
-/* A *brand* shadow rather than an elevation tier — the one exception to the two
-   tiers above, and it is a different kind of thing: a crimson glow that says
-   "this is the action", not a height off the page.
-
-   `onboarding_screen.dart`'s `_CtaPill` — rausch at 35%, blur 22, offset 0 8 —
-   ported at the same 1:1 numeric mapping `shadow-card` uses (Flutter's
-   `blurRadius: 6` is the `6px` there, and those tokens were themselves derived
-   from this file). `--color-rausch`, not `--color-rausch-cta`: the glow is the
-   bright brand hue diffused under the deeper accessible fill, which is the
-   contrast that makes it read as light rather than as a second button behind
-   the first.
-
-   **Scoped to a surface whose whole job is one action** — the sign-in and
-   sign-up submit. It is not for a button among buttons: two of these on one
-   screen and neither is the CTA any more. */
-@utility shadow-cta-glow {
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--color-rausch) 35%, transparent);
-}
-
-/* The warm gradient that lifts the top of a surface off the canvas —
-   `WarmWash` from `onboarding/onboarding_art.dart`, at its values: the brand tint
-   at 10%, a third of that by 32% down, gone into the canvas by 75%.
-
-   It **ends on `--color-canvas` rather than on `transparent`**, which is upstream's
-   own note. The pixels are identical over an opaque ground; a tint that terminates
-   on a named colour is the one that cannot develop a seam if the ground moves.
-
-   The **height belongs to the caller**, because the stops are fractions of whatever
-   box this paints. Upstream's box is a hero at roughly 40% of a phone screen; give it
-   a full-height container and its own comment applies — "a tint that runs the full
-   height reads as a pink screen".
-
-   Here rather than in a `style` prop for two reasons: this file's own rule about not
-   hardcoding a value in a component, and `color-mix`. Lightning CSS emits a flat
-   `rgba` fallback beside every `color-mix` it compiles, and it only sees stylesheets —
-   inline styles reach the browser unprocessed, so the same gradient in a `style`
-   attribute is all-or-nothing on `color-mix` support. */
-@utility warm-wash {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-rausch) 10%, transparent) 0%,
-    color-mix(in srgb, var(--color-rausch) 3%, transparent) 32%,
-    var(--color-canvas) 75%
-  );
-}
-
 /* Scrim behind sheets and dialogs — black at 50%, as applied at render time. */
 @utility scrim {
   background-color: rgb(0 0 0 / 0.5);
@@ -879,7 +671,7 @@
   filter: grayscale(1);
 }
 
-/* A salon bubble: a ringed circle holding the seeded gradient and its initial,
+/* A salon bubble: a ringed circle holding a flat seeded fill and its initial,
    with the cover photo layered over both. Colours and size come from the inline
    style, because they depend on the salon and on selection. */
 .salon-bubble {
@@ -896,22 +688,38 @@
     rgba(0, 0, 0, 0.02) 0 0 0 1px,
     rgba(0, 0, 0, 0.04) 0 2px 6px,
     rgba(0, 0, 0, 0.1) 0 4px 8px;
-  /* The app pops each bubble in with an easeOutBack scale over 350ms plus a
-     per-marker stagger (`_SalonBubble`). Here it is the `slow` token and no
-     stagger: leaflet re-creates a marker's DOM whenever its icon changes, so a
-     staggered delay would replay on every selection instead of only on arrival.
-     The global reduced-motion block above neutralises it for anyone who asks. */
-  animation: salon-pop var(--duration-slow) cubic-bezier(0.34, 1.56, 0.64, 1)
-    both;
 }
 
-@keyframes salon-pop {
-  from {
-    transform: scale(0);
-  }
-  to {
-    transform: scale(1);
-  }
+/* The column Leaflet positions: the bubble, and under it the rating tag. */
+.salon-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.salon-pin-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    rgba(0, 0, 0, 0.02) 0 0 0 1px,
+    rgba(0, 0, 0, 0.04) 0 2px 6px,
+    rgba(0, 0, 0, 0.1) 0 4px 8px;
+}
+
+.salon-pin-tag.is-selected {
+  background: var(--color-ink);
+  color: var(--color-on-primary);
 }
 
 /* One confetti particle — the port of `confetti_burst.dart`'s per-particle tween.

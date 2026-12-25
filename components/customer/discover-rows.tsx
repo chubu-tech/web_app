@@ -5,7 +5,7 @@ import { BusinessCard, MediaChip } from "@/components/ui/business-card";
 import { Carousel } from "@/components/ui/carousel";
 import { CoverImage } from "@/components/ui/cover-image";
 import { categoryIcon, Icons, IconSize } from "@/components/ui/icons";
-import { SectionHeader } from "@/components/ui/section-header";
+import { SectionHeader, seeAllClass } from "@/components/ui/section-header";
 import { availableLabel, type AvailableSalon } from "@/lib/available-today";
 import { formatKm } from "@/lib/discover-logic";
 import type { RankedSalon } from "@/lib/recommendations";
@@ -35,7 +35,11 @@ import { cn } from "@/lib/utils";
  * component for what replaced it and why hiding a scrollbar is only half a change.
  */
 
-/** "Services" — categories as tinted circles. Tapping toggles the category filter. */
+/**
+ * "Services" — one compact row of category chips, each with its small glyph.
+ * Tapping toggles the category filter. It scrolls itself and hides its bar; the half-visible
+ * trailing chip is the cue that the row continues.
+ */
 export function ServicesRow({
   categories,
   selectedId,
@@ -47,45 +51,38 @@ export function ServicesRow({
 }) {
   if (categories.length === 0) return null;
   return (
-    <section>
-      <SectionHeader title="Services" className="mb-base" />
-      <Carousel label="Services">
-        {categories.map((c) => {
-          const selected = c.id === selectedId;
-          const Icon = categoryIcon(c.name);
-          return (
-            <li key={c.id} className="snap-start">
-              <button
-                type="button"
-                aria-pressed={selected}
-                onClick={() => onSelect(selected ? null : c.id)}
-                className="gap-xs flex w-16 flex-col items-center"
-              >
-                <span
+    <section aria-label="Services">
+      <div className="scrollbar-none -mx-base px-base tablet:-mx-lg tablet:px-lg overflow-x-auto">
+        <ul className="gap-sm flex w-max">
+          {categories.map((c) => {
+            const selected = c.id === selectedId;
+            const Icon = categoryIcon(c.name);
+            return (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onSelect(selected ? null : c.id)}
                   className={cn(
-                    "flex size-14 items-center justify-center rounded-full transition-colors duration-[var(--duration-fast)]",
-                    selected ? "bg-rausch-cta" : "bg-rausch/10",
+                    "text-caption gap-xs px-md inline-flex min-h-11 shrink-0 items-center rounded-full font-semibold",
+                    "transition-colors duration-[var(--duration-fast)]",
+                    selected
+                      ? "bg-rausch-cta text-on-primary"
+                      : "bg-surface-strong text-body hover:text-ink",
                   )}
                 >
                   <Icon
-                    style={{ width: IconSize.lg, height: IconSize.lg }}
-                    className={selected ? "text-on-primary" : "text-rausch-cta"}
+                    style={{ width: IconSize.xs, height: IconSize.xs }}
+                    className="shrink-0"
                     aria-hidden
                   />
-                </span>
-                <span
-                  className={cn(
-                    "text-caption-sm text-center",
-                    selected ? "text-ink font-medium" : "text-muted",
-                  )}
-                >
                   {c.name}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </Carousel>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -150,7 +147,7 @@ function SalonScroller({
           seeAllHref ? (
             <Link
               href={seeAllHref}
-              className="text-caption text-rausch-cta px-sm hover:bg-rausch/10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full font-medium transition-colors duration-[var(--duration-fast)]"
+              className={seeAllClass()}
             >
               {seeAllLabel}
             </Link>
@@ -161,8 +158,7 @@ function SalonScroller({
         {items.map(({ business: b, badge }, i) => (
           <li
             key={b.id}
-            className="w-[240px] shrink-0 snap-start motion-safe:animate-card-in tablet:w-[264px]"
-            style={{ "--i": i, animationDelay: "calc(var(--i) * 45ms)" } as React.CSSProperties}
+            className="w-[240px] shrink-0 snap-start tablet:w-[264px]"
           >
             <BusinessCard
               id={b.id}
@@ -227,12 +223,16 @@ export function RecommendedRow({
  */
 export function NearbyRow({
   nearby,
+  priority = false,
 }: {
   nearby: { business: Business; km: number }[];
+  /** Eager-load the first cover; Discover passes it to exactly one row. */
+  priority?: boolean;
 }) {
   return (
     <SalonScroller
-      title="Nearby salons"
+      priority={priority}
+      title="Salons near you"
       /*
         All three rows have a truthful "View all" now, and each leads somewhere that is the
         *same rule unbounded* rather than an approximation of it. This one is the 5 nearest
@@ -264,44 +264,23 @@ export function NearbyRow({
 }
 
 /**
- * "Offers" — the real live promotions, from `fetchLiveOffers`, and the **first** thing
- * on Discover.
+ * "Offers" — the real live promotions, from `fetchLiveOffers`, third on Discover after the
+ * category row and the salons near you.
  *
  * The read policy already filters to in-window offers, so this never re-checks dates.
  *
  * ## Why it is a banner and not a card
  *
  * Every other row on this page is a *browse*: five interchangeable salons, each card
- * answering the same question, and the row's job is to let the eye run along them. An
- * offer is the opposite — there is one live on the platform, it expires, and the thing
- * being sold is a **number**. Rendering it as a 260px salon card with a 92px cover strip
- * made the discount the smallest element on it and put the salon's photograph where the
- * price should have been.
+ * answering the same question. An offer is the opposite — it expires, and the thing being
+ * sold is a **number**. A 260px salon card with a 92px cover strip made the discount the
+ * smallest element on it, so the offer takes the height of a banner and the cover becomes its
+ * *ground*: the photograph behind a scrim, the discount as a solid medallion, the title set at
+ * display size over the top.
  *
- * So the offer takes the full height of a banner and the cover becomes its *ground*: the
- * photograph goes behind a scrim, the discount is a stamped medallion, and the title is
- * set at display size over the top. It is the only surface in the customer shell where
- * text sits on a photograph, which is exactly why it reads as a promotion rather than as
- * another row of salons.
- *
- * ## Four animations, and each is answering something
- *
- * - **`offer-in`** staggers the banners in, 70ms apart — the same idea as `card-in` on the
- *   salon rows, slower and with a touch of scale, because a banner arriving is a bigger
- *   movement than a card arriving.
- * - **`offer-stamp`** lands the medallion after its own banner with `--ease-spring`'s
- *   overshoot, so the discount is the last thing to settle and therefore the thing the eye
- *   finishes on.
- * - **`offer-sheen`** passes one specular highlight diagonally across the cover, once. A
- *   sheen that loops is a casino; a sheen that runs once is a surface catching the light as
- *   it arrives.
- * - **`offer-drift`** is the only infinite one: a slow Ken Burns on the cover, so the top
- *   of Discover is not a still photograph. It is small enough (1.06 → 1.12 over 18s) that
- *   nothing moves out from under the type.
- *
- * All four are `motion-safe:`, and none can strand the banner mid-gesture: `both` fill plus
- * the app-wide reduced-motion rule resolves each to its finished state. See the block in
- * `globals.css` for why the drift is safe to truncate.
+ * **It does not move** (decision of 2026-12-23). It used to stagger in, stamp its medallion,
+ * pass a sheen and slowly pan the cover; none of that told the visitor anything the number did
+ * not, and a page that opens on a moving photograph is competing with its own content.
  *
  * **The scrim is not decoration.** `text-on-primary` over an owner-uploaded photograph has
  * no contrast guarantee at all — the file is as often a bright price list as a dark
@@ -316,9 +295,8 @@ export function OffersRow({
   /**
    * Eager-load the **first** banner's cover.
    *
-   * Passed by Discover only while there is an offer to draw, and `RecommendedRow` gives its
-   * own up in exchange — the two rows swap the flag rather than both holding it, because two
-   * eager covers compete for one connection and neither wins. See `SalonScroller`.
+   * Passed by Discover only when this is the first non-empty row, so exactly one cover on the
+   * page is eager. See `SalonScroller`.
    */
   priority?: boolean;
 }) {
@@ -344,7 +322,7 @@ export function OffersRow({
           <li
             key={o.id}
             className={cn(
-              "motion-safe:animate-offer-in shrink-0 snap-start",
+              "shrink-0 snap-start",
               /*
                 **One offer fills the row; two or more become a rail.**
 
@@ -359,11 +337,9 @@ export function OffersRow({
                 ? "w-full"
                 : "w-[288px] tablet:w-[420px] desktop:w-[464px]",
             )}
-            style={{ "--i": i, animationDelay: "calc(var(--i) * 70ms)" } as React.CSSProperties}
           >
             <OfferBanner
               offer={o}
-              index={i}
               solo={offers.length === 1}
               priority={priority && i === 0}
             />
@@ -377,24 +353,16 @@ export function OffersRow({
 /**
  * One offer, as a banner.
  *
- * `group` on the article is what drives the hover: the cover brightens, the banner lifts,
- * and the arrow slides. All three are `transition`s rather than animations, so they reverse
- * when the pointer leaves — an animation would have to be re-triggered and would jump on
- * the way out.
- *
  * The `<Link>` covers the whole banner through an `after:` pseudo-element rather than
  * wrapping it, which keeps the accessible name to the offer's own title while leaving the
  * medallion and the meta line as text rather than as part of a link label.
  */
 function OfferBanner({
   offer: o,
-  index,
   solo,
   priority,
 }: {
   offer: Offer;
-  /** Only for staggering the medallion behind its own banner. */
-  index: number;
   /** The only offer, so it holds the whole width and can afford more height and type. */
   solo: boolean;
   priority: boolean;
@@ -404,30 +372,12 @@ function OfferBanner({
   return (
     <article
       className={cn(
-        "group shadow-card relative isolate overflow-hidden rounded-lg",
+        "relative isolate overflow-hidden rounded-md",
         solo ? "h-[228px] tablet:h-[288px]" : "h-[200px] tablet:h-[232px]",
-        "transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out-expo)]",
-        "motion-safe:hover:-translate-y-1",
       )}
     >
-      {/*
-        The ground. The pan lives on this wrapper rather than on `CoverImage`, whose own div
-        is what `next/image`'s `fill` measures against — animating that would move the box
-        the picture is being fitted into rather than the picture.
-
-        **The overscan is in the keyframe and nowhere else.** A `scale-` utility carrying an
-        arbitrary 1.06 here as well would not be belt and braces: Tailwind 4 emits that as
-        the CSS `scale` property, which *composes* with the keyframe's `transform: scale(...)`
-        rather than being overridden by it, so the pan would silently run 1.12 → 1.19. (Named
-        without its bracket deliberately — a utility prefix followed by one is the comment
-        that took the dev server down twice; see AGENTS.md.) Under reduced motion
-        `motion-safe:` drops the animation entirely and the cover sits unscaled, which is the
-        right still frame anyway.
-      */}
-      <div
-        className="motion-safe:animate-offer-drift absolute inset-0 transition-[filter] duration-[var(--duration-slow)] group-hover:brightness-110"
-        aria-hidden
-      >
+      {/* The ground. `aria-hidden` because the title below is the accessible name. */}
+      <div className="absolute inset-0" aria-hidden>
         <CoverImage
           label={o.businessName ?? o.title}
           imageUrl={o.businessCoverUrl}
@@ -458,29 +408,16 @@ function OfferBanner({
         aria-hidden
       />
 
-      {/* The specular pass: a skewed white strip travelling across the cover once, on
-          arrival. `-left-1/3` is where the keyframe starts it from, outside the clip. */}
-      <div
-        className="motion-safe:animate-offer-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-        aria-hidden
-      />
-
       <div className="p-base tablet:p-lg relative flex h-full flex-col justify-between">
         <div className="gap-sm flex items-start justify-between">
           {o.discountPct != null ? (
             /* The medallion. `bg-rausch-cta` with `text-on-primary` — 4.89:1 — and never
                `bg-rausch`, which is 3.53:1 against white and fails AA. */
             <span
-              className="motion-safe:animate-offer-stamp bg-rausch-cta text-on-primary shadow-card px-md py-xs flex shrink-0 flex-col items-center rounded-md"
-              style={
-                {
-                  "--i": index,
-                  animationDelay: "calc(var(--i) * 70ms + 220ms)",
-                } as React.CSSProperties
-              }
+              className="bg-rausch-cta text-on-primary px-md py-xs flex shrink-0 flex-col items-center rounded-md"
             >
               <span className="text-display-sm font-semibold">−{o.discountPct}%</span>
-              <span className="text-badge font-medium uppercase">off</span>
+              <span className="text-badge font-medium">off</span>
             </span>
           ) : (
             /* An offer with no percentage still needs something in that corner, or the
@@ -488,7 +425,7 @@ function OfferBanner({
                one live offer carries 30, so this branch has **no live example** — the same
                footing as `queueLockState`'s `needs_scan`. Look at it by nulling the column,
                not by trusting that it renders. */
-            <span className="bg-paper/92 text-ink text-badge gap-xs px-md py-xs inline-flex shrink-0 items-center rounded-full font-semibold uppercase backdrop-blur-sm">
+            <span className="bg-canvas text-ink text-badge gap-xs px-md py-xs inline-flex shrink-0 items-center rounded-full font-semibold">
               <Icons.sparkle
                 className="text-rausch-cta shrink-0"
                 style={{ width: IconSize.xxs, height: IconSize.xxs }}
@@ -501,7 +438,7 @@ function OfferBanner({
           {/* Urgency, and only when there is any: `offerEndsLabel` is null for an open-ended
               offer, and an empty pill would be worse than no pill. */}
           {ends ? (
-            <span className="bg-obsidian/55 text-on-primary text-badge gap-xs px-sm py-xs inline-flex shrink-0 items-center rounded-full font-medium backdrop-blur-sm">
+            <span className="bg-ink text-on-primary text-badge gap-xs px-sm py-xs inline-flex shrink-0 items-center rounded-full font-medium">
               <Icons.timer
                 className="shrink-0"
                 style={{ width: IconSize.xxs, height: IconSize.xxs }}
@@ -544,13 +481,12 @@ function OfferBanner({
                 the target and this is the only thing on it that says so. */}
             <span
               className={cn(
-                "bg-paper/92 text-ink text-caption gap-xs px-md py-sm inline-flex shrink-0 items-center rounded-full font-medium backdrop-blur-sm",
-                "group-hover:bg-paper transition-colors duration-[var(--duration-base)]",
+                "bg-canvas text-ink text-caption gap-xs px-md py-sm inline-flex shrink-0 items-center rounded-full font-medium",
               )}
             >
               View
               <Icons.forward
-                className="shrink-0 transition-transform duration-[var(--duration-base)] ease-[var(--ease-out-expo)] group-hover:translate-x-1"
+                className="shrink-0"
                 style={{ width: IconSize.xxs, height: IconSize.xxs }}
                 aria-hidden
               />
@@ -572,12 +508,15 @@ function OfferBanner({
 export function TopRatedRow({
   businesses,
   total,
+  priority = false,
 }: {
   businesses: Business[];
   total?: number;
+  priority?: boolean;
 }) {
   return (
     <SalonScroller
+      priority={priority}
       title="Top rated salons"
       seeAllHref={(total ?? businesses.length) > businesses.length ? "/top-rated" : undefined}
       items={businesses.map((business) => ({
@@ -617,13 +556,16 @@ export function TopRatedRow({
 export function AvailableTodayRow({
   entries,
   total,
+  priority = false,
 }: {
   entries: AvailableSalon[];
   /** Salons with an answer in the whole set, so "See all" is only offered when it leads somewhere. */
   total?: number;
+  priority?: boolean;
 }) {
   return (
     <SalonScroller
+      priority={priority}
       title="Available today"
       seeAllHref={(total ?? entries.length) > entries.length ? "/salons" : undefined}
       seeAllLabel="See all salons"

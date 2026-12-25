@@ -96,7 +96,7 @@ export default async function TopRatedPage() {
           action={
             <Link
               href="/discover"
-              className="border-hairline text-title text-ink hover:bg-surface-soft px-lg inline-flex min-h-12 items-center rounded-full border font-medium"
+              className="border-control text-title text-ink hover:bg-surface-soft px-lg inline-flex min-h-12 items-center rounded-control border font-medium"
             >
               Browse all salons
             </Link>

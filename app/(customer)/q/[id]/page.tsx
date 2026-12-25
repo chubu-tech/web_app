@@ -193,7 +193,7 @@ export default async function JoinQueuePage({
             />
           </div>
         ) : (
-          <div className="border-hairline-soft bg-canvas shadow-card rounded-lg border">
+          <div className="border-hairline-soft bg-canvas rounded-md border">
             <JoinQueueForm
               business={business}
               services={services}

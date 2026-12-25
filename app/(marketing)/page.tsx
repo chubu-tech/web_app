@@ -5,13 +5,9 @@ import { FindSalon } from "@/components/marketing/find-salon";
 import { ForSalons } from "@/components/marketing/for-salons";
 import { Hero } from "@/components/marketing/hero";
 import { Pricing } from "@/components/marketing/pricing";
-import { Proof } from "@/components/marketing/proof";
-import { QueueLive } from "@/components/marketing/queue-live";
-import { ServiceMarquee } from "@/components/marketing/service-marquee";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { TwoWays } from "@/components/marketing/two-ways";
-import { MotifDivider } from "@/components/marketing/ui/bhutan";
 import { brand, faq, hero, pricing } from "@/lib/marketing/content";
 import { getSalonIndex } from "@/lib/marketing/salons";
 import { sameAsBlock, shareCard } from "@/lib/seo";
@@ -94,6 +90,8 @@ export const metadata: Metadata = {
     "salon prices Bhutan",
   ],
   alternates: { canonical: "/" },
+  // Read by the moment kit and the design gate to tell what kind of page this is.
+  other: { "page-type": "software", "site-kind": "software" },
   /*
     **This page is the one that was worst off.** It declared its own `openGraph` and
     therefore lost the root layout's — so the single highest-authority URL on the domain
@@ -235,8 +233,8 @@ const jsonLd = {
       description: pricing.body,
       brand: { "@id": `${SITE}/#organization` },
       offers: pricing.tiers.map((tier) => {
-        // Strips "Nu " and the thousands comma: "Nu 1,499" → "1499". Every salon tier
-        // now carries digits — Basic is Nu 399, not "Free" — so the `|| "0"` fallback
+        // Strips "Nu " and the thousands comma: "Nu 4,499" → "4499". Every salon tier
+        // now carries digits — Basic is Nu 999, not "Free" — so the `|| "0"` fallback
         // is unreachable and stays only because an empty `price` is invalid structured
         // data, which is a worse failure than a wrong-looking zero. Do NOT read it as
         // evidence that a free tier exists; `plans_config.dart` upstream says there is
@@ -278,36 +276,21 @@ export default async function Home() {
     <>
       <SiteHeader />
       <main id="main" className="flex-1">
-        {/* 1. What this is + get the app. */}
-        <Hero />
-        <ServiceMarquee />
+        {/* 1. What this is, and the one action. */}
+        <Hero salonCount={salonIndex.salons.length} />
         {/* 2. Real salons, searchable — the proof the marketplace exists. */}
         <FindSalon index={salonIndex} />
-        {/* 3. The two ways to use it. */}
+        {/* 3. Book ahead or walk in. */}
         <TwoWays />
-        {/* 4. The queue, working. */}
-        <QueueLive />
-        {/* 5. The owner side. */}
+        {/* 4. The owner side. */}
         <ForSalons />
-        {/* 6. Proof that any of this is real, immediately before the price list.
-            Four counts derived from the same prerendered index the search band
-            filters — deliberately NOT testimonials, which this site removed on
-            purpose because the ones it had were invented. See `proof` in
-            `lib/marketing/content.ts`. Renders nothing when the index is empty. */}
-        <Proof index={salonIndex} />
-        {/* 7. Who pays what, 8. questions, 9. download.
+        {/* 5. Who pays what, 6. questions, 7. download.
 
-            There is no supporter band here any more. It stood between the proof
-            figures and the price list, and a partner's mark on its own `bg-paper`
-            card — given a ninth of the page's vertical rhythm — read as the loudest
-            thing on a page that is meant to be selling chairs. The credit is owed;
-            that much prominence was not. It is now a byline under the hero's store
-            badges (`SupporterCredit`, same artwork and same animation at a fifth of
-            the size) and a line in the footer mast (`DabtongCredit`, which is a
-            server component and therefore the one that survives scripting being
-            off). Do not restore the band without moving one of those. */}
+            The partner credit is a byline under the hero's store badges
+            (`SupporterCredit`) and a line in the footer (`DabtongCredit`, a server
+            component and therefore the one that survives scripting being off).
+            It does not get a band of its own. */}
         <Pricing />
-        <MotifDivider />
         <Faq />
         <DownloadBand />
       </main>

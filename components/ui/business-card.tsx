@@ -173,7 +173,7 @@ export function BusinessCard({
       className={cn(
         "group relative flex flex-col",
         framed &&
-          "border-hairline-soft bg-canvas shadow-card overflow-hidden rounded-lg",
+          "bg-canvas shadow-card overflow-hidden rounded-md",
         className,
       )}
     >
@@ -194,7 +194,7 @@ export function BusinessCard({
         alt={subtitle ? `${name} — ${subtitle}` : name}
         className={cn(
           // The radius lives on the media now rather than on a frame clipping it. 14px,
-          // not the 20px `rounded-lg` the frame had: a corner that big reads as a rounded
+          // not the 20px the frame had: a corner that big reads as a rounded
           // *tile* on a bare photograph, where inside a border it read as the border's.
           !framed && "rounded-md",
           compact && "aspect-auto h-[150px]",
@@ -263,8 +263,8 @@ export function BusinessCard({
       <span
         aria-hidden
         className={cn(
-          "outline-ink pointer-events-none absolute rounded-lg outline-0 outline-offset-0 group-has-[a:focus-visible]:outline-2",
-          framed ? "inset-0" : "-inset-2",
+          "outline-ink pointer-events-none absolute outline-0 outline-offset-0 group-has-[a:focus-visible]:outline-2",
+          framed ? "rounded-md inset-0" : "rounded-lg -inset-2",
         )}
       />
     </article>
@@ -272,9 +272,9 @@ export function BusinessCard({
 }
 
 /**
- * The shell the top-left pill wears, at 92% canvas over a blur — the value
- * `FavouriteButton` already sits at on the opposite corner, so the two read as a pair
- * rather than two accidents.
+ * The shell the top-left pill wears: solid canvas with `shadow-card`, the same as
+ * `FavouriteButton` on the opposite corner, so the two read as a pair rather than two
+ * accidents.
  *
  * ## Why this is not white text on a gradient
  *
@@ -286,8 +286,8 @@ export function BusinessCard({
  * would have meant a scrim opaque enough (~82%) to stop being a gradient and start being
  * a black bar.
  *
- * Ink on 92% canvas clears it by a wide margin whatever is underneath, because at 92% the
- * photograph contributes 8% of the result.
+ * Ink on solid canvas clears it whatever is underneath, because the photograph contributes
+ * nothing to the result.
  */
 /**
  * The cover's availability pill.
@@ -298,7 +298,7 @@ export function BusinessCard({
  * treatment every dead state in this product uses. So the badge is legible before the words
  * are read, which is the point of it being on the cover.
  *
- * Not a `MediaChip`: that one is deliberately neutral (`bg-canvas/92`) so a distance reads
+ * Not a `MediaChip`: that one is deliberately neutral (solid `bg-canvas`) so a distance reads
  * over any photograph, and a distance has no state to signal.
  */
 function PresenceBadge({ presence }: { presence: { state: SalonPresence; label: string } }) {
@@ -334,7 +334,7 @@ function PresenceBadge({ presence }: { presence: { state: SalonPresence; label: 
 
 export function MediaChip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="bg-canvas/92 text-ink text-badge px-sm py-xxs gap-xxs shadow-card inline-flex items-center rounded-full font-semibold backdrop-blur-sm">
+    <span className="bg-canvas text-ink text-badge px-sm py-xxs gap-xxs shadow-card inline-flex items-center rounded-full font-semibold">
       {children}
     </span>
   );

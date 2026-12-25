@@ -91,7 +91,7 @@ const PRO_ADDS: readonly Feature[] = [
   ranking code in `supabase/` — so a Pro salon ranked exactly like a Basic one while the Pro
   card sold the opposite. `/for-salons` renders `PLAN_TIERS` bullets on an indexable page, so
   a feature nothing implements is not a stale flag here, it is a published false claim to
-  somebody about to pay Nu 1,499 a month off-app with no refund path. AGENTS.md has the rest.
+  somebody about to pay Nu 4,499 a month off-app with no refund path. AGENTS.md has the rest.
 */
 
 const UNLOCKED: Record<Plan, ReadonlySet<Feature>> = {

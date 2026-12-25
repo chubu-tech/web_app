@@ -25,11 +25,11 @@ export function SlotChip({
   return (
     <label
       className={cn(
-        "text-title flex min-h-12 cursor-pointer items-center justify-center rounded-full border font-medium tabular-nums",
+        "text-title flex min-h-12 cursor-pointer items-center justify-center rounded-control border font-medium tabular-nums",
         "transition-colors duration-[var(--duration-fast)]",
         selected
-          ? "border-ink bg-ink text-on-primary"
-          : "border-hairline text-ink hover:border-border-strong",
+          ? "border-rausch-cta bg-rausch-cta text-on-primary"
+          : "border-control text-ink hover:border-ink",
         disabled && "cursor-not-allowed opacity-50",
         "has-focus-visible:outline-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
       )}

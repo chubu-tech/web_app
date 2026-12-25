@@ -136,7 +136,7 @@ export default async function SalonLoyaltyPage({
         {balance.held > 0 && pendingRedemption ? (
           <Link
             href={`/rewards/${pendingRedemption.id}`}
-            className="border-hairline mt-md pt-md gap-md hover:bg-surface-soft -mx-2 flex items-center rounded-sm border-t px-2 py-2"
+            className="border-hairline mt-md pt-md gap-md hover:bg-surface-soft -mx-2 flex items-center rounded-control border-t px-2 py-2"
           >
             <Icons.gift
               className="text-rausch shrink-0"
@@ -195,7 +195,7 @@ export default async function SalonLoyaltyPage({
       {events.length > 0 ? (
         <>
           <SectionHeader title="History" as="h2" className="mt-lg mb-sm" />
-          <ul className="gap-sm flex flex-col">
+          <ul className="divide-hairline-soft border-hairline-soft flex flex-col divide-y border-y">
             {events.map((e) => (
               <li key={e.kind === "redemption" ? e.redemption.id : e.transaction.id}>
                 <EventRow event={e} />
@@ -304,7 +304,7 @@ function TxnRow({ txn }: { txn: LoyaltyTransaction }) {
   );
 }
 
-const ROW = "border-hairline bg-canvas p-md gap-md flex items-center rounded-md border";
+const ROW = "py-md gap-md flex items-center";
 
 const REDEMPTION_STATE: Record<LoyaltyRedemption["status"], { label: string; tone: string }> = {
   pending: { label: "Waiting at the counter", tone: "text-rausch" },

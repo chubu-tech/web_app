@@ -27,7 +27,7 @@ export function Chip({
         "transition-colors duration-[var(--duration-fast)]",
         selected
           ? "bg-rausch-cta text-on-primary"
-          : "bg-surface-strong text-muted hover:text-ink",
+          : "bg-surface-strong text-body hover:text-ink",
         className,
       )}
       {...rest}

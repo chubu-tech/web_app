@@ -79,7 +79,7 @@ export function FollowButton({
         disabled={pending}
         aria-pressed={following}
         className={cn(
-          "text-title mt-md min-h-12 rounded-full px-8 font-medium",
+          "text-title mt-md min-h-12 rounded-control px-8 font-medium",
           following
             ? "bg-rausch-cta text-on-primary hover:bg-rausch-cta-pressed"
             : "border-rausch text-rausch-cta hover:bg-rausch/10 border",

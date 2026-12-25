@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * filled CTA reintroduces the bug.
  */
 
-type Variant = "filled" | "outlined" | "quiet" | "pill" | "pillQuiet";
+type Variant = "filled" | "outlined" | "quiet";
 
 /*
   **The press state, which `--duration-fast` was always documented for and never got.**
@@ -29,7 +29,7 @@ type Variant = "filled" | "outlined" | "quiet" | "pill" | "pillQuiet";
   including a `busy` one, which is `disabled` — from acknowledging a press it is ignoring.
 */
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-sm px-4 " +
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-4 " +
   "text-title font-medium select-none " +
   "transition-[background-color,color,transform] duration-[var(--duration-fast)] " +
   "active:scale-[0.98] disabled:active:scale-100 disabled:cursor-not-allowed";
@@ -39,17 +39,11 @@ const variants: Record<Variant, string> = {
     "bg-rausch-cta text-on-primary hover:bg-rausch-cta-pressed " +
     "disabled:bg-rausch-disabled disabled:text-on-primary",
   outlined:
-    "border border-hairline text-ink bg-canvas hover:bg-surface-soft " +
+    "border border-control text-ink bg-canvas hover:bg-surface-soft " +
     "disabled:text-muted-soft disabled:border-hairline-soft",
   quiet:
     "text-rausch-cta hover:bg-rausch/10 disabled:text-muted-soft " +
     "disabled:hover:bg-transparent",
-  // The filter sheet's fully-rounded CTAs (`filter_screen.dart:422`).
-  pill:
-    "rounded-full h-13 bg-rausch-cta text-on-primary hover:bg-rausch-cta-pressed " +
-    "disabled:bg-rausch-disabled",
-  pillQuiet:
-    "rounded-full h-13 bg-surface-soft text-rausch-cta hover:bg-surface-strong",
 };
 
 /**

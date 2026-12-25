@@ -52,7 +52,7 @@ export function NavLink({
       href={href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "group/nav gap-sm px-md relative flex min-h-11 items-center rounded-full",
+        "group/nav gap-sm px-md relative flex min-h-11 items-center rounded-control",
         // NOT the font size — see the note on the label span. Only weight and colour here.
         "font-medium",
         // The underline. `left-3` and the width calc keep it inside the horizontal

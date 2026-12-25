@@ -252,7 +252,7 @@ function WallField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
-          "border-hairline mt-xs px-md min-h-14 w-full rounded-sm border",
+          "border-control mt-xs px-md min-h-14 w-full rounded-control border",
           "text-body-md text-ink placeholder:text-muted-soft",
           "focus:border-ink focus:border-2 focus:outline-none",
         )}

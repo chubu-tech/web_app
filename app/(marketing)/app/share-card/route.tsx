@@ -128,7 +128,7 @@ export async function GET() {
           Free on iPhone and Android
         </div>
 
-        {/* Kira-weave rule, echoing the site card and the page. */}
+        {/* Kira-weave rule, matching the site card. */}
         <div
           style={{
             display: "flex",

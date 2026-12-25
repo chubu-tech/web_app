@@ -96,7 +96,7 @@ export function SalonSectionNav({
 
   return (
     <div
-      className="bg-canvas/85 border-hairline-soft sticky z-20 border-b backdrop-blur-md"
+      className="bg-canvas border-hairline-soft sticky z-20 border-b"
       style={{ top: "var(--header-height)" }}
     >
       <div className="px-base tablet:px-lg mx-auto w-full max-w-[1280px]">

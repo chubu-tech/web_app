@@ -39,12 +39,9 @@ export default function AuthLayout({
   return (
     <main
       data-shell="customer"
-      className="px-base py-xl bg-canvas relative flex flex-1 items-center justify-center"
+      className="px-base py-xl bg-canvas flex flex-1 items-center justify-center"
     >
-      <WarmWash />
-      {/* `relative` so the form paints above the wash: the wash is positioned and would
-          otherwise sit in front of in-flow content, whatever the DOM order. */}
-      <div className="relative w-full max-w-[420px]">
+      <div className="w-full max-w-[420px]">
         <div className="mb-lg flex flex-col items-center">
           <Link
             href="/discover"
@@ -93,23 +90,3 @@ export default function AuthLayout({
   );
 }
 
-/**
- * The warm gradient that lifts the top of the page off the canvas — `WarmWash` from
- * `onboarding/onboarding_art.dart`, at its values: rausch at 10%, at 3% by a third of
- * the way down, gone by three quarters.
- *
- * The gradient itself is `warm-wash` in `app/globals.css`, which is where its stops and the
- * reason for its end colour are written down. This component owns only the box it paints in.
- *
- * **Fixed height, not a percentage.** Upstream's stops are fractions of a hero that is
- * about 40% of a phone screen. Here the parent is `flex-1`, so percentage stops would
- * stretch the wash over the whole viewport — and its own comment is that "a tint that
- * runs the full height reads as a pink screen". 20rem keeps it a warm top edge at every
- * viewport height, and being in `rem` it grows with the type rather than staying put
- * under a zoomed-in form.
- */
-function WarmWash() {
-  return (
-    <div aria-hidden className="warm-wash pointer-events-none absolute inset-x-0 top-0 h-80" />
-  );
-}

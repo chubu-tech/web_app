@@ -1,10 +1,9 @@
 /**
  * Landing page content — copy and imagery in one place.
  *
- * IMAGERY: every photo is a placeholder sourced from Unsplash. Replace the
- * `u()` URLs with real salon photography (drop files in `public/photos/` and
- * swap to `/photos/<name>.jpg`) before launch — the layout is photography-led,
- * so the shots do most of the design work.
+ * IMAGERY: photographs are licensed stand-ins in `public/photos/` (credited by
+ * `footer.credits`); app screenshots of demo salons are in `public/marketing/`.
+ * Replace the stand-ins with Tho's own salon photography when there is some.
  *
  * COPY RULES:
  * - Plain words only. No "dashboard", "analytics", "CRM", "admin" — a salon
@@ -18,14 +17,6 @@
  * owner actually sees in the app. Mirror it here; never the other way round.
  * (The prices are flagged as placeholders there too, so re-check before print.)
  */
-
-const UNSPLASH = "https://images.unsplash.com";
-
-/** Build a sized, cropped Unsplash URL. */
-function u(id: string, w = 1200, h?: number) {
-  const crop = h ? `&h=${h}&fit=crop&crop=entropy` : "&fit=max";
-  return `${UNSPLASH}/${id}?auto=format&q=80&w=${w}${crop}`;
-}
 
 export const brand = {
   /**
@@ -208,9 +199,11 @@ export const brand = {
  * Root-relative (`/#id`, not `#id`) so the same header works on `/privacy` and
  * `/q/<id>`, where a bare hash would only rewrite the URL and scroll nowhere.
  * On the home page it still resolves to a plain anchor scroll.
+ *
+ * "Find a salon" is not a row here: it is the header's button (`findSalon` below), and a
+ * third copy of one action fails the taste gate.
  */
 export const nav = [
-  { label: "Find a salon", href: "/#find" },
   { label: "How it works", href: "/#how-it-works" },
   { label: "Live queue", href: "/#queue" },
   // A real route since `/for-salons` shipped — an anchor cannot rank, and this is the
@@ -230,24 +223,29 @@ export const nav = [
  * **That hazard is gone: the product is these same routes now.** `/sign-in` is a real
  * route in this application, same origin, no environment variable involved and nothing to
  * misconfigure. What keeps the button parked is a product decision rather than a technical
- * one — the site is not launched, and the download calls to action all open the waitlist.
+ * one — the header's one action is Find a salon (`/discover`), and sign-in is parked.
  *
- * The restore is now one step, not two: re-add the three render sites, all of which read
- * from here — the bar's pill and the sheet's footer in `components/marketing/site-header.tsx`,
- * and the quick-links row in `components/marketing/site-footer.tsx`. Each carries a comment
- * naming this constant.
+ * The restore is now one step, not two: render it beside `findSalon` in the bar and at the
+ * foot of the mobile menu in `components/marketing/site-header.tsx`, and re-add the
+ * quick-links row in `components/marketing/site-footer.tsx`, all reading from here.
  *
  * Two things still hold. One label serves both audiences, because `/sign-in` picks the
  * landing route from the account's role (owner → `/business`, customer → `/discover`). And
  * there is deliberately no `?next=`: `safeNext` reduces the parameter to a same-origin path,
  * and the marketing homepage is not somewhere to send somebody who just signed in.
  *
- * It is also deliberately not a row in `nav` above: that array feeds the underline-animation
- * links and the 2rem sheet list, so a sign-in row would land in the wrong visual group.
+ * It is also deliberately not a row in `nav` above: that array feeds the section links and
+ * the mobile menu's rows, so a sign-in row would land in the wrong visual group.
  */
 export const signIn = {
   label: "Sign in",
   href: brand.appPaths.signIn,
+} as const;
+
+/** The site header's one action, on the bar and at the foot of the mobile menu. */
+export const findSalon = {
+  label: "Find a salon",
+  href: brand.appPaths.discover,
 } as const;
 
 /**
@@ -259,9 +257,7 @@ export const signIn = {
  * there is no public availability lookup.
  */
 export const search = {
-  eyebrow: "Find a salon",
-  /* No `_accent_` markers: this heading reads in one voice. The serif italic is
-     still the house style for an emphasised word elsewhere — see `pricing.title`. */
+  /* Rendered as written, in one voice; the finder does not parse `_accent_` markers. */
   title: "What do you need, and when?",
   body: "Every salon here is live on Tho. Pick what you want then book or join the queue.",
   treatment: {
@@ -316,32 +312,23 @@ export const results = {
   emptyTitle: "Nothing matched everything",
   emptyBody: "Try widening one of your choices.",
   featured: "Featured",
-  noRating: "New",
   cta: "Book in the app",
   offline:
     "The salon list isn’t available right now. Everything else on this page still works.",
 } as const;
 
 export const hero = {
-  eyebrow: brand.cities.join(" · "),
-  titleLines: [
-    ["Book", "your", "chair."],
-    ["Skip", "the", "wait."],
-  ],
-  accents: ["wait."],
-  /** The product's purpose, in one sentence. Addressed to the customer. */
+  title: "Book a salon or barber in Bhutan",
+  /** The product's purpose, in one sentence. Read by the OG image, the manifest and JSON-LD. */
   purpose:
     "Book ahead or scan the QR code to join the queue and avoid waiting in line.",
-  ownerCta: { label: "I run a salon", href: "#for-salons" },
-  image: u("photo-1585747860715-2ba37e788b70", 1800, 1200),
-  imageAlt:
-    "Warmly lit Bhutanese salon interior with mirrors and styling chairs",
-  liveCard: {
-    label: "You’re in the queue",
-    salon: "Norling Hair Studio",
-    position: 3,
-    waitMinutes: 18,
-  },
+  /** Follows the salon count in the fact line under the tagline. */
+  freeLine: "Free for customers",
+  ownerCta: { label: "I run a salon", href: "/for-salons" },
+  image: "/photos/hands-comb-cut-960.webp",
+  imageAlt: "A barber's hands working a comb and clipper at the back of a head",
+  screen: "/marketing/app-salon.jpg",
+  screenAlt: "A salon's page in Tho, with its rating, photos and a book button",
 } as const;
 
 export const services = [
@@ -357,20 +344,19 @@ export const services = [
 
 /** The two ways a customer gets into a chair — the heart of the product. */
 export const twoWays = {
-  eyebrow: "How it works",
-  title: "Two ways into the chair",
+  title: "Book ahead or walk in",
   body: "Plan ahead or walk in. Either way you know exactly when it’s your turn.",
   options: [
     {
-      tag: "Book ahead",
       title: "Pick a time that fits your day",
       body: "Choose the salon, the stylist and the slot. Confirmed on the spot, with a reminder before your schedule.",
       points: ["Prices shown up front", "Reschedule in two taps"],
-      image: u("photo-1521590832167-7bcbfaa6381f", 900, 1100),
-      alt: "Bright salon floor with styling chairs and mirrors",
+      screen: "/marketing/app-book.jpg",
+      screenAlt: "Choosing an appointment time in Tho",
+      image: "/photos/back-of-head-clipper.webp",
+      alt: "A clipper at the nape of a neck during a haircut",
     },
     {
-      tag: "Walk in & scan",
       title: "Join the queue with one scan",
       body: "Scan the QR at the door and take your place in the virtual queue — then wait wherever you like.",
       /*
@@ -385,18 +371,20 @@ export const twoWays = {
         These two points are **deliberately unchanged**, for a reason that is about audience
         rather than truth:
 
-        - This card sits under the heading "Walk in & scan", beside a QR code, and its first
-          point is *"No app needed to join"*. A notification claim two lines under that would
-          read as a promise to the browser reader — who is the person this card is for, and
-          who gets no push, because Web Push is deferred by decision here.
-        - The FAQ has room to name which client does what. Two four-word chips do not.
+        - This step is about scanning a QR code, and its first point is *"No app needed to
+          join"*. A notification claim two lines under that would read as a promise to the
+          browser reader — who is the person this step is for, and who gets no push,
+          because Web Push is deferred by decision here.
+        - The FAQ has room to name which client does what. Two short lines do not.
 
         So the qualified version lives in the one place that can carry the qualification. If
         Web Push is ever built, this is the point that changes.
       */
       points: ["No app needed to join", "Your place updates live"],
-      image: u("photo-1556742049-0cfed4f6a45d", 900, 1100),
-      alt: "Customer checking in at a salon counter with their phone",
+      screen: "/marketing/app-queue.jpg",
+      screenAlt: "Joining a salon's walk-in queue, choosing a barber and a service",
+      image: "/photos/barber-chairs.webp",
+      alt: "A row of barber chairs beside a wash basin",
     },
   ],
 } as const;
@@ -417,16 +405,11 @@ export const queueSection = {
 } as const;
 
 /**
- * The owner band on the homepage.
- *
- * **`features` must stay four long.** `components/marketing/for-salons.tsx` holds
- * `ICONS = [CalendarDays, UsersRound, Users, TrendingUp]` and reads `ICONS[i]` per panel, so
- * a fifth entry here renders a panel with no icon. The shop and prepaid packs therefore
- * arrived in the `body` line and in the fourth panel's wording rather than as a fifth panel;
- * the full owner story lives on `/for-salons`, which is prose and has room for it.
+ * The owner section on the homepage: four plain points beside the demo salon's
+ * calendar. Keep it to four, so it stays one screen; the full owner story lives on
+ * `/for-salons`, which is prose and has room for it.
  */
 export const forSalons = {
-  eyebrow: "For salon owners",
   title: "Run the whole shop from one screen",
   body: "Today’s bookings, the walk-in line, your stylists, your price list, the things you sell and how the week is going — all in one place you open on a laptop or a phone.",
   features: [
@@ -447,43 +430,43 @@ export const forSalons = {
       body: "Bookings, customers who came back, your busiest hours and what sold — in plain numbers.",
     },
   ],
+  screen: "/marketing/console-calendar.jpg",
+  screenAlt:
+    "The owner calendar in Tho for a demo salon: one day’s appointment, what it is expected to take, and buttons to complete it or mark a no-show",
+  cta: { label: "See plans for salons", href: "/for-salons" },
 } as const;
 
 /**
- * The proof band, between the owner section and the price list.
+ * The live counts in the finder's fact line, under its heading.
  *
  * ## Why this is figures and not quotes
  *
- * The slot it fills is the one a landing page normally gives to testimonials, and
- * this page deliberately has none. `MARKETING-ARCHITECTURE.md` records why, under
- * "Before this goes live": *"Social proof was removed on purpose: the earlier
- * testimonials and stat figures were invented. Add them back only with real,
- * consented quotes and measured numbers."* Writing a salon owner's words for them
- * is not a design decision, and a redesign is not a licence to reopen it.
+ * The slot is the one a landing page normally gives to testimonials, and this page
+ * deliberately has none. `MARKETING-ARCHITECTURE.md` records why, under "Before this
+ * goes live": *"Social proof was removed on purpose: the earlier testimonials and stat
+ * figures were invented. Add them back only with real, consented quotes and measured
+ * numbers."* Writing a salon owner's words for them is not a design decision, and a
+ * redesign is not a licence to reopen it.
  *
- * So the band answers the same question — *is anyone actually using this?* — with
+ * So the line answers the same question — *is anyone actually using this?* — with
  * the only material that needs nobody's consent: **counts of what is already live**,
- * read from the same build-time salon index the search band runs on. Every figure is
- * derived at render from `SalonIndex`; there is no number typed into this file, and
- * there is nothing here that can drift from what the search band shows a few
- * hundred pixels above it.
+ * read from the same build-time salon index the finder searches. Every figure is
+ * derived at render (`proofLine()` in `components/marketing/proof.tsx`); there is no
+ * number typed into this file.
  *
- * The band renders **nothing at all** when the index is empty — a build that could
- * not reach the database would otherwise print four zeroes under a heading that says
- * "live right now".
+ * A count of zero is left out, and when the index is empty the finder shows its
+ * offline note instead, so the page never prints a row of zeroes.
  *
  * When there are real, consented quotes, they belong beside this — not instead of
  * it.
  */
 export const proof = {
-  eyebrow: "Live right now",
-  title: "Already open for business",
-  body: "Counted from the salons on Tho today, refreshed every hour.",
+  /** Words that follow each count in the finder's fact line: one, then many. */
   stats: {
-    salons: "Salons listed",
-    treatments: "Treatments to book",
-    professionals: "Stylists and barbers",
-    towns: "Towns covered",
+    salons: ["salon listed", "salons listed"],
+    treatments: ["treatment to book", "treatments to book"],
+    professionals: ["stylist or barber", "stylists and barbers"],
+    towns: ["town covered", "towns covered"],
   },
 } as const;
 
@@ -524,10 +507,8 @@ export const proof = {
  */
 export const supporter = {
   /**
-   * The hero byline's tracked-caps label, set as a `<span>` rather than through
-   * `Eyebrow` or as a heading. `ui/section.tsx` caps the site at two eyebrows, and the
-   * hero's only heading is the `<h1>` — see `SupporterCredit` for why this takes
-   * neither.
+   * The byline's label, set as a `<span>` rather than a heading: the hero's only
+   * heading is the `<h1>` — see `SupporterCredit`.
    */
   label: "Supported by",
   name: "Dabtong House",
@@ -543,7 +524,7 @@ export const supporter = {
 /**
  * **Prices are mirrored from `../tho/app/lib/business/plans/plans_config.dart`, never
  * set here.** That file is what a salon owner actually sees inside the app, and it is
- * explicit: the final launch prices set 2026-08-03 are **Nu 399 / 699 / 1,499** a month,
+ * explicit: the prices repriced 2026-12-09 (launch prices of 2026-08-03 were Nu 399 / 699 / 1,499) are **Nu 999 / 2,499 / 4,499** a month,
  * and **there is no free tier** — Basic is the entry price, not a giveaway, so no copy
  * anywhere may describe any *salon* plan as free. `../tho_web/lib/plans.ts` carries the
  * same three figures.
@@ -624,7 +605,6 @@ export const supporter = {
  *   renders today: the KPI figures, the revenue trend and the monthly goal.
  */
 export const pricing = {
-  eyebrow: "Who pays what",
   title: "Customers never pay. Only salons do.",
   body: "Booking a chair and joining a queue cost you no booking fee.",
   note: "Paid salon plans are billed monthly in Ngultrum. Pay by bank transfer or mBoB — we switch your plan on within a day.",
@@ -647,13 +627,15 @@ export const pricing = {
     */
     body: "Everything a customer needs is free — searching salons, booking a time and joining the walk-in queue.",
     points: ["No booking fee", "No card needed", "No charge at the door"],
-    cta: { label: "Get the app", href: "#download" },
+    cta: findSalon,
   },
+  /** Where every plan's button goes: the owner page's "get started" block. */
+  planHref: "/for-salons#start",
   salonHeading: "If you run a salon",
   tiers: [
     {
       name: "Basic",
-      price: "Nu 399",
+      price: "Nu 999",
       period: "/mo",
       tagline: "Get found and take bookings.",
       /*
@@ -692,7 +674,7 @@ export const pricing = {
     },
     {
       name: "Growth",
-      price: "Nu 699",
+      price: "Nu 2,499",
       period: "/mo",
       tagline: "For a full team and a full book.",
       /*
@@ -747,7 +729,7 @@ export const pricing = {
     },
     {
       name: "Pro",
-      price: "Nu 1,499",
+      price: "Nu 4,499",
       period: "/mo",
       tagline: "For busy shops with a big team.",
       /*
@@ -781,7 +763,7 @@ export const pricing = {
           credit inside the booking's own transaction.
 
           It is worth knowing why that matters on this page. Pro carried four perks at
-          Nu 1,499, one of which ("Priority placement") did not exist — which is exactly the
+          Nu 1,499 (its price before 2026-12-09), one of which ("Priority placement") did not exist — which is exactly the
           finding that got it deleted. This line is the opposite case, and the upstream
           entitlements file says so at the point of adding it: "This one ships WITH its
           implementation."
@@ -818,7 +800,7 @@ export const pricing = {
  *   the question for its subject.
  * - **The place is named in the sentence, not inferred.** An engine answering *"how do I
  *   book a salon in Bhutan"* cannot infer the country from a page it did not retrieve.
- * - **Numbers, not adjectives.** "Nu 399 a month" is citable; "affordable" is not.
+ * - **Numbers, not adjectives.** "Nu 999 a month" is citable; "affordable" is not.
  *
  * ## Two answers were removed because they were not true
  *
@@ -862,7 +844,7 @@ export const faq = [
       `AGENTS.md` requires: the hero chip, this answer, the pricing lead panel and the
       download band.
     */
-    a: "No — never. Searching salons, booking a time and joining the walk-in queue are all free for customers on THO. There is no booking fee and nothing extra to pay at the salon. Salons are the ones who pay, from Nu 399 a month.",
+    a: "No — never. Searching salons, booking a time and joining the walk-in queue are all free for customers on THO. There is no booking fee and nothing extra to pay at the salon. Salons are the ones who pay, from Nu 999 a month.",
   },
   {
     q: "What is THO?",
@@ -940,7 +922,7 @@ export const faq = [
       defaults to `pending` review. A self-served owner would land on a console with no
       salon in it." The old answer sent owners to a form that cannot serve them.
     */
-    a: "Get in touch and we will set your salon up with you — email thobhutansalons@gmail.com or message +975 17 71 65 23 on WhatsApp. We create your salon, then you add your services, prices and stylists and print the QR code for your door. Plans start at Nu 399 a month and most shops are taking bookings the same afternoon.",
+    a: "Get in touch and we will set your salon up with you — email thobhutansalons@gmail.com or message +975 17 71 65 23 on WhatsApp. We create your salon, then you add your services, prices and stylists and print the QR code for your door. Plans start at Nu 999 a month and most shops are taking bookings the same afternoon.",
   },
   {
     q: "How do salons manage their appointments and queues on THO?",
@@ -955,12 +937,11 @@ export const faq = [
       makes about them — an engine quoting this sentence must not end up telling a customer
       that any particular salon delivers.
     */
-    a: "Salon plans on THO are Nu 399, Nu 699 or Nu 1,499 a month, billed in Ngultrum. Basic gets you listed and takes online bookings with one stylist, and includes the walk-in queue with QR check-in. Growth adds unlimited stylists, automatic reminders, a client book, loyalty, products with pickup or delivery and discount codes, and reporting. Pro adds payroll, a Bhutan income-tax estimate, deposits recorded against a booking, and prepaid packs you sell up front — ten cuts paid at your counter. There is no free salon tier, and customers never pay anything.",
+    a: "Salon plans on THO are Nu 999, Nu 2,499 or Nu 4,499 a month, billed in Ngultrum. Basic gets you listed and takes online bookings with one stylist, and includes the walk-in queue with QR check-in. Growth adds unlimited stylists, automatic reminders, a client book, loyalty, products with pickup or delivery and discount codes, and reporting. Pro adds payroll, a Bhutan income-tax estimate, deposits recorded against a booking, and prepaid packs you sell up front — ten cuts paid at your counter. There is no free salon tier, and customers never pay anything.",
   },
 ] as const;
 
 export const download = {
-  eyebrow: "Coming soon",
   title: "The chair is ready when you are",
   /**
    * Written for the pre-launch state. The app is not on either store yet, so
@@ -970,8 +951,8 @@ export const download = {
    * on their own (see `StoreBadges`).
    */
   body: "Tho is nearly here. Join the waitlist and we’ll email you the moment it’s on the App Store and Google Play — free to download, free to book.",
-  image: u("photo-1503951914875-452162b0f3f1", 1800, 1000),
-  alt: "Barber giving a client a close shave",
+  image: "/photos/salon-interior.webp",
+  alt: "An empty salon floor seen through its front glass",
 } as const;
 
 /**
@@ -1027,6 +1008,10 @@ export const waitlist = {
 } as const;
 
 export const footer = {
+  /** Attribution for the photographs in `public/photos/`; CC BY files require it. */
+  credits:
+    "Photographs via Wikimedia Commons: Nenad Stojkovic (CC BY 2.0), Mostafameraji (CC0), Kwamitsey (CC BY 4.0), Tomwsulcer (CC0), Ka23 13 (CC BY-SA 4.0), Crisco 1492 (CC BY-SA 4.0), יודוקוליס (CC BY-SA 4.0), Evan-Amos (public domain).",
+
   /** The company blurb beside the mark. Says what the product does, for a reader
    *  who scrolled past everything above and is deciding whether to come back. */
   blurb:

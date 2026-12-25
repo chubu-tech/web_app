@@ -1,0 +1,5 @@
+- Commit: 6dd85eb (design/revamp, on top of 71e1ad5)
+- Tests: 1272 passed in 57 files (`npm test`)
+- Lint: 0 errors, 3 warnings (`npm run lint`)
+- Routes: 82 in `npm run build` route table; 40 captured at 1440/768/390 (120 JPEGs, all HTTP 200, none missing)
+- Date: 2026-12-23

@@ -102,7 +102,7 @@ export default async function MyRewardsPage() {
 
   return (
     <Shell>
-      <ul className="gap-md flex flex-col">
+      <ul className="divide-hairline-soft border-hairline-soft flex flex-col divide-y border-y">
         {entries.map((entry) => {
           const hasNext =
             entry.nextRewardName != null &&
@@ -115,7 +115,7 @@ export default async function MyRewardsPage() {
             <li key={entry.businessId}>
               <Link
                 href={`/rewards/salon/${entry.businessId}`}
-                className="border-hairline-soft p-base gap-base hover:bg-surface-soft flex items-center rounded-md border"
+                className="py-base gap-base hover:bg-surface-soft flex items-center"
               >
                 <Ring progress={progress} />
                 <span className="min-w-0 flex-1">

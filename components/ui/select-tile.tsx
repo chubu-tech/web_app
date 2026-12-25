@@ -43,7 +43,7 @@ export function SelectTile({
   return (
     <label
       className={cn(
-        "gap-md p-base flex cursor-pointer items-center rounded-md border",
+        "gap-md p-base flex cursor-pointer items-center rounded-control border",
         "transition-colors duration-[var(--duration-fast)]",
         checked
           /* `bg-rausch-soft`, not the `#FFF5F7` this used to carry. Upstream has the same raw
@@ -53,7 +53,7 @@ export function SelectTile({
              one role had three values. Reported upstream; the difference is 5/255 in one
              channel, so this is a name replacing a number rather than a repaint. */
           ? "border-rausch bg-rausch-soft border-2"
-          : "border-hairline hover:border-border-strong",
+          : "border-control hover:border-ink",
         className,
       )}
     >

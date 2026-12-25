@@ -4,8 +4,8 @@ import { Archivo_Black, Manrope } from "next/font/google";
  * The two families the poster design asks for, and they are **only** the poster's.
  *
  * `Tho QR Poster.dc.html` loads Manrope (400–800) and Archivo Black from Google Fonts in its
- * own `<helmet>`. Neither is one of this app's families — the product is Inter with Fraunces
- * for headings (`app/layout.tsx`) — and neither should become one: a poster is a print
+ * own `<helmet>`. Neither is one of this app's families — the product is Inter with Bricolage
+ * Grotesque for headings (`app/layout.tsx`) — and neither should become one: a poster is a print
  * artefact with its own voice, not a new tier in the type scale.
  *
  * **Declared here rather than in the root layout**, which is the whole point of the file.

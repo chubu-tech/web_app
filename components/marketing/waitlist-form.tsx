@@ -175,7 +175,7 @@ export function WaitlistForm({
             // `text-title` leading, with `px-5` supplying no vertical padding to pad
             // it out. A half-height field beside a 48px button. It sizes the
             // *width* and only the width, so it belongs on the row branch alone.
-            "h-12 w-full min-w-0 rounded-full px-5 text-title",
+            "h-12 w-full min-w-0 rounded-control px-5 text-title",
             !stacked && "sm:flex-1",
             "ring-1 ring-inset transition-shadow duration-200 outline-none",
             // The reference's `text-input` focus: the stroke thickens to 2px and
@@ -192,7 +192,7 @@ export function WaitlistForm({
                 "ring-error-text focus:ring-error-text"
               : dark
                 ? "ring-white/25 focus:ring-white/70"
-                : "ring-hairline focus:ring-ink",
+                : "ring-control focus:ring-ink",
             "disabled:opacity-60",
           )}
         />

@@ -73,7 +73,7 @@ export function BookingActions({
   if (!active && !canReview) return null;
 
   return (
-    <div className="gap-sm mt-lg flex flex-col">
+    <div className="gap-sm border-hairline mt-lg pt-lg flex flex-col border-t">
       {/*
         The reminder switch, which the app's detail screen does not have — it only puts one
         on the card. A deliberate addition rather than an oversight the other way: the detail
@@ -82,7 +82,7 @@ export function BookingActions({
         `lib/types/booking.ts` so this and the card cannot disagree about when it is offered.
       */}
       {canRemind(booking) ? (
-        <div className="border-hairline-soft p-md flex items-center justify-between rounded-sm border">
+        <div className="border-hairline p-md flex items-center justify-between rounded-control border">
           <span className="text-body-sm text-body">
             Text and push reminders before this appointment
           </span>
@@ -96,7 +96,7 @@ export function BookingActions({
       {active && cancellationNote ? (
         <p
           className={cn(
-            "text-body-sm text-ink p-md gap-sm flex items-start rounded-sm",
+            "text-body-sm text-ink p-md gap-sm flex items-start rounded-control",
             cancellationNote.closed ? "bg-error-soft" : "bg-surface-soft",
           )}
         >
@@ -124,7 +124,7 @@ export function BookingActions({
         <>
           <p
             className={cn(
-              "text-body-sm text-ink p-md gap-sm flex items-start rounded-sm",
+              "text-body-sm text-ink p-md gap-sm flex items-start rounded-control",
               checkIn.open ? "bg-success-soft" : "bg-surface-soft",
             )}
           >

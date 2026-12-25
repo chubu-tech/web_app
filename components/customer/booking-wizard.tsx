@@ -607,7 +607,7 @@ export function BookingWizard({
             index === 0 ? router.push(`/salon/${business.id}`) : goTo(STEPS[index - 1]!)
           }
           aria-label={index === 0 ? `Back to ${business.name}` : `Back to ${STEP_LABEL[STEPS[index - 1]!]}`}
-          className="border-hairline bg-paper text-ink hover:border-border-strong grid size-11 shrink-0 place-items-center rounded-full border"
+          className="border-control bg-canvas text-ink hover:border-ink grid size-11 shrink-0 place-items-center rounded-full border"
         >
           <Icons.back style={{ width: IconSize.sm, height: IconSize.sm }} aria-hidden />
         </button>
@@ -620,7 +620,7 @@ export function BookingWizard({
         <Link
           href={`/salon/${business.id}`}
           aria-label="Close and go back to the salon"
-          className="border-hairline bg-paper text-ink hover:border-border-strong grid size-11 shrink-0 place-items-center rounded-full border"
+          className="border-control bg-canvas text-ink hover:border-ink grid size-11 shrink-0 place-items-center rounded-full border"
         >
           <Icons.close style={{ width: IconSize.sm, height: IconSize.sm }} aria-hidden />
         </Link>

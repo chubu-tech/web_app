@@ -22,11 +22,11 @@ no auth. Next.js 16 (App Router), React 19, Tailwind 4, `motion`.
 bounded on purpose: **nothing happens until somebody presses Join.** No fetch on
 load, on scroll or on navigation.
 
-The app is not on either store yet, so a button reading "Download on the App
-Store" cannot keep its promise. Every download call to action therefore opens a
-waitlist modal — the header CTA, both store badges, the pricing panel and the
-closing band — and the download band also carries a **real, scannable QR** that
-resolves to `/waitlist`, because a camera cannot open a modal.
+The main action is **Find a salon**, a plain link to `/discover` (header, hero, closing
+band, customer pricing panel). The waitlist stays in exactly three places: the `/waitlist`
+route (printed QR codes may point there), the store badges **while `brand.stores` is
+empty**, and the `WaitlistProvider` modal those badges open. The download band's **real,
+scannable QR** still resolves to `/waitlist`, because a camera cannot open a modal.
 
 Four things about it are decisions, not implementation detail:
 
@@ -43,11 +43,6 @@ Four things about it are decisions, not implementation detail:
   `brand.stores` and `StoreBadges` switches back to anchors with no other edit.
   That is the switch — not a flag anybody has to remember. `download.body` and
   `download.eyebrow` in `lib/content.ts` are the copy to revert at the same time.
-
-The **decorative** QR in `queue-live.tsx` (`QrTile`) is a different thing and was
-left alone: it illustrates scanning at a salon door to join a queue, which is a
-real product feature that has nothing to do with downloading the app. Do not
-repoint it at the waitlist.
 
 Signups land in the `bsalons` project and are read by the operator console at
 `../admin/app/(console)/waitlist`, which is also where the launch announcement
@@ -115,7 +110,7 @@ It is not part of this app.
   salon owner in Thimphu should not have to decode anything.
 - **Say who pays. "Customers never pay" — and no salon plan is free.** This rule used
   to end "and Basic is free", which was wrong on the page and wrong here: upstream's
-  `plans_config.dart` states the final launch prices (**Nu 399 / 699 / 1,499** a month,
+  `plans_config.dart` states the prices (**Nu 999 / 2,499 / 4,499**, repriced 2026-12-09; launch was Nu 399 / 699 / 1,499 a month,
   set 2026-08-03) and says in as many words that **there is no free tier** — Basic is the
   entry price, not a giveaway. The page had also drifted to **Nu 799** for Growth, a price
   the product has never charged. Never describe a *salon* plan as free.
@@ -125,26 +120,24 @@ It is not part of this app.
 - **Don't invent proof.** Testimonials and stat figures were deliberately
   removed once because they were made up. Numbers go back only when they are
   real and measured.
-- **The editorial design layer is intentional** — but it is the *canvas and the scale*,
-  not the typeface. The cream ground, the slab radii and the oversized display clamps are
-  a marketing-only layer the in-app system does not use. Divergence by design, not drift;
-  do not "resync" it to the Flutter tokens.
-- **One typeface: Inter.** It replaced three — DM Sans for body, Inter Black 900 for the
-  hero, Instrument Serif italic for accent words. `--font-serif` and `--font-display` are
-  gone, so a stray `font-serif` class now resolves to Tailwind's default Georgia stack
-  rather than to nothing: if you see a serif on this site, that is the bug. The same face
-  carries `../tho_web` and the Flutter app, so the seam between marketing and product is a
-  URL change and nothing else.
+- **Marketing uses the product's shape tokens**: 12px controls, 14px cards, hairline edges,
+  no pills and no backdrop blur. Only the display clamps and the documents' web type scale
+  stay marketing-only. Do not add a separate editorial layer of radii or shadows.
+- **Two faces: Inter for text, Bricolage Grotesque for headings (product and marketing);
+  a serif anywhere is the bug.** `--font-display` is Bricolage and every h1/h2 takes it
+  from `globals.css`; body, labels and h3 and below stay Inter. A stray `font-serif` class
+  resolves to Tailwind's default Georgia stack, so if you see a serif on this site, that is
+  the bug.
 - **There is a type scale now; use it.** Ten steps in `@theme`, each carrying its own
   line-height and tracking: the display clamps, then `heading`, `subheading`, `body-lg`,
   `body-md`, `ui`, `body-sm`, `caption`, `caption-sm`. There used to be **none** — 143
   elements carried a bracketed pixel size across 18 distinct values, none of them with a
   line-height. Reach for a step; do not invent a size. The handful of arbitrary sizes left
-  are display *figures* (prices, the queue stat, the marquee) where `leading-none` on a
+  are display *figures* (prices, the queue stat) where `leading-none` on a
   numeral is the point.
 - Headings use the accent syntax: `_word_` is an accent, `|` forces a line break
   (`lib/heading.ts`). The accent is a **weight drop** against the heading — 400 against
-  600/700 — applied in `components/ui/text-reveal.tsx`. It was serif italic; one family
+  600/700 — applied in `components/marketing/ui/section.tsx`. It was serif italic; one family
   means emphasis comes from weight.
 - Add a token to `app/globals.css` rather than hardcoding a hex in a component.
 

@@ -35,8 +35,8 @@ import { cn } from "@/lib/utils";
  * against framer-motion's own size rollups that is ~46 kB gzip, in a layout-level client
  * component — so it would land in the shared chunk for every one of the 46 shelled routes,
  * to animate four things CSS does natively. The reveal is `--animate-nav-reveal` with its
- * origin passed in as a custom property; the stagger is `animation-delay` off a `--i`
- * index. Both are covered by the global `prefers-reduced-motion` block, which
+ * origin passed in as a custom property. Rows appear together with the panel, no stagger.
+ * The reveal is covered by the global `prefers-reduced-motion` block, which
  * `landing_page`'s header is not.
  *
  * The one thing lost is an exit animation, since CSS cannot animate an unmount. The panel
@@ -251,23 +251,19 @@ export function CollapseNavPanel({
  * One row in the panel. Large type, because at 390px this is the whole navigation and a
  * 14px row would be a phone-app list rather than a website's menu.
  *
- * `index` drives the stagger through a CSS custom property rather than an inline delay, so
- * the timing lives in `globals.css` with the keyframes it belongs to.
+ * `index` is accepted so the two shells' call sites stay as they were, but rows no longer
+ * stagger, so it is unused.
  */
 export function CollapseNavRow({
-  index,
   current = false,
   children,
 }: {
-  index: number;
+  index?: number;
   current?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <li
-      className="animate-nav-row border-hairline-soft border-b"
-      style={{ "--i": index, animationDelay: "calc(var(--i) * 45ms)" } as React.CSSProperties}
-    >
+    <li className="border-hairline-soft border-b">
       <span
         className={cn(
           "flex items-center gap-3 py-4 text-[1.375rem] font-semibold tracking-tight",

@@ -68,7 +68,7 @@ export function MenuItem({
       <button
         type="button"
         onClick={onClick}
-        className="border-hairline-soft p-base gap-md hover:bg-surface-soft focus-visible:outline-ink flex w-full items-start rounded-md border text-left focus-visible:outline-2"
+        className="p-base gap-md hover:bg-surface-soft focus-visible:outline-ink flex w-full items-start rounded-md text-left focus-visible:outline-2"
       >
         <Icon
           className={cn("mt-0.5 shrink-0", tone === "danger" ? "text-error-text" : "text-ink")}

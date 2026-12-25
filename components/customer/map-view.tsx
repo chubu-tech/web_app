@@ -241,7 +241,7 @@ export function MapView({
 
         {/* Above leaflet's own panes, which climb to z-index 800. */}
         <div className="px-base pt-sm pointer-events-none absolute inset-x-0 top-0 z-[900]">
-          <div className="border-hairline bg-canvas shadow-card px-base pointer-events-auto mx-auto flex max-w-[560px] items-center rounded-full">
+          <div className="border-control bg-canvas shadow-card px-base pointer-events-auto mx-auto flex max-w-[560px] items-center rounded-control border">
             <Icons.search
               className="text-ink shrink-0"
               style={{ width: IconSize.sm, height: IconSize.sm }}

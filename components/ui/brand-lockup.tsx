@@ -67,7 +67,7 @@ export function BrandLockup({
           third spelling of the product's own name. `brand.appName` stays cased "Tho"
           upstream because that is literally the Android label — a casing distinction, not a
           naming one, so do not reconcile them. */}
-      <span className="text-display-md text-ink font-bold tracking-tight">THO</span>
+      <span className="text-display-md text-ink font-bold">THO</span>
     </Link>
   );
 }

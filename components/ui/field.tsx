@@ -67,8 +67,8 @@ export function Field({
       </label>
       <span
         className={cn(
-          "mt-xs bg-canvas flex items-center rounded-sm border",
-          error ? "border-error-text" : "border-hairline",
+          "mt-xs bg-canvas flex items-center rounded-control border",
+          error ? "border-error-text" : "border-control",
           "focus-within:border-ink focus-within:border-2",
         )}
       >
@@ -166,7 +166,7 @@ export function SelectField({
         onChange={(e) => onChange(e.target.value)}
         aria-describedby={hintId}
         className={cn(
-          "border-hairline mt-xs bg-canvas text-body-md text-ink px-md min-h-12 w-full rounded-sm border",
+          "border-control mt-xs bg-canvas text-body-md text-ink px-md min-h-12 w-full rounded-control border",
           "focus:border-ink focus:border-2 focus:outline-none",
         )}
       >
