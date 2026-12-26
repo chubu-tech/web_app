@@ -15,7 +15,7 @@ import {
   setBookingHairstyle,
   uploadBookingPhoto,
 } from "@/lib/api/booking";
-import { bookingErrorMessage, isGuestRefusal } from "@/lib/api/booking-errors";
+import { bookingErrorMessage, isGuestRefusal, isNetworkFailure } from "@/lib/api/booking-errors";
 import {
   basketDuration,
   basketTotal,
@@ -494,6 +494,13 @@ export function BookingWizard({
       // A guest who got past the wall — the server is the authority, as designed.
       if (isGuestRefusal(caught)) {
         setWallOpen(true);
+      } else if (isNetworkFailure(caught)) {
+        // The booking may have gone through with the reply lost. Keep the key and stay on
+        // this step: pressing Book again replays it, and create_booking hands back the
+        // booking that key already made rather than a second one.
+        toast.error(
+          "Couldn't reach Tho. Check your connection and press Book again. You won't be booked twice.",
+        );
       } else {
         toast.error(
           bookingErrorMessage(caught, "Couldn't book that slot — it may have just been taken."),
