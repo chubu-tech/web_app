@@ -99,10 +99,22 @@ export async function ensureGuestSession(
   } = await supabase.auth.getUser();
   if (user) return user;
 
-  const { data, error } = await supabase.auth.signInAnonymously();
-  if (error) return null;
-  return data.user;
+  // One sign-in per client, however many callers ask at once. The time step asks for
+  // every stylist's slots in parallel; without this each request would mint its own
+  // anonymous user and the last one to land would win the cookie.
+  let pending = pendingGuestSignIn.get(supabase);
+  if (!pending) {
+    pending = supabase.auth
+      .signInAnonymously()
+      .then(({ data, error }) => (error ? null : data.user))
+      .catch(() => null)
+      .finally(() => pendingGuestSignIn.delete(supabase));
+    pendingGuestSignIn.set(supabase, pending);
+  }
+  return pending;
 }
+
+const pendingGuestSignIn = new WeakMap<SupabaseClient, Promise<User | null>>();
 
 /**
  * What became of an attempt to turn a guest into a registered account.
@@ -143,6 +155,17 @@ export async function upgradeGuest(
   password: string,
   fullName?: string,
 ): Promise<{ ok: boolean; outcome: GuestUpgrade; error?: string }> {
+  // `updateUser` needs a session to turn into an account. A visitor who reached the wall
+  // without saving or following anything has none, and gotrue answers
+  // AuthSessionMissingError, which used to read as "Something went wrong".
+  if (!(await ensureGuestSession(supabase))) {
+    return {
+      ok: false,
+      outcome: "sessionStale",
+      error: "Couldn't start your account just now. Please try again.",
+    };
+  }
+
   const { error } = await supabase.auth.updateUser({
     email,
     password,
