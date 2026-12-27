@@ -96,9 +96,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Everything except Next internals, static files and `/captcha` — the page the app's
-    // WebView loads before asking for a sign-in code must not refresh a session or set any
-    // cookie (`lib/captcha-page.ts`).
-    "/((?!_next/static|_next/image|captcha|favicon.ico|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // Everything except Next internals and static files.
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

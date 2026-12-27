@@ -4,10 +4,7 @@ import { CustomerGuideLauncher } from "@/components/customer/customer-guide-laun
 import { CustomerHeader } from "@/components/customer/customer-nav";
 import { InLineBar } from "@/components/customer/in-line-bar";
 import { SiteFooter } from "@/components/customer/site-footer";
-import { AddPhonePrompt } from "@/components/auth/add-phone";
-import { fetchPhonePromptedAt, shouldAskForPhone } from "@/lib/phone-prompt";
 import { requireLiveAccount } from "@/lib/session";
-import { createClient } from "@/lib/supabase/server";
 
 /**
  * Declared, not inherited, so the browser chrome matches this shell's canvas whatever the
@@ -43,18 +40,6 @@ export default async function CustomerLayout({
   // role switch. Anonymous visitors and guests pass straight through — there is no
   // profile row to judge — so the public site is untouched.
   const account = await requireLiveAccount();
-
-  /*
-    The add-a-phone sheet (spec 2026-12-23 §5.3): a registered customer without a verified
-    mobile, never asked or last asked 7+ days ago. Owners and staff are excluded inside
-    `shouldAskForPhone` — their shells carry a banner instead. Only an account that could be
-    asked costs the extra read.
-  */
-  let askForPhone = false;
-  if (account.state === "registered" && shouldAskForPhone({ role: account.role, user: account.user, promptedAt: null })) {
-    const promptedAt = await fetchPhonePromptedAt(await createClient(), account.user.id);
-    askForPhone = shouldAskForPhone({ role: account.role, user: account.user, promptedAt });
-  }
 
   return (
     /*
@@ -111,7 +96,6 @@ export default async function CustomerLayout({
         be underneath it.
       */}
       <CustomerGuideLauncher />
-      {askForPhone ? <AddPhonePrompt /> : null}
     </div>
   );
 }

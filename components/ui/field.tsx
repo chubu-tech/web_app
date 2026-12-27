@@ -105,7 +105,7 @@ export function Field({
 
 /**
  * A glyph for [Field]'s `prefix` slot — `_FieldIcon` from
- * `tho/app/lib/auth/sign_in_screen.dart`, at its measurements: 12px in from the
+ * `tho/app/lib/auth/email_sign_in_screen.dart`, at its measurements: 12px in from the
  * border, an `sm` (20px) glyph, 8px of air before the text.
  *
  * It lives here rather than in the auth form because the spacing *is* the `prefix`
