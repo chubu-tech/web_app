@@ -1199,7 +1199,7 @@ export const privacy = {
       items: [
         {
           lead: "Account information",
-          body: "your email address, name and, optionally, a phone number you give at sign-up or add to your profile.",
+          body: "your email address, name and mobile number, which you give at sign-up or add to your profile.",
         },
         {
           lead: "Content you create",

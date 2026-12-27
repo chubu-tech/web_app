@@ -1,5 +1,6 @@
 import type { useRouter } from "next/navigation";
 import { homeForRole, type Role } from "@/lib/auth";
+import { saveContactPhone } from "@/lib/contact-phone";
 import { DEFAULT_NEXT } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/client";
 
@@ -19,8 +20,11 @@ import { createClient } from "@/lib/supabase/client";
 export async function landAfterAuth(
   router: ReturnType<typeof useRouter>,
   target: string,
+  /** The mobile this page's form holds, if it is a sign-up. */
+  typedPhone?: string,
 ) {
   const supabase = createClient();
+  await saveContactPhone(supabase, typedPhone);
   const {
     data: { user },
   } = await supabase.auth.getUser();

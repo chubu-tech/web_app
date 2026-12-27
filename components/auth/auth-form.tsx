@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icons, IconSize } from "@/components/ui/icons";
+import { BhutanPhoneField } from "@/components/ui/bhutan-phone-field";
 import { EmailCodeForm } from "@/components/auth/email-code-form";
 import { FormNote } from "@/components/auth/form-note";
 import { landAfterAuth } from "@/components/auth/land-after-auth";
@@ -18,6 +19,8 @@ import {
   resendSignUpEmail,
   verifySignUpEmail,
 } from "@/lib/email-verification";
+import { bhutanPhoneError, toE164 } from "@/lib/bhutan-phone";
+import { CONTACT_PHONE_KEY } from "@/lib/contact-phone";
 import { safeNext } from "@/lib/next-path";
 import { sendPasswordReset } from "@/lib/password-reset";
 import { createClient } from "@/lib/supabase/client";
@@ -68,6 +71,8 @@ export function AuthForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [showPhoneError, setShowPhoneError] = useState(false);
   const [role, setRole] = useState<SignUpRole>("customer");
   const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -114,8 +119,10 @@ export function AuthForm({
       email: emailError(email),
       password: signUp ? newPasswordError(password) : signInPasswordError(password),
     };
+    const phoneProblem = signUp ? bhutanPhoneError(phone, { required: true }) : null;
     setFieldErrors(problems);
-    if (problems.name || problems.email || problems.password) {
+    setShowPhoneError(phoneProblem != null);
+    if (phoneProblem || problems.name || problems.email || problems.password) {
       setError(null);
       setInfo(null);
       return;
@@ -134,7 +141,11 @@ export function AuthForm({
           options: {
             // `handle_new_user` reads these to provision the profile row, which is
             // why the role travels as auth metadata rather than being written after.
-            data: { full_name: fullName.trim() || null, role },
+            data: {
+              full_name: fullName.trim() || null,
+              role,
+              [CONTACT_PHONE_KEY]: toE164(phone),
+            },
             emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(target)}`,
           },
         });
@@ -169,7 +180,7 @@ export function AuthForm({
         if (signInError) throw signInError;
       }
 
-      await landAfterAuth(router, target);
+      await landAfterAuth(router, target, phone);
     } catch (caught) {
       setBusy(false);
       setError(friendlyAuthError(caught));
@@ -200,7 +211,7 @@ export function AuthForm({
         email={awaitingCode.email}
         onVerify={async (code) => {
           await verifySignUpEmail(createClient(), { ...awaitingCode, code, password });
-          await landAfterAuth(router, target);
+          await landAfterAuth(router, target, phone);
         }}
         onResend={() => resendSignUpEmail(createClient(), awaitingCode.email)}
         onChangeEmail={() => setAwaitingCode(null)}
@@ -221,6 +232,17 @@ export function AuthForm({
           error={fieldErrors.name}
           autoComplete="name"
           prefix={<FieldIcon icon={Icons.person} />}
+        />
+      ) : null}
+
+      {signUp ? (
+        <BhutanPhoneField
+          label="Mobile number"
+          value={phone}
+          onChange={setPhone}
+          required
+          showError={showPhoneError}
+          hint="So the salon can reach you about a booking"
         />
       ) : null}
 

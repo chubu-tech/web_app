@@ -10,10 +10,9 @@ import { ConfirmEmail } from "./confirm-email";
 import { EmailCodeForm } from "./email-code-form";
 
 describe("email sign-in", () => {
-  it("create account asks for name, email, password and role, and never a mobile", () => {
+  it("create account asks for name, mobile, email, password and role", () => {
     const html = renderToStaticMarkup(<AuthForm mode="sign-up" next="/discover" />);
-    for (const s of ["Your name", 'type="email"', 'type="password"', 'value="owner"']) expect(html).toContain(s);
-    expect(html).not.toContain("Mobile number");
+    for (const s of ["Your name", "Mobile number", "+975", 'type="email"', 'type="password"', 'value="owner"']) expect(html).toContain(s);
     expect(html).not.toContain("Forgot password?");
   });
 
@@ -21,6 +20,7 @@ describe("email sign-in", () => {
     const html = renderToStaticMarkup(<AuthForm mode="sign-in" next="/discover" />);
     expect(html).toContain("Forgot password?");
     expect(html).not.toContain("Your name");
+    expect(html).not.toContain("Mobile number");
   });
 
   it("the code step names the address and holds the resend for a minute", () => {

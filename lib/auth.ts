@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { CONTACT_PHONE_KEY } from "./contact-phone";
 import { jwtIsAnonymous } from "./jwt-claims";
 
 /**
@@ -154,6 +155,8 @@ export async function upgradeGuest(
   email: string,
   password: string,
   fullName?: string,
+  /** E.164, kept in the metadata until `saveContactPhone` can put it on the profile. */
+  phone?: string | null,
 ): Promise<{ ok: boolean; outcome: GuestUpgrade; error?: string }> {
   // `updateUser` needs a session to turn into an account. A visitor who reached the wall
   // without saving or following anything has none, and gotrue answers
@@ -166,7 +169,11 @@ export async function upgradeGuest(
     };
   }
 
-  const data = fullName ? { full_name: fullName } : undefined;
+  const metadata = {
+    ...(fullName ? { full_name: fullName } : {}),
+    ...(phone ? { [CONTACT_PHONE_KEY]: phone } : {}),
+  };
+  const data = Object.keys(metadata).length > 0 ? metadata : undefined;
   let { error } = await supabase.auth.updateUser({ email, password, data });
   if (error && (error.code === "same_password" || /different from the old/i.test(error.message))) {
     // Second try after "Change email": the password was stored the first time round, and

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icons, IconSize } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
+import { BhutanPhoneField } from "@/components/ui/bhutan-phone-field";
 import { EmailCodeForm } from "@/components/auth/email-code-form";
 import {
   GUEST_ACTIONS,
@@ -14,6 +15,8 @@ import {
   type GuestAction,
   type GuestUpgrade,
 } from "@/lib/auth";
+import { bhutanPhoneError, toE164 } from "@/lib/bhutan-phone";
+import { saveContactPhone } from "@/lib/contact-phone";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { resendGuestEmail, verifyGuestEmail } from "@/lib/email-verification";
@@ -54,6 +57,8 @@ export function GuestWall({
 }) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [showPhoneError, setShowPhoneError] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -76,22 +81,31 @@ export function GuestWall({
       non-emptiness and a 6-character floor, so a guest upgrading here was held to a weaker
       standard than somebody signing up two routes away — for the same account.
     */
+    // The phone field shows its own message, so it is not repeated at the foot of the form.
+    const phoneProblem = bhutanPhoneError(phone, { required: true });
+    setShowPhoneError(phoneProblem != null);
     const problem = nameError(fullName) ?? emailError(email) ?? newPasswordError(password);
-    if (problem) {
+    if (problem || phoneProblem) {
       setError(problem);
       return;
     }
     setBusy(true);
     setError(null);
 
-    const result = await upgradeGuest(createClient(), email.trim(), password, fullName.trim());
+    const result = await upgradeGuest(
+      createClient(),
+      email.trim(),
+      password,
+      fullName.trim(),
+      toE164(phone),
+    );
     setBusy(false);
 
     if (!result.ok) {
       setError(result.error ?? "Couldn't create your account. Please try again.");
       return;
     }
-    settle(result.outcome);
+    await settle(result.outcome);
   }
 
   /**
@@ -105,16 +119,18 @@ export function GuestWall({
     setError(null);
     const outcome = await resumeUpgrade(createClient());
     setBusy(false);
-    settle(outcome);
+    await settle(outcome);
   }
 
-  function settle(outcome: GuestUpgrade) {
+  async function settle(outcome: GuestUpgrade) {
     if (outcome !== "ready") {
       // The account exists; only this browser's session does not prove it yet. Keep the
       // sheet open on its second face rather than closing on a success the RPCs will refuse.
       setMadeAccount(outcome);
       return;
     }
+    // Before the caller retries, so the booking it makes already carries the number.
+    await saveContactPhone(createClient(), phone);
     setMadeAccount(null);
     // Role lives in a server component, so the shell has to re-render before the
     // caller retries against the new session.
@@ -164,6 +180,14 @@ export function GuestWall({
               value={fullName}
               onChange={setFullName}
               required
+            />
+            <BhutanPhoneField
+              label="Mobile number"
+              value={phone}
+              onChange={setPhone}
+              required
+              showError={showPhoneError}
+              hint="So the salon can reach you about a booking"
             />
             <WallField
               label="Email"
