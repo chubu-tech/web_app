@@ -1199,7 +1199,7 @@ export const privacy = {
       items: [
         {
           lead: "Account information",
-          body: "your name and the mobile number you sign in with. Accounts made before sign-up moved to mobile numbers may also have an email address.",
+          body: "your email address, name and mobile number, which you give at sign-up or add to your profile.",
         },
         {
           lead: "Content you create",
@@ -1459,12 +1459,12 @@ export const deletion = {
     // goes immediately, and the function refuses outright for an owner with a live
     // salon rather than orphaning that salon's staff and bookings.
     footnote:
-      "Your sign-in is removed straight away and the mobile number becomes free to use again. If you run a salon on Tho, close or transfer it first — the app will stop you, because deleting an owner would leave their staff and bookings with nobody attached.",
+      "Your sign-in is removed straight away and the email address becomes free to use again. If you run a salon on Tho, close or transfer it first — the app will stop you, because deleting an owner would leave their staff and bookings with nobody attached.",
   },
 
   byEmail: {
     title: "By email, if you cannot sign in",
-    body: `Email ${legal.contactEmail} with "Delete my account" as the subject and the mobile number on the account in the message. We will check that the number is yours, delete the account within ${legal.deletionDays} days and reply to confirm.`,
+    body: `Email ${legal.contactEmail} from the address on the account, with "Delete my account" as the subject. We will delete it within ${legal.deletionDays} days and reply to confirm.`,
   },
 
   removed: {
@@ -1472,7 +1472,7 @@ export const deletion = {
     items: [
       {
         lead: "Your sign-in",
-        body: "your mobile number (and email address, if you had one) and every active session. The number is freed for reuse.",
+        body: "email, password and every active session. The email address is freed for reuse.",
       },
       {
         lead: "Your name, phone number and photo",

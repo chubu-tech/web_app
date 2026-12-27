@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { BrandLockup } from "@/components/ui/brand-lockup";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Icons, IconSize } from "@/components/ui/icons";
-import { BLOCKED_COPY } from "@/lib/account-blocked-copy";
 
 export const metadata: Metadata = {
   title: "Account unavailable",
@@ -100,4 +99,21 @@ export default async function AccountBlockedPage({
  * nothing in the other reads as a bug rather than as two different situations. The
  * salon is not the right place to appeal to either — the operator is.
  */
-const COPY = BLOCKED_COPY;
+const COPY = {
+  deleted: {
+    title: "This account has been deleted",
+    body: "You can't sign in to it any more, and your bookings, saved salons and messages are no longer available here.",
+    detail:
+      "Some records are kept for a period where the law requires it — a completed booking a salon needs for its own accounts, for example.",
+  },
+  suspended: {
+    title: "This account is suspended",
+    body: "You can't book, message, order or join a queue while a suspension is in place.",
+    detail: "If you think this is a mistake, reply to the email you received about it.",
+  },
+  unavailable: {
+    title: "We couldn't load your account",
+    body: "You're signed in, but we can't read your account details — so we've stopped rather than guess what you can do.",
+    detail: "Signing out and back in usually clears it. If it keeps happening, let us know.",
+  },
+} as const;

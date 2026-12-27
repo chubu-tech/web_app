@@ -31,18 +31,11 @@ import { BUSINESS_TYPES, travels as isTravelling, type BusinessType } from "@/li
  * showing it, and the next stop is Settings — because a salon with no services, staff or hours
  * can do nothing yet, and that page is where each of those is.
  */
-export function CreateSalonForm({
-  isFirst,
-  defaultPhone = null,
-}: {
-  isFirst: boolean;
-  /** The owner's own verified mobile (E.164), the salon's number until they change it. */
-  defaultPhone?: string | null;
-}) {
+export function CreateSalonForm({ isFirst }: { isFirst: boolean }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
-  const [phone, setPhone] = useState(defaultPhone ?? "");
+  const [phone, setPhone] = useState("");
   const [type, setType] = useState<BusinessType>("salon");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

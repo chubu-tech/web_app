@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { CreateSalonForm } from "@/components/owner/create-salon-form";
 import { getOwnerContext } from "@/lib/owner/context";
-import { verifiedPhoneE164 } from "@/lib/phone-prompt";
-import { getAccount } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Add a salon" };
 
@@ -19,8 +17,5 @@ export const metadata: Metadata = { title: "Add a salon" };
  */
 export default async function NewSalonPage() {
   const { businesses } = await getOwnerContext();
-  // The salon's number defaults to the owner's verified mobile (QA Q2): an owner who signed
-  // up by phone is never asked to verify it again, so nothing else would fill it in.
-  const defaultPhone = verifiedPhoneE164((await getAccount()).user);
-  return <CreateSalonForm isFirst={businesses.length === 0} defaultPhone={defaultPhone} />;
+  return <CreateSalonForm isFirst={businesses.length === 0} />;
 }

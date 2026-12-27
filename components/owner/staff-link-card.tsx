@@ -4,27 +4,20 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { BhutanPhoneField } from "@/components/ui/bhutan-phone-field";
+import { Field } from "@/components/ui/field";
 import { Icons, IconSize } from "@/components/ui/icons";
 import { ownerErrorMessage } from "@/lib/api/owner-errors";
 import { unlinkStaffMember } from "@/lib/api/owner-setup";
 import {
-  createStaffPhoneInvite,
+  createStaffInvite,
   revokeStaffInvite,
   type PendingInvite,
 } from "@/lib/api/staff-invites";
-import { toE164 } from "@/lib/bhutan-phone";
-import { formatPhoneForDisplay } from "@/lib/phone-auth";
 import { createClient } from "@/lib/supabase/client";
 
 /**
  * Invite someone to a chair, or detach the account already in it — a port of the Login
  * account block in `staff_edit_screen.dart:167-213,426-448`.
- *
- * **New invites go by phone only** (1.9.0, spec 2026-12-23 §5.5): `create_staff_phone_invite`
- * with a Bhutan mobile. A pending **email** invite from before still shows ("Invite sent to
- * name@…") and can still be revoked or accepted; a pending phone invite shows the number as
- * `+975 17 12 34 56`.
  *
  * ## It used to link instantly, and that was the bug
  *
@@ -66,26 +59,18 @@ export function StaffLinkCard({
   pendingInvite: PendingInvite | null;
 }) {
   const router = useRouter();
-  const [phone, setPhone] = useState("");
-  const [showPhoneError, setShowPhoneError] = useState(false);
+  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function invite() {
-    const e164 = toE164(phone);
-    if (e164 == null) {
-      setShowPhoneError(true);
-      return;
-    }
+    const trimmed = email.trim();
+    if (!trimmed) return;
     setBusy(true);
     try {
-      await createStaffPhoneInvite(createClient(), staffId, e164);
-      setPhone("");
-      setShowPhoneError(false);
-      // One sentence, whether or not that number belongs to anyone. See above. The app's
-      // words (`staff_edit_screen.dart`).
-      toast.success(
-        `Invite sent to ${formatPhoneForDisplay(e164)}. They join once they sign in with that number and accept.`,
-      );
+      await createStaffInvite(createClient(), staffId, trimmed);
+      setEmail("");
+      // One sentence, whether or not that address belongs to anyone. See above.
+      toast.success("Invite sent — they join once they accept.");
       router.refresh();
     } catch (caught) {
       toast.error(ownerErrorMessage("inviteStaff", caught));
@@ -151,7 +136,7 @@ export function StaffLinkCard({
             {/* The address, not a name. We do not know — and must not imply — that
                 anybody holds it. */}
             <p className="text-body-sm text-ink">
-              Invite sent to <span className="font-medium">{pendingInvite.label}</span> —
+              Invite sent to <span className="font-medium">{pendingInvite.address}</span> —
               they join once they accept.
             </p>
             <p className="text-caption text-muted mt-xxs">
@@ -178,19 +163,19 @@ export function StaffLinkCard({
         Invite someone to this chair. They&apos;ll be asked to accept, and once they do
         they can sign in and see only their own bookings and schedule.
       </p>
-      <BhutanPhoneField
-        label="Their mobile number"
-        value={phone}
-        onChange={setPhone}
-        required
-        showError={showPhoneError}
-        hint="They sign in with this number to accept."
+      <Field
+        label="Their email"
+        value={email}
+        onChange={setEmail}
+        type="email"
+        placeholder="name@email.com"
+        autoComplete="off"
       />
       <div className="mt-sm">
         <Button
           variant="outlined"
           busy={busy}
-          disabled={!phone.trim()}
+          disabled={!email.trim()}
           onClick={() => void invite()}
         >
           <Icons.send style={{ width: IconSize.xs, height: IconSize.xs }} aria-hidden />

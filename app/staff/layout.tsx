@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { PhoneBanner } from "@/components/auth/add-phone";
 import { StaffHeader } from "@/components/staff/staff-nav";
 import { IdleTimeout } from "@/components/ui/idle-timeout";
-import { phoneBannerShown } from "@/lib/phone-prompt";
-import { getAccount } from "@/lib/session";
 import { getStaffContext } from "@/lib/staff/context";
 
 export const metadata: Metadata = { title: "My day" };
@@ -28,13 +25,10 @@ export default async function StaffLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const { me } = await getStaffContext();
-  const account = await getAccount();
 
   return (
     <div data-shell="owner" className="bg-canvas flex min-h-full flex-col">
       <StaffHeader displayName={me?.displayName ?? null} />
-      {/* Until the stylist has a verified mobile — same banner as the owner console. */}
-      {phoneBannerShown(account.user) ? <PhoneBanner /> : null}
       {/* `id="main"` — the root layout's skip link targets it on every route. */}
       <main id="main" className="flex-1">
         {children}

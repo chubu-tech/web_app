@@ -8,7 +8,6 @@ import { Sheet } from "@/components/ui/sheet";
 import { deleteAccount, deleteAccountRefusal } from "@/lib/api/account";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { DELETE_ACCOUNT_REMOVED_PROFILE } from "@/lib/account-copy";
 
 /**
  * The last thing anyone sees before their account is destroyed — a port of
@@ -17,7 +16,7 @@ import { DELETE_ACCOUNT_REMOVED_PROFILE } from "@/lib/account-copy";
  * ## The copy is a compliance surface, not styling
  *
  * It is ported close to verbatim on purpose. Since `20260806000003` this is a real
- * deletion: the `auth.users` row goes and its number is freed, with no way back. Play only
+ * deletion: the `auth.users` row goes and the email is freed, with no way back. Play only
  * permits the salon to retain past bookings and reviews **where the person is told about
  * that retention**, so the "What the salon keeps" block is the thing that keeps this
  * lawful. Hiding it behind a friendlier one-liner is what gets an app rejected. If it has
@@ -99,7 +98,8 @@ function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
         <GroupLabel>What is removed</GroupLabel>
         <ul className="gap-sm flex flex-col">
           <Line kind="removed">
-            {DELETE_ACCOUNT_REMOVED_PROFILE}
+            Your profile and sign-in — your name, phone number and photo, and the email
+            becomes free to use again
           </Line>
           <Line kind="removed">Saved salons and followed stylists</Line>
           <Line kind="removed">Your chat messages to salons</Line>
