@@ -91,7 +91,7 @@ export function OpenInApp({
       <div className="gap-2 mb-base flex flex-col">
         <a
           href={appLink}
-          className="border-hairline-soft bg-surface-soft px-base gap-2 flex min-h-12 w-full items-center justify-center rounded-md border"
+          className="border-control bg-canvas px-base gap-2 flex min-h-12 w-full items-center justify-center rounded-control border"
         >
           <Icons.mobileApp
             style={{ width: IconSize.xs, height: IconSize.xs }}
@@ -138,7 +138,7 @@ export function OpenInApp({
           */}
           <a
             href={appLink}
-            className="bg-rausch-cta text-on-primary hover:bg-rausch-cta-pressed gap-2 flex min-h-12 items-center justify-center rounded-sm px-4 text-title font-medium"
+            className="bg-rausch-cta text-on-primary hover:bg-rausch-cta-pressed gap-2 flex min-h-12 items-center justify-center rounded-control px-4 text-title font-medium"
           >
             <Icons.mobileApp
               style={{ width: IconSize.xs, height: IconSize.xs }}
@@ -157,7 +157,7 @@ export function OpenInApp({
                 href={store}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-hairline text-ink bg-canvas hover:bg-surface-soft gap-2 flex min-h-12 items-center justify-center rounded-sm border px-4 text-title font-medium"
+                className="border-control text-ink bg-canvas hover:bg-surface-soft gap-2 flex min-h-12 items-center justify-center rounded-control border px-4 text-title font-medium"
               >
                 <Icons.download
                   style={{ width: IconSize.xs, height: IconSize.xs }}
@@ -177,7 +177,7 @@ export function OpenInApp({
                   href={APP_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border-hairline text-ink bg-canvas hover:bg-surface-soft flex min-h-12 items-center justify-center rounded-sm border px-4 text-title font-medium"
+                  className="border-control text-ink bg-canvas hover:bg-surface-soft flex min-h-12 items-center justify-center rounded-control border px-4 text-title font-medium"
                 >
                   App Store
                 </a>
@@ -185,7 +185,7 @@ export function OpenInApp({
                   href={PLAY_STORE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border-hairline text-ink bg-canvas hover:bg-surface-soft flex min-h-12 items-center justify-center rounded-sm border px-4 text-title font-medium"
+                  className="border-control text-ink bg-canvas hover:bg-surface-soft flex min-h-12 items-center justify-center rounded-control border px-4 text-title font-medium"
                 >
                   Google Play
                 </a>

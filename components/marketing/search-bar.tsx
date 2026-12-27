@@ -102,28 +102,11 @@ export function SearchBar({
   return (
     <div className="flex flex-col gap-3">
       {/*
-        **The signature element of the reference, and now of this page.**
-
-        `search-bar-pill`: a white surface at 9999px radius and 64px tall, carrying
-        the one shadow tier, divided into segments by vertical hairlines and
-        terminated by a circular accent orb. Every measurement here comes from
-        `../tho/DESIGN.md` — 64px bar, 48px orb, hairline dividers.
-
-        It used to be a cream `rounded-slab-lg` tray with a black "Search" pill on
-        the end. On a page whose canvas is now white, a cream tray reads as an
-        unexplained second surface, and the black pill spent the strongest control
-        on the page on the one action that fetches nothing.
-
-        No `backdrop-blur` here on purpose: `backdrop-filter` creates a stacking
-        context, which would trap the open panel's z-index inside this row and let
-        the salon grid paint over it.
+        Three fields in one 12px rectangle with the control edge, divided by
+        hairlines, and the button that closes them. No shadow, and no
+        `backdrop-filter`, which would trap the open panel's z-index in this row.
       */}
-      <div
-        className={cn(
-          "bg-paper ring-hairline shadow-card flex flex-col gap-1 rounded-lg p-2 ring-1 ring-inset",
-          "sm:h-16 sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:py-0 sm:pr-2 sm:pl-2",
-        )}
-      >
+      <div className="bg-canvas border-control rounded-control flex flex-col gap-1 border p-1 sm:flex-row sm:items-center sm:gap-0">
         <SearchPanel
           icon={Search}
           label={copy.treatment.label}
@@ -301,7 +284,7 @@ export function SearchBar({
           />
 
           <div className="border-hairline-soft border-t px-5 py-4">
-            <p className="text-muted text-caption-sm font-semibold tracking-[0.16em] uppercase">
+            <p className="text-muted text-caption font-medium">
               {copy.when.timeLabel}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -325,34 +308,23 @@ export function SearchBar({
               )}
             </div>
             {/* Says what the filter can actually do. */}
-            <p className="text-muted-soft mt-3 text-caption-sm leading-relaxed">
+            <p className="text-muted mt-3 text-caption-sm leading-relaxed">
               {copy.when.note}
             </p>
           </div>
         </SearchPanel>
 
-        {/*
-          The `search-orb`. Circular and 48px from `sm` up, where it is the hottest
-          single colour moment on the page; a full-width labelled pill below that,
-          because a bare 48px circle at the foot of a stacked column of three
-          segments reads as a decoration rather than the control that closes them.
-
-          `sm:sr-only` keeps the word in the accessible name at every width, so the
-          orb needs no `aria-label` that could drift from the visible label.
-        */}
-        <div className="p-1 sm:p-0 sm:pl-2">
-          <button
-            type="button"
-            onClick={close}
-            className={cn(
-              "bg-rausch-cta hover:bg-rausch-cta-pressed text-title inline-flex h-12 w-full items-center justify-center gap-2 rounded-full font-medium text-white",
-              "transition-colors duration-200 sm:size-12 sm:w-12 sm:shrink-0",
-            )}
-          >
-            <Search className="size-5 shrink-0" strokeWidth={2.2} aria-hidden />
-            <span className="sm:sr-only">{copy.submit}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={close}
+          className={cn(
+            "bg-rausch-cta hover:bg-rausch-cta-pressed text-title rounded-control inline-flex h-12 w-full items-center justify-center gap-2 px-5 font-medium text-white",
+            "transition-colors duration-200 sm:ml-1 sm:w-auto sm:shrink-0",
+          )}
+        >
+          <Search className="size-5 shrink-0" strokeWidth={2.2} aria-hidden />
+          {copy.submit}
+        </button>
       </div>
 
       {locationError && (
@@ -445,7 +417,7 @@ function MonthGrid({
           <span
             key={i}
             aria-hidden
-            className="text-muted-soft grid h-7 place-items-center text-caption-sm font-semibold"
+            className="text-muted grid h-7 place-items-center text-caption-sm font-semibold"
           >
             {initial}
           </span>

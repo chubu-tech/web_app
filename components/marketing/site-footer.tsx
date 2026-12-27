@@ -2,9 +2,7 @@ import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { brand, footer } from "@/lib/marketing/content";
 import { cn } from "@/lib/marketing/utils";
-import { TextileRule } from "./ui/bhutan";
 import { DabtongCredit } from "./ui/dabtong-mark";
-import { Reveal, RevealGroup } from "./ui/reveal";
 import { Container } from "./ui/section";
 import { SOCIAL_ICONS, type SocialKey } from "./ui/social-icons";
 import { WaitlistCta } from "./waitlist-cta";
@@ -45,8 +43,7 @@ import { WaitlistCta } from "./waitlist-cta";
  *    they were split in the first place.
  * 4. **Visible contact labels.** "Email" above an address helps everybody, not only a screen
  *    reader, and a bare `+975 17 71 65 23` under a bare address reads as one run of text.
- * 5. **`RevealGroup`** still wraps the band, so it staggers as one gesture rather than
- *    firing an observer per column.
+ * 5. **The band renders at rest**: no scroll reveal, so it reads with scripts off.
  *
  * ## The surface is `bg-canvas`, and `paper` is what sits on it
  *
@@ -70,6 +67,8 @@ export function SiteFooter() {
     instagram: brand.social.instagram || "/",
   };
 
+  // Photo credits: `footer.credits` is added by Task 4.3; nothing renders until then.
+  const credits = (footer as { credits?: string }).credits;
   const legalLinks = footer.legal.links.filter((link) => link.href.length > 0);
 
   return (
@@ -83,10 +82,9 @@ export function SiteFooter() {
           rather than as a rank of equal-weight lists. Below `lg` they stack, which is this
           site's rule for every grid on it: reduce columns, never reflow rows.
         */}
-        <RevealGroup className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           {/* ── The mast ──────────────────────────────────────────────── */}
-          <Reveal asChild className="lg:col-span-5">
-            <div>
+          <div className="lg:col-span-5">
               <span className="flex items-center gap-2.5">
                 {/* The mark carries its own crimson ground, so it needs no tile — but it
                     does need `overflow-hidden` to take the shape. `rounded-full` matches
@@ -100,15 +98,13 @@ export function SiteFooter() {
                     className="size-full object-cover"
                   />
                 </span>
-                {/* Fraunces, as in the header. `typography.md`'s rule for editorial pages:
+                {/* Bricolage, as in the header. `typography.md`'s rule for editorial pages:
                     collapsing the wordmark into the body family flattens the hierarchy and
                     the page reads un-branded. */}
                 <span className="text-subheading text-ink font-display font-semibold">
                   {brand.name}
                 </span>
               </span>
-
-              <TextileRule className="mt-5 w-24" />
 
               {/* 34rem written out, not `max-w-lg`. `globals.css` declares `--spacing-lg`,
                   and a named width resolves against the spacing namespace before
@@ -157,18 +153,14 @@ export function SiteFooter() {
                   It belongs here rather than in the legal basement because it is part
                   of who this is — the same block as the wordmark and the contact rows
                   — and not a piece of small print. It is also the **only** place the
-                  credit appears on the five document routes, and the only place it
-                  appears at all without JavaScript: `SupporterCredit` is a hero byline
-                  and starts at `opacity: 0` like every other reveal on the site. */}
+                  credit appears on the five document routes. */}
               <div className="border-hairline-soft mt-8 border-t pt-6">
                 <DabtongCredit />
               </div>
             </div>
-          </Reveal>
 
           {/* ── The content beside it ─────────────────────────────────── */}
-          <Reveal asChild className="lg:col-span-6 lg:col-start-7">
-            <div>
+          <div className="lg:col-span-6 lg:col-start-7">
               {/*
                 The signup leads, because it is the only thing down here somebody can *do*.
                 In the old footer it was the fifth of five equal columns and the narrowest
@@ -224,8 +216,7 @@ export function SiteFooter() {
                 </nav>
               ) : null}
             </div>
-          </Reveal>
-        </RevealGroup>
+        </div>
 
         {/* ── The legal band ──────────────────────────────────────────────
             Copyright and the social icons — which are here rather than in a titled "Follow
@@ -272,15 +263,18 @@ export function SiteFooter() {
             © {year} {brand.name}. {footer.rights}
           </span>
         </div>
+        {credits ? (
+          <p className="text-muted text-caption pb-6">{credits}</p>
+        ) : null}
       </Container>
     </footer>
   );
 }
 
-/** The small tracked label above a link row. */
+/** The small label above a link row. */
 function LinkRowLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-muted text-caption-sm font-semibold tracking-[0.14em] uppercase">
+    <h2 className="text-muted text-caption-sm font-semibold">
       {children}
     </h2>
   );
@@ -323,7 +317,7 @@ function FooterLink({
     <li className="after:bg-border-strong flex items-center gap-3 after:size-0.5 after:shrink-0 after:rounded-full after:content-[''] last:after:hidden">
       <a
         href={href}
-        className="text-body hover:text-ink text-body-sm whitespace-nowrap transition-colors duration-200"
+        className="text-body hover:text-ink text-body-sm inline-flex min-h-11 items-center whitespace-nowrap transition-colors duration-200 sm:min-h-0"
       >
         {children}
       </a>
@@ -355,7 +349,7 @@ function ContactRow({
         {href ? (
           <a
             href={href}
-            className="text-ink hover:text-rausch text-body-sm break-words transition-colors duration-200"
+            className="text-ink hover:text-rausch text-body-sm inline-flex min-h-11 items-center wrap-anywhere transition-colors duration-200 sm:min-h-0"
           >
             {value}
           </a>

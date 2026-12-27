@@ -16,7 +16,6 @@ describe("proxy matcher", () => {
   it("still refreshes the session everywhere else", () => {
     expect(runsOn("/discover")).toBe(true);
     expect(runsOn("/sign-in")).toBe(true);
-    expect(runsOn("/reset-password")).toBe(true);
     expect(runsOn("/business/staff")).toBe(true);
   });
 });

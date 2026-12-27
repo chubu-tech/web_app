@@ -108,6 +108,24 @@ export function isGuestRefusal(error: unknown): boolean {
   return errorCode(error) === BOOKING_ERROR.guestRefused;
 }
 
+/**
+ * True when the request never got an answer: offline, DNS, a dropped connection.
+ *
+ * The booking may still have been made — the request can reach the server and the reply
+ * be lost — so the caller must keep its idempotency key and let the customer press Book
+ * again, which replays that key instead of making a second booking. supabase-js reports
+ * these with no `code` and the browser's fetch message (Chrome "Failed to fetch", Safari
+ * "Load failed", Firefox "NetworkError when attempting to fetch resource").
+ */
+export function isNetworkFailure(error: unknown): boolean {
+  if (error instanceof TypeError) return true;
+  const { code, message } = asPgError(error);
+  if (code) return false;
+  return /failed to fetch|load failed|networkerror|network request failed|fetch failed/i.test(
+    message ?? "",
+  );
+}
+
 /** True when the slot was taken between loading it and confirming. */
 export function isSlotTaken(error: unknown): boolean {
   return errorCode(error) === BOOKING_ERROR.slotTaken;

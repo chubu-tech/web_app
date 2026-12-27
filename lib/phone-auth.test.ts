@@ -5,7 +5,6 @@ import {
   C_CAPTCHA,
   C_COOLDOWN,
   C_DAILY_LIMIT,
-  C_RESET_EMAIL_FAILED,
   C_NO_ACCOUNT,
   C_PHONE_TAKEN,
   C_PHONE_TAKEN_ADDING,
@@ -17,7 +16,6 @@ import {
   INSTALL_ID_KEY,
   OTP_LENGTH,
   OtpTicketError,
-  PASSWORD_RESET_REDIRECT,
   RESEND_COOLDOWN_SECONDS,
   codeError,
   confirmPhoneVerification,
@@ -27,14 +25,11 @@ import {
   hasVerifiedPhone,
   isCompleteCode,
   parseLadder,
-  passwordResetErrorMessage,
   phoneAuthErrorMessage,
   requestOtpTicket,
   resendLabel,
   secondsLeft,
-  sendPasswordReset,
   sendPhoneCode,
-  signInWithEmail,
   startPhoneVerification,
   verifyPhoneCode,
 } from "./phone-auth";
@@ -49,8 +44,6 @@ function fakeClient(answers: {
   updateUser?: { error: unknown };
   verifyOtp?: { data?: unknown; error: unknown };
   refreshSession?: { data: unknown; error: unknown };
-  signInWithPassword?: { error: unknown };
-  resetPasswordForEmail?: { error: unknown };
   rpc?: { data: unknown; error: unknown };
 } = {}) {
   const calls: { name: string; args: unknown[] }[] = [];
@@ -78,8 +71,6 @@ function fakeClient(answers: {
         "refreshSession",
         () => answers.refreshSession ?? { data: { session: { access_token: "x" }, user: { id: "u1", is_anonymous: false } }, error: null },
       ),
-      signInWithPassword: record("signInWithPassword", () => answers.signInWithPassword ?? { error: null }),
-      resetPasswordForEmail: record("resetPasswordForEmail", () => answers.resetPasswordForEmail ?? { error: null }),
       getUser: async () => ({ data: { user: { id: "u1" } } }),
     },
     from: vi.fn(() => profileUpdate),
@@ -94,10 +85,6 @@ describe("constants", () => {
   it("codes are 8 digits and resends wait 60 seconds", () => {
     expect(OTP_LENGTH).toBe(8);
     expect(RESEND_COOLDOWN_SECONDS).toBe(60);
-  });
-
-  it("the reset link goes to the web page", () => {
-    expect(PASSWORD_RESET_REDIRECT).toBe("https://bhutansalons.com/reset-password");
   });
 });
 
@@ -243,7 +230,7 @@ describe("verifyPhoneCode", () => {
   });
 });
 
-describe("adding a phone to the signed-in account (guest upgrade, email account)", () => {
+describe("adding a phone to the signed-in account (guest upgrade, older account)", () => {
   it("gets a ticket, then attaches the phone to the same user", async () => {
     const { client, calls } = fakeClient();
     await startPhoneVerification(client, {
@@ -422,23 +409,6 @@ describe("formatPhoneForDisplay", () => {
   });
 });
 
-describe("email sign-in (existing accounts only)", () => {
-  it("signs in with a password", async () => {
-    const { client, calls } = fakeClient();
-    await signInWithEmail(client, " a@b.co ", "pw123456");
-    expect(calls[0]).toEqual({ name: "signInWithPassword", args: [{ email: "a@b.co", password: "pw123456" }] });
-  });
-
-  it("sends the reset link to the web page", async () => {
-    const { client, calls } = fakeClient();
-    await sendPasswordReset(client, " a@b.co ");
-    expect(calls[0]).toEqual({
-      name: "resetPasswordForEmail",
-      args: ["a@b.co", { redirectTo: "https://bhutansalons.com/reset-password" }],
-    });
-  });
-});
-
 describe("QA 2026-12-23 copy", () => {
   it("the hook's no-ticket refusal is about the security check", () => {
     const e = {
@@ -452,17 +422,5 @@ describe("QA 2026-12-23 copy", () => {
   it("Q9: the empty-wallet answer, and its echo on Auth's retry, read 'couldn't send'", () => {
     const e = { name: "AuthApiError", status: 503, message: "Error sending code: we couldn't send a code right now" };
     expect(phoneAuthErrorMessage(e)).toBe(C_SEND_FAILED);
-  });
-
-  it("a reset email that can't go out says so", () => {
-    for (const e of [
-      { name: "AuthApiError", status: 500, code: "unexpected_failure", message: "Error sending recovery email" },
-      { name: "AuthApiError", status: 400, code: "email_address_invalid", message: 'Email address "a@b.test" is invalid' },
-    ]) {
-      expect(passwordResetErrorMessage(e)).toBe(C_RESET_EMAIL_FAILED);
-    }
-    expect(C_RESET_EMAIL_FAILED).toBe("We couldn't send the reset email right now. Please try again later.");
-    expect(passwordResetErrorMessage({ status: 429, message: "email rate limit exceeded" })).toBe(C_TOO_MANY);
-    expect(passwordResetErrorMessage(new TypeError("Failed to fetch"))).toMatch(/Network trouble/);
   });
 });

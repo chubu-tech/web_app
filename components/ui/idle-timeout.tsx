@@ -211,7 +211,7 @@ export function IdleTimeout({
           aria-live="assertive"
           className="px-base pb-base fixed inset-x-0 bottom-0 z-50 flex justify-center"
         >
-          <div className="border-hairline bg-surface shadow-card gap-base px-lg py-md tablet:flex-row tablet:items-center flex w-full max-w-[560px] flex-col items-start rounded-xl border">
+          <div className="bg-canvas shadow-card gap-base px-lg py-md tablet:flex-row tablet:items-center flex w-full max-w-[560px] flex-col items-start rounded-md">
             <div className="min-w-0 flex-1">
               <p className="text-title text-ink font-semibold">Still there?</p>
               <p className="text-body-sm text-body mt-xs">
@@ -226,14 +226,14 @@ export function IdleTimeout({
               <button
                 type="button"
                 onClick={() => bumpRef.current(true)}
-                className="bg-rausch-cta text-on-primary text-title hover:bg-rausch-cta-pressed px-lg inline-flex min-h-11 items-center rounded-full font-medium"
+                className="bg-rausch-cta text-on-primary text-title hover:bg-rausch-cta-pressed px-lg inline-flex min-h-11 items-center rounded-control font-medium"
               >
                 Stay signed in
               </button>
               <button
                 type="button"
                 onClick={() => signOutRef.current()}
-                className="text-title text-muted hover:text-ink px-md inline-flex min-h-11 items-center rounded-full font-medium"
+                className="text-title text-muted hover:text-ink px-md inline-flex min-h-11 items-center rounded-control font-medium"
               >
                 Sign out
               </button>

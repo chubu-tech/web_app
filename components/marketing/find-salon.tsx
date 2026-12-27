@@ -14,9 +14,9 @@ import {
   type Match,
   type Query,
 } from "@/lib/marketing/search";
-import { Container, Eyebrow, Section, SectionHeading } from "./ui/section";
+import { proofLine } from "./proof";
+import { Container, Section } from "./ui/section";
 import { Rail } from "./ui/rail";
-import { Reveal, RevealGroup } from "./ui/reveal";
 import { SalonCard } from "./salon-card";
 import { SearchBar } from "./search-bar";
 
@@ -94,11 +94,7 @@ export function FindSalon({ index }: { index: SalonIndex }) {
     return (
       <Section id="find" aria-labelledby="find-title">
         <Container>
-          <SectionHeading
-            title={searchCopy.title}
-            body={copy.offline}
-            titleId="find-title"
-          />
+          <Heading body={copy.offline} />
         </Container>
       </Section>
     );
@@ -107,18 +103,10 @@ export function FindSalon({ index }: { index: SalonIndex }) {
   return (
     <Section id="find" aria-labelledby="find-title">
       <Container>
-        <SectionHeading
-          title={searchCopy.title}
-          body={searchCopy.body}
-          titleId="find-title"
-        />
+        <Heading facts={proofLine(index)} body={searchCopy.body} />
 
-        {/* `relative z-40` is load-bearing, not decoration.
-            Every salon card is wrapped in <Reveal>, which animates opacity and
-            y — so each card is its own stacking context with `z-index: auto`.
-            Those paint in the same layer as any z-auto ancestor of the panel,
-            and the cards come later in the DOM, so without a positive z-index
-            here the open dropdown is painted over by the grid below it. */}
+        {/* `relative z-40` keeps the open dropdown above the salon cards, which
+            are positioned elements later in the DOM. */}
         <div className="relative z-40 mt-10">
           <SearchBar
             index={index}
@@ -187,7 +175,7 @@ export function FindSalon({ index }: { index: SalonIndex }) {
                 action={
                   origin ? undefined : (
                     // Geometry matched to `Button`'s `ghost` variant — 48px tall,
-                    // pill, hairline stroke — so the one control inside a band
+                    // 12px corners, control edge — so the one control inside a band
                     // header is the same object as every other control on the page.
                     // It stays a bare `<button>` rather than becoming one because it
                     // carries a leading icon, and `Button` wraps its children in a
@@ -196,7 +184,7 @@ export function FindSalon({ index }: { index: SalonIndex }) {
                       type="button"
                       onClick={locate}
                       disabled={locating}
-                      className="text-ink ring-border-strong hover:ring-ink hover:bg-surface-soft text-title inline-flex h-12 shrink-0 items-center gap-2 rounded-full px-5 font-medium ring-1 ring-inset transition-colors disabled:opacity-50"
+                      className="text-ink ring-control hover:ring-ink hover:bg-surface-soft text-title rounded-control inline-flex h-12 shrink-0 items-center gap-2 px-5 font-medium ring-1 ring-inset transition-colors disabled:opacity-50"
                     >
                       <LocateFixed className="text-rausch size-4" aria-hidden />
                       {locating ? searchCopy.place.locating : copy.nearbyAction}
@@ -225,6 +213,24 @@ export function FindSalon({ index }: { index: SalonIndex }) {
   );
 }
 
+/** The section's h2, the live counts under it and the lede. */
+function Heading({ facts, body }: { facts?: string; body: string }) {
+  return (
+    <div className="max-w-[44rem]">
+      <h2
+        id="find-title"
+        className="text-editorial-lg font-display text-ink font-semibold text-balance"
+      >
+        {searchCopy.title}
+      </h2>
+      {facts && (
+        <p className="text-muted text-body-md mt-3 tabular-nums">{facts}</p>
+      )}
+      <p className="text-body text-body-lg mt-4 max-w-[38rem]">{body}</p>
+    </div>
+  );
+}
+
 /** One labelled band of salons. */
 function Band({
   title,
@@ -244,7 +250,7 @@ function Band({
     <div className="border-hairline-soft mt-12 border-t pt-10 first:mt-10 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <Eyebrow>{title}</Eyebrow>
+          <h3 className="text-ink text-heading font-semibold">{title}</h3>
           <p className="text-body text-body-lg mt-2 max-w-[38rem]">{body}</p>
         </div>
         {action}
@@ -309,29 +315,18 @@ const CARD_SIZES =
  * before the next section of the page, and no way to tell from the first card that
  * there were three more. The rail puts the whole band in one screen at every width:
  * see `ui/rail.tsx` for the mechanics and for why the arrows stop at 640.
- *
- * **`RevealGroup` rather than a `Reveal` per card**, and that is a correctness fix
- * rather than a tidier way to stagger. `Reveal` animates on `whileInView`, so inside a
- * horizontal scroller every card past the right edge is out of view *at rest* — the
- * grid's per-card observers would have left the second, third and fourth salons at
- * `opacity: 0` until each was swiped into view, which on a rail whose whole job is to
- * suggest there is more looks exactly like a band with one salon in it. The group
- * observes the row as a whole and staggers its children from there, so the cards you
- * cannot see yet are already drawn when you reach them.
  */
 function SalonRail({ matches, label }: { matches: Match[]; label: string }) {
   return (
-    <RevealGroup className="mt-7" stagger={0.06}>
+    <div className="mt-7">
       <Rail label={label}>
         {matches.map((match) => (
           <li key={match.salon.id} className={`${CARD_WIDTHS} ${CARD_FLEX}`}>
-            <Reveal asChild>
-              <SalonCard match={match} sizes={CARD_SIZES} />
-            </Reveal>
+            <SalonCard match={match} sizes={CARD_SIZES} />
           </li>
         ))}
       </Rail>
-    </RevealGroup>
+    </div>
   );
 }
 

@@ -37,7 +37,7 @@ export function QtyStepper({
         disabled={disabled}
         onClick={() => onChange(qty - 1)}
         aria-label={qty === 1 ? `Remove ${label}` : `One fewer ${label}`}
-        className="border-hairline text-ink hover:bg-surface-soft grid size-8 place-items-center rounded-full border disabled:opacity-50"
+        className="border-control text-ink hover:bg-surface-soft grid size-8 place-items-center rounded-control border disabled:opacity-50"
       >
         <Icons.minus style={{ width: IconSize.xxs, height: IconSize.xxs }} aria-hidden />
       </button>
@@ -49,7 +49,7 @@ export function QtyStepper({
         disabled={disabled}
         onClick={() => onChange(qty + 1)}
         aria-label={`One more ${label}`}
-        className="border-hairline text-ink hover:bg-surface-soft grid size-8 place-items-center rounded-full border disabled:opacity-50"
+        className="border-control text-ink hover:bg-surface-soft grid size-8 place-items-center rounded-control border disabled:opacity-50"
       >
         <Icons.add style={{ width: IconSize.xxs, height: IconSize.xxs }} aria-hidden />
       </button>

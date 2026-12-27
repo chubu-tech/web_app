@@ -76,7 +76,7 @@ export function ReviewBookingButton({
         photoUrls: urls,
       });
       setSession(null);
-      toast.success("Thanks for your review!");
+      toast.success("Thanks for your review");
       router.refresh();
     } catch (caught) {
       toast.error(bookingErrorMessage(caught, "Couldn't submit review."));

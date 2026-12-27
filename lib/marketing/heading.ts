@@ -1,6 +1,6 @@
 /**
- * Display-heading parsing. Lives outside the client component so server
- * components can call it while `<TextReveal>` stays a client boundary.
+ * Display-heading parsing. A plain module, so server and client components can both
+ * call it.
  */
 
 /** A word in a display heading. Objects opt into the accent style. */
@@ -10,7 +10,7 @@ export type RevealWord = string | { text: string; accent?: boolean };
 export type RevealLines = readonly (readonly RevealWord[])[];
 
 /**
- * Parse a heading string into `TextReveal` lines. Words wrapped in underscores
+ * Parse a heading string into lines of words. Words wrapped in underscores
  * become accents — a weight drop against the heading, not a second family — and
  * `|` forces a line break.
  *

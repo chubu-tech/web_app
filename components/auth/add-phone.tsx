@@ -21,7 +21,7 @@ import { createClient } from "@/lib/supabase/client";
  * `phone_change` code, a session refresh), so the salon, bookings and history all stay. A
  * number on another account gets "That number is on another Tho account…" and nothing moves.
  *
- * - {@link AddPhonePrompt}: the customer sheet after an email sign-in. Dismissible.
+ * - {@link AddPhonePrompt}: the customer sheet, for an older account with no number. Dismissible.
  * - {@link PhoneBanner}: owners and staff, on their shell until verified. Never dismissible,
  *   never in the way.
  * - {@link VerifyMobileRow}: the "Mobile number · Verify" settings row.

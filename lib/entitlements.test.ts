@@ -121,11 +121,11 @@ describe("tierForFeature", () => {
 });
 
 describe("the price list", () => {
-  it("carries the final launch prices, with no free tier", () => {
+  it("carries the December 2026 prices, with no free tier", () => {
     expect(PLAN_TIERS.map((t) => t.priceLabel)).toEqual([
-      "Nu 399/mo",
-      "Nu 699/mo",
-      "Nu 1,499/mo",
+      "Nu 999/mo",
+      "Nu 2,499/mo",
+      "Nu 4,499/mo",
     ]);
     for (const tier of PLAN_TIERS) {
       expect(tier.priceLabel.toLowerCase()).not.toContain("free");

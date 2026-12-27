@@ -128,7 +128,7 @@ export default async function MyOrderPage({
       {order.businessName ? (
         <Link
           href={`/salon/${order.businessId}`}
-          className="border-hairline-soft p-md gap-md hover:bg-surface-soft mb-lg flex items-center rounded-md border"
+          className="border-hairline-soft py-md gap-md hover:bg-surface-soft mb-lg flex items-center border-y"
         >
           <span className="bg-surface-soft text-ink grid size-10 shrink-0 place-items-center rounded-sm">
             <Icons.salon style={{ width: IconSize.xs, height: IconSize.xs }} aria-hidden />

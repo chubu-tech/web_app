@@ -351,63 +351,48 @@ lives.
 Adding a walk-in is deliberately not a destination in either client: it is something you do *to*
 a day, and it is reached from the calendar.
 
-## Discover leads with the offer
+## Discover leads with the search
 
-The row order is **Offers · Services · Recommended · Nearby · Top rated · Available today**, and
-two things about it are decisions rather than an accident of the port.
+The page opens on the location line, the Salons/Products switch and **a search field that is
+always on screen** — a 12px rectangle with a `border-control` edge, full width on a phone and, from
+`tablet`, on the switch's row taking the width the QR link and the filter icon leave. It used to
+hide behind a magnifier toggle, which put the page's commonest action one press away.
 
-**Offers is first, and it used to be fifth.** It sat between Nearby and Top rated, which is where
-a *browse* row belongs and not where a promotion does: an offer is the only thing on this page
-with an expiry on it, so anything that pushes it below the fold spends the part of it that is
-perishable. The row renders **nothing at all** when no salon has one — which is the majority
-state, 1 live offer against 14 approved salons — so a visitor with nothing on sale still opens on
-Services, with no gap and no empty heading where this would have been.
+The salon row order is **Services · Nearby · Offers · Top rated · Recommended · Available today**,
+then the All salons section. Services is one compact line of chips, each with its small glyph,
+scrolling itself, `aria-pressed` on the selected one. Nearby reads "Salons near you" and is empty
+until a location fix resolves, so the page never invents copy for it. Offers is third, not first
+(it was first until 2026-12-23): the browse answers what the visitor came for, and a promotion
+interrupts it rather than walls it off. Every row renders **nothing** when it has nothing, so the
+order is only ever as long as the data.
 
-**The eager cover moves with it rather than being held twice.** `priority` marks the LCP
-candidate, and two preloaded covers compete for one connection so neither arrives sooner. Offers
-takes the flag whenever there is an offer to draw, because it is then the largest thing above the
-fold; `RecommendedRow` keeps it on every other load, which is most of them. That is what
-`priority={offers.length === 0}` in `discover.tsx` is doing, and it is the whole reason the two
-rows know about each other at all.
+**The LCP rule: `priority` goes to exactly one row — the first non-empty one in that order.**
+`discover.tsx` computes `priorityRow` from the data it already holds (`nearby`, `offers`,
+`topRated(inRange)`, `ranked`, the available-today entries) and passes the flag to that row alone,
+because two eager covers compete for one connection and neither arrives sooner. With no location
+fix Nearby is empty, so the flag falls through to the next row with a card to draw.
 
-### The offer is a banner, and the four animations each answer something
+### The offer is a banner, and it does not move
 
 `OffersRow` was a 260px salon card with a 92px cover strip, which made the discount the smallest
 element on it and put the salon's photograph where the price should have been. It is now a banner:
-the cover is the **ground**, behind a scrim, with the discount as a stamped medallion and the
-title set over the top. It is the only surface in the customer shell where text sits on a
-photograph — which is exactly what makes it read as a promotion rather than as another row of
-salons.
+the cover is the **ground**, behind a scrim, with the discount as a solid medallion and the title
+set over the top. It is the only surface in the customer shell where text sits on a photograph.
 
+- **No animation (decision of 2026-12-23).** It used to stagger in, stamp its medallion, pass a
+  sheen and slowly pan the cover. None of that said anything the number did not. Its pills are
+  solid (`bg-canvas`, and the countdown `bg-ink`), with no blur and no uppercase.
 - **One offer fills the row; two or more become a rail.** A width is the *only* difference — same
-  banner, same markup, same animations — so there is no second component to keep in step, and the
-  second offer a salon publishes turns this into a carousel with nothing to change. A 464px card
-  parked in a 915px column reads as a rail whose other cards failed to load, which is what the
-  live single-offer case actually looked like.
+  banner, same markup — so the second offer a salon publishes turns this into a carousel with
+  nothing to change.
 - **The scrim's stops are positioned, and that is the difference between a scrim and a tint.** An
-  evenly-spread gradient puts its midpoint at 50%, so the darkness the title needs is spent
-  halfway up the photograph. Front-loading it (90% → 55% by 35% → clear by 72%) keeps the top
-  third as the photograph it is while guaranteeing the bottom third can carry white text over
-  **any** upload — the file is owner-supplied and is as often a bright price list as a dark
-  interior. Worst case measured against a pure-white cover: 5.3:1 under the title.
-- **The four keyframes are in `globals.css`, not inline**, and three of them are one-shot
-  entrances with `both` fill so the app-wide reduced-motion rule resolves each to its finished
-  state. `offer-drift` is the only infinite one and is safe to truncate, because the end of a pan
-  is still a filled box.
-- **The overscan lives in the keyframe and nowhere else.** A `scale-` utility carrying an
-  arbitrary 1.06 on the same element would not be belt and braces: Tailwind 4 emits that as the
-  CSS `scale` property — the compiled declaration is `scale:1.06`, not a `transform` — and a
-  `scale` property *composes* with a keyframe's `transform: scale(...)` rather than being
-  overridden by it, so the pan would silently run 1.12 → 1.19. Read off the compiled sheet, not
-  assumed. (Written without the bracket, on purpose: the scanner reads this file.)
-- **The sheen travels in units of its own width, not the banner's.** The strip is `w-1/3`, so
-  `translateX(440%)` clears the right edge and the 240% that looked right on paper stalled it at
-  80% — a bright band parked over the type. Recompute it if that width changes.
+  evenly-spread gradient spends the darkness the title needs halfway up the photograph.
+  Front-loading it (90% -> 55% by 35% -> clear by 72%) keeps the top third as the photograph it is
+  while guaranteeing the bottom third can carry white text over **any** upload — the file is
+  owner-supplied and is as often a bright price list as a dark interior. Worst case measured
+  against a pure-white cover: 5.3:1 under the title.
 - **The countdown is in the pill or in the meta line, never both.** It shipped in both for one
-  build and read *"Norzin Salon & Spa · 6 days left"* under a pill already saying *"6 days left"*
-  — and at 390px the duplicate was what pushed the salon's own name into an ellipsis, the one
-  fact on that line a customer cannot get from anywhere else on the banner. Caught by looking at
-  it at 390, not by reading the join.
+  build and at 390px the duplicate pushed the salon's own name into an ellipsis.
 
 ### "Book again" is gone, and it is not coming back by accident
 

@@ -11,8 +11,7 @@ import { jwtIsAnonymous } from "./jwt-claims";
  * - **Guest** — a real *anonymous* Supabase session. Reads work identically, and
  *   favourites/follows persist, but the server refuses anything that commits
  *   them: booking, joining a queue, ordering, redeeming, messaging.
- * - **Registered** — a verified mobile (or, for older accounts, a confirmed email);
- *   everything unlocked.
+ * - **Registered** — a verified mobile; everything unlocked.
  *
  * The guest tier exists so that upgrading keeps the **same user id**, which is
  * why a guest's saved salons survive sign-up. That is the reason the app chose
@@ -100,10 +99,22 @@ export async function ensureGuestSession(
   } = await supabase.auth.getUser();
   if (user) return user;
 
-  const { data, error } = await supabase.auth.signInAnonymously();
-  if (error) return null;
-  return data.user;
+  // One sign-in per client, however many callers ask at once. The time step asks for
+  // every stylist's slots in parallel; without this each request would mint its own
+  // anonymous user and the last one to land would win the cookie.
+  let pending = pendingGuestSignIn.get(supabase);
+  if (!pending) {
+    pending = supabase.auth
+      .signInAnonymously()
+      .then(({ data, error }) => (error ? null : data.user))
+      .catch(() => null)
+      .finally(() => pendingGuestSignIn.delete(supabase));
+    pendingGuestSignIn.set(supabase, pending);
+  }
+  return pending;
 }
+
+const pendingGuestSignIn = new WeakMap<SupabaseClient, Promise<User | null>>();
 
 /**
  * What became of an attempt to turn a guest into a registered account.
@@ -127,9 +138,6 @@ export type GuestUpgrade =
   to book"* **after** creating one, as often as they retried — the defect upstream fixed in
   `e71dfa0`. The phone upgrade (`confirmPhoneVerification` in `lib/phone-auth.ts`) ends in
   `resumeUpgrade` below for exactly this reason.
-
-  The email upgrade that lived here (`upgradeGuest`, `updateUser({ email, password })`) is gone
-  with email sign-up (spec 2026-12-23 §5.1).
 */
 
 /**
@@ -151,67 +159,6 @@ export async function resumeUpgrade(supabase: SupabaseClient): Promise<GuestUpgr
   // A fresh token that still says guest: this browser has not caught up yet. "Continue"
   // tries again.
   return isGuest ? "sessionStale" : "ready";
-}
-
-/**
- * Keep raw exception text out of the UI.
- *
- * A direct port of `_friendly` in `email_sign_in_screen.dart:137-155`. Matching
- * on message substrings is fragile, but it is what the app does and these are the
- * five failures people actually hit — a shared, well-judged mapping is worth more
- * than each surface inventing its own.
- */
-export function friendlyAuthError(error: unknown): string {
-  const s = String(
-    typeof error === "object" && error !== null && "message" in error
-      ? (error as { message: unknown }).message
-      : error,
-  ).toLowerCase();
-
-  // The Before User Created hook's refusal (1.9.0): sign-up is phone-only now. The contract
-  // says to show the server's sentence as it is — it already says what to do instead.
-  if (s.includes("sign-up with email is closed")) {
-    return "Sign-up with email is closed. Create your account with your mobile number in the Tho app.";
-  }
-
-  if (
-    s.includes("already registered") ||
-    s.includes("already been registered") ||
-    // gotrue's newer wording, and the code it sends with it. A guest hitting this has an
-    // account under a *different* user id, so upgrading this session can never reach it —
-    // which is why the sentence has to say "sign out", not "try signing in".
-    s.includes("email_exists") ||
-    s.includes("already in use")
-  ) {
-    return "That email already has an account. Sign out and sign in with it instead.";
-  }
-  if (
-    s.includes("invalid email") ||
-    s.includes("email_address_invalid") ||
-    // gotrue's actual wording for a malformed address, and the reason
-    // `lib/credentials.ts` validates before the round trip: this arrives as a message
-    // about the *request* ("invalid format") rather than about what the person typed.
-    s.includes("unable to validate email")
-  ) {
-    return "That email address doesn't look right.";
-  }
-  if (s.includes("anonymous")) {
-    // `manual_linking_disabled`, or an anonymous session the project will not upgrade.
-    return "Guest accounts can't be upgraded right now. Please sign in instead.";
-  }
-  if (s.includes("invalid login") || s.includes("invalid credentials")) {
-    return "Wrong email or password.";
-  }
-  if (s.includes("email not confirmed")) {
-    return "Please confirm your email first — check your inbox.";
-  }
-  if (s.includes("password") && s.includes("6")) {
-    return "Password must be at least 6 characters.";
-  }
-  if (s.includes("network") || s.includes("socket") || s.includes("timed out")) {
-    return "Network trouble — check your connection and try again.";
-  }
-  return "Something went wrong. Please try again.";
 }
 
 /**

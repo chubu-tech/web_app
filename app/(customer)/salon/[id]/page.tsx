@@ -684,11 +684,11 @@ export default async function SalonPage({
             {offers.length > 0 ? (
               <section className="mt-lg">
                 <SectionHeader title="Offers" />
-                <ul className="gap-sm flex flex-col">
+                <ul className="divide-hairline-soft flex flex-col divide-y">
                   {offers.map((o) => (
                     <li
                       key={o.id}
-                      className="border-hairline-soft p-base gap-md flex items-center rounded-md border"
+                      className="py-base gap-md flex items-center"
                     >
                       <Icons.offer
                         className="text-rausch shrink-0"
@@ -790,7 +790,7 @@ export default async function SalonPage({
         <aside
           id="book"
           style={{ scrollMarginTop: "calc(var(--header-height) + 3.25rem)" }}
-          className="border-hairline-soft bg-paper p-base row-start-2 rounded-md border pb-[calc(var(--cta-clearance)+env(safe-area-inset-bottom))] desktop:col-start-2 desktop:row-start-1 desktop:sticky desktop:top-[calc(var(--header-height)+var(--spacing-base))] desktop:self-start desktop:pb-base"
+          className="bg-canvas shadow-card p-base row-start-2 rounded-md pb-[calc(var(--booking-cta-clearance,var(--cta-clearance))+env(safe-area-inset-bottom))] desktop:col-start-2 desktop:row-start-1 desktop:sticky desktop:top-[calc(var(--header-height)+var(--spacing-base))] desktop:self-start desktop:pb-base"
         >
           {/* The card's head, matching the reference: whose card this is, and how good
               they are. It repeats the `h1` on purpose — on a desktop the rail is sticky

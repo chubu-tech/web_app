@@ -44,6 +44,9 @@ export const FONT_SIZE_TOKENS = [
  */
 const merge = extendTailwindMerge({
   extend: {
+    // `rounded-control` is a custom radius token (12px); the default theme only knows its own
+    // scale, so without this it would sit beside `rounded-sm` instead of replacing it.
+    theme: { radius: ["control"] },
     classGroups: {
       // The group name is tailwind-merge's own, not ours: naming it anything else would add a
       // *new* group rather than extending the one `text-lg` already lives in, and the sizes

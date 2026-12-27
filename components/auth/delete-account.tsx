@@ -17,7 +17,7 @@ import { DELETE_ACCOUNT_REMOVED_PROFILE } from "@/lib/account-copy";
  * ## The copy is a compliance surface, not styling
  *
  * It is ported close to verbatim on purpose. Since `20260806000003` this is a real
- * deletion: the `auth.users` row goes and its number or email is freed, with no way back. Play only
+ * deletion: the `auth.users` row goes and its number is freed, with no way back. Play only
  * permits the salon to retain past bookings and reviews **where the person is told about
  * that retention**, so the "What the salon keeps" block is the thing that keeps this
  * lawful. Hiding it behind a friendlier one-liner is what gets an app rejected. If it has
@@ -143,7 +143,7 @@ function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
               </p>
               <button
                 type="submit"
-                className="bg-ink text-on-primary text-title hover:bg-obsidian-soft flex min-h-12 w-full items-center justify-center rounded-sm font-medium"
+                className="bg-ink text-on-primary text-title hover:bg-obsidian-soft flex min-h-12 w-full items-center justify-center rounded-control font-medium"
               >
                 Sign out
               </button>
@@ -155,7 +155,7 @@ function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
               onClick={() => void remove()}
               aria-busy={busy || undefined}
               className={cn(
-                "text-title flex min-h-12 w-full items-center justify-center rounded-sm font-medium",
+                "text-title flex min-h-12 w-full items-center justify-center rounded-control font-medium",
                 // While busy the button is disabled, so the disabled fill is pushed back
                 // to the live colour — otherwise the label would sit on the pale inert
                 // tint and read as a dead control. Same reasoning as the Dart original.
@@ -175,7 +175,7 @@ function DeleteAccountSheet({ onClose }: { onClose: () => void }) {
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-caption-sm text-muted mt-lg mb-sm font-semibold tracking-[0.14em] uppercase">
+    <p className="text-caption-sm text-muted mt-lg mb-sm font-semibold">
       {children}
     </p>
   );

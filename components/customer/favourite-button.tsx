@@ -66,8 +66,8 @@ export function FavouriteButton({
       aria-pressed={saved}
       aria-label={saved ? `Remove ${name} from saved` : `Save ${name}`}
       className={cn(
-        "bg-canvas/92 shadow-card flex items-center justify-center rounded-full",
-        variant === "hero" ? "size-11 backdrop-blur-sm" : "size-9",
+        "bg-canvas shadow-card flex items-center justify-center rounded-full",
+        variant === "hero" ? "size-11" : "size-9",
       )}
     >
       <Icons.favourite

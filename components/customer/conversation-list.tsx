@@ -25,7 +25,7 @@ export function ConversationList({
   now: Date;
 }) {
   return (
-    <ul className="gap-sm flex flex-col">
+    <ul className="flex flex-col border-t border-hairline">
       {conversations.map((c) => {
         const unread = isUnreadFor(c, viewerId);
         const preview = threadPreview(c);
@@ -34,11 +34,11 @@ export function ConversationList({
             <Link
               href={`/messages/${c.id}`}
               className={cn(
-                "p-base gap-md flex items-center rounded-md border",
+                "p-base gap-md flex items-center border-b",
                 "transition-colors duration-[var(--duration-fast)]",
                 unread
-                  ? "border-rausch bg-surface-soft border-[1.4px]"
-                  : "border-hairline bg-canvas hover:border-border-strong",
+                  ? "border-hairline bg-surface-soft"
+                  : "border-hairline bg-canvas hover:bg-surface-soft",
               )}
             >
               <Avatar

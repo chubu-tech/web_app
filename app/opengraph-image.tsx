@@ -134,7 +134,7 @@ export default async function Image() {
           </div>
         </div>
 
-        {/* Kira-weave rule, echoing the page. */}
+        {/* Kira-weave rule. The site no longer carries one; it stays on the card only. */}
         <div style={{ display: "flex", height: px(10), borderRadius: 999, overflow: "hidden" }}>
           <div style={{ width: px(120), background: "#722030" }} />
           <div style={{ width: px(44), background: "#e8a33d" }} />

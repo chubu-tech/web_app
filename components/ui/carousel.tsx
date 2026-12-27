@@ -117,7 +117,7 @@ function Arrow({
       tabIndex={show ? 0 : -1}
       aria-label={`${side === "left" ? "Previous" : "Next"} — ${label}`}
       className={cn(
-        "bg-canvas/92 text-ink shadow-card absolute top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full backdrop-blur-sm",
+        "bg-canvas text-ink shadow-card absolute top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full",
         "hover:bg-canvas transition-opacity duration-[var(--duration-base)]",
         side === "left" ? "left-1" : "right-1",
         show ? "opacity-100 tablet:grid" : "invisible opacity-0 tablet:grid",

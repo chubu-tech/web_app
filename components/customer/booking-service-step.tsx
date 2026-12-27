@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Chip } from "@/components/ui/chip";
 import { Icons, IconSize } from "@/components/ui/icons";
 import { filterByGender, serviceCategories } from "@/lib/booking-basket";
 import { GENDER_SERVICE_KINDS } from "@/lib/salon-filters";
@@ -104,7 +105,7 @@ export function BookingServiceStep({
           { value: "men", label: "Men" },
         ].map((option) => (
           <li key={option.value}>
-            <CategoryChip
+            <Chip
               label={option.label}
               selected={gender === option.value}
               onClick={() => setGender(option.value)}
@@ -116,7 +117,7 @@ export function BookingServiceStep({
       {categories.length > 0 ? (
         <ul className="gap-sm scrollbar-none mb-lg flex overflow-x-auto" aria-label="Categories">
           <li>
-            <CategoryChip
+            <Chip
               label="All"
               selected={category == null}
               onClick={() => setCategory(null)}
@@ -124,7 +125,7 @@ export function BookingServiceStep({
           </li>
           {categories.map((c) => (
             <li key={c}>
-              <CategoryChip
+              <Chip
                 label={c}
                 selected={category === c}
                 onClick={() => setCategory(c)}
@@ -179,33 +180,6 @@ export function BookingServiceStep({
   );
 }
 
-function CategoryChip({
-  label,
-  selected,
-  onClick,
-}: {
-  label: string;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      className={cn(
-        "text-title px-lg min-h-11 shrink-0 rounded-full font-medium whitespace-nowrap",
-        "transition-colors duration-[var(--duration-fast)]",
-        selected
-          ? "bg-ink text-on-primary"
-          : "border-hairline bg-paper text-ink hover:border-border-strong border",
-      )}
-    >
-      {label}
-    </button>
-  );
-}
-
 /**
  * One service.
  *
@@ -228,11 +202,11 @@ function ServiceRow({
       aria-pressed={selected}
       onClick={onToggle}
       className={cn(
-        "p-lg gap-base flex w-full items-center rounded-lg border text-left",
+        "p-lg gap-base flex w-full items-center rounded-control border text-left",
         "transition-colors duration-[var(--duration-fast)]",
         selected
-          ? "border-rausch-cta bg-paper"
-          : "border-hairline-soft bg-paper hover:border-border-strong",
+          ? "border-rausch bg-rausch-soft border-2"
+          : "border-control bg-canvas hover:border-ink",
       )}
     >
       <span className="min-w-0 flex-1">
@@ -253,10 +227,10 @@ function ServiceRow({
       <span
         aria-hidden
         className={cn(
-          "grid size-11 shrink-0 place-items-center rounded-full border transition-colors duration-[var(--duration-fast)]",
+          "grid size-11 shrink-0 place-items-center rounded-control border transition-colors duration-[var(--duration-fast)]",
           selected
             ? "border-rausch-cta bg-rausch-cta text-on-primary"
-            : "border-hairline text-ink",
+            : "border-control text-ink",
         )}
       >
         <Icons.add

@@ -92,6 +92,11 @@ describe("FONT_SIZE_TOKENS", () => {
 });
 
 describe("cn", () => {
+  it("lets the control radius and edge colour override the older tokens", () => {
+    expect(cn("rounded-sm", "rounded-control")).toBe("rounded-control");
+    expect(cn("border-hairline", "border-control")).toBe("border-control");
+  });
+
   it("keeps a size and a colour together — the bug this configuration fixes", () => {
     // Bare `twMerge` returned "font-medium text-muted" here, dropping the size entirely.
     expect(cn("text-title font-medium", "text-muted")).toContain("text-title");

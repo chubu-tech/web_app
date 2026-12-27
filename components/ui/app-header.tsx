@@ -1,29 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
-
 /**
  * The one piece of chrome both shells share, and the only navigation either has since the
  * bottom tab bars were removed.
  *
- * ## Two deliberate divergences from the marketing site's header
+ * ## Shape
  *
- * **`sticky`, not `fixed`.** `landing_page`'s header floats over the page, which works on
- * a one-route site whose hero is designed around it and would mean every one of 46 routes
- * here needed top padding. A sticky in-flow header keeps `main` starting below the chrome,
- * so `/salon/[id]`'s sticky rail still works and the map's height stays a single
- * subtraction.
+ * **`fixed`, with an in-flow spacer.** A fixed bar occupies no space, so a spacer of exactly
+ * `--header-height` keeps `main` starting below the chrome. That keeps `/salon/[id]`'s sticky
+ * rail and the map's height a single subtraction.
  *
- * **A constant outer height; condensing restyles the inner container only.**
- * `landing_page` shrinks its header on scroll. `--header-height` is subtracted by the map
- * page, so a header whose height changed as you scrolled would make that arithmetic wrong
- * the moment you moved. Here the 64px box is fixed and only what sits inside it changes:
- * the inner row gains a paper fill, a full radius, a shadow and a blur, so it reads as a
- * floating pill on a page that has started moving.
- *
- * `condensed` comes from an `IntersectionObserver` on a 1px sentinel rather than a scroll
- * listener, so it is one boolean flip instead of a re-render per pixel.
+ * **A constant height.** The bar is a solid white row with a bottom hairline, 64px tall at
+ * every scroll position. `--header-height` is subtracted by the map page, so a header whose
+ * height changed would make that arithmetic wrong; it never changes and nothing restyles on
+ * scroll (there is no sentinel, observer or condensed state any more).
  *
  * **Full-bleed, capped by nothing.** It used to be centred and capped at 1440, which on a
  * 1920px display put the wordmark 264px in from the left edge — level with Discover's
@@ -79,42 +69,11 @@ export function AppHeader({
   navFrom?: keyof typeof COLLAPSE;
   label: string;
 }) {
-  const [condensed, setCondensed] = useState(false);
-  const sentinel = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const node = sentinel.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setCondensed(!entry!.isIntersecting),
-      { threshold: 1 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <>
-      {/* The 1px tripwire. Above the header in the document, so it leaves the viewport the
-          moment the page scrolls at all. */}
-      <div ref={sentinel} aria-hidden className="h-px" />
-
-      {/*
-        `fixed` and **transparent**, which is `../landing_page`'s strategy exactly.
-
-        This was `sticky` with `bg-canvas` and a bottom hairline, and that is what made the
-        whole header *section* look like it was moving on scroll rather than just the navbar:
-        a sticky element paints its own background, so the fill and the seam travelled down
-        the viewport as a full-width band with the pill floating inside it. The pill was never
-        the problem — the bar behind it was. (The fill was the editorial cream at the time,
-        which made it obvious; on today's white canvas the same bug would show only as the
-        hairline sliding down the page, so do not read the fix as being about the colour.)
-
-        Transparent outer means only the condensed pill paints, so page content scrolls
-        visibly past it on both sides and behind its blur, which is the marketing site's look.
-        `fixed` takes it out of flow so no parent background can follow it.
-      */}
-      <header className="fixed inset-x-0 top-0 z-30">
+      {/* `fixed` and opaque: a solid white bar with a hairline. It paints its own fill so
+          page content never shows through, and `fixed` keeps it out of flow. */}
+      <header className="bg-canvas border-hairline-soft fixed inset-x-0 top-0 z-30 h-[var(--header-height)] border-b">
         {/*
           A plain container, not a `<nav>`. The wrapper used to be the labelled `<nav>`,
           which put the whole header — wordmark, bell, sign-in, and the second row's own
@@ -124,8 +83,7 @@ export function AppHeader({
         */}
         {/*
           Capped and centred at 86rem. `../landing_page`'s own `Section` container is 82rem;
-          this is that plus a small margin, asked for after seeing the two side by side —
-          the condensed pill read narrow against the band it floats on.
+          this is that plus a small margin, asked for after seeing the two side by side.
           It was full-bleed, which is why the two headers still read as different chrome even
           once the links matched: the marketing nav sits in a 1312px column and this one ran
           to both edges of a 1920px display. The gutters are landing's too (24 → 32), not the
@@ -136,34 +94,12 @@ export function AppHeader({
           from the filter rail. That is the marketing site's own proportion and the price of
           matching it.
         */}
-        <div className="px-lg tablet:px-xl mx-auto w-full max-w-[86rem]">
-          <div
-            className={cn(
-              // h-19 is 76px, which is `--header-height`. The two MUST agree: the token is
-              // what `/map` subtracts from `100svh` and what `/salon/[id]`'s sticky rail
-              // offsets by, so a row taller than the token pushes the map off-screen by the
-              // difference and no test would catch it.
-              // Named properties, not the blanket all-property form. The pill toggles exactly these six;
-              // That blanket form additionally animated `color`, and would silently animate
-              // anything a future variant adds — including a focus ring, which must never
-              // fade in.
-              "gap-base flex h-19 items-center",
-              "transition-[background-color,box-shadow,height,margin,padding,border-radius]",
-              "duration-[var(--duration-base)]",
-              // The floating pill on scroll, for **every** shell. `tone` used to gate this so
-              // the console stayed square, which meant the one piece of chrome the whole
-              // product shares behaved differently depending on who was signed in — the same
-              // split the canvas had, in the same place, for the same unmeasured reason. The
-              // `tone` prop existed only to gate it, so it is gone rather than left dead.
-              // 56px tall inside 10px of margin top and bottom — 76px again, so the outer box
-              // never changes height and nothing shifts when the pill engages. It was 48px
-              // inside 8px, i.e. 64px, which read as a thin strip beside the marketing site's
-              // pill. `px-5` matches landing's condensed horizontal padding.
-              condensed
-                ? "bg-paper/80 shadow-card my-2.5 h-14 rounded-full px-5 backdrop-blur-xl"
-                : null,
-            )}
-          >
+        <div className="px-lg tablet:px-xl mx-auto h-full w-full max-w-[86rem]">
+          {/* The bar itself is `--header-height` tall, hairline included (border-box), and the
+              row fills what is left. The bar and the spacer below MUST agree: `/map` subtracts
+              the token from `100svh` and `/salon/[id]`'s rail offsets by it. A row of the full
+              64px plus the 1px rule made the bar 65px and covered a pixel of every page. */}
+          <div className="gap-base flex h-full items-center">
             {left}
             {nav ? (
               <nav aria-label={label} className={COLLAPSE[navFrom]}>

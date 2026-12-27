@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { resumeUpgrade, type GuestUpgrade } from "./auth";
+import { ensureGuestSession, resumeUpgrade, type GuestUpgrade } from "./auth";
 import { BHUTAN_CALLING_CODE, formatLocal, toLocal } from "./bhutan-phone";
 
 /**
@@ -31,9 +31,8 @@ export const C_TOO_MANY = "Too many attempts just now. Please wait a few minutes
 /** The CAPTCHA ticket's daily caps (10 a day per install, 100 per IP): minutes won't help. */
 export const C_DAILY_LIMIT =
   "You've asked for the most codes allowed in a day. Please try again tomorrow.";
-/** "Forgot password?" when the reset email can't go out (mailer down, no SMTP, address refused). */
-export const C_RESET_EMAIL_FAILED =
-  "We couldn't send the reset email right now. Please try again later.";
+/** The wall needs a guest session to attach the number to, and none could be started. */
+export const C_NO_SESSION = "Couldn't start your account just now. Please try again.";
 export const C_COOLDOWN = "A code was sent moments ago. Wait a minute before asking for another.";
 export const C_BAD_NUMBER = "That number doesn't look right. Check it and try again.";
 export const C_WRONG_CODE = "That code is wrong or has expired. Check it, or send a new one.";
@@ -55,9 +54,6 @@ export const OTP_LENGTH = 8;
  * interval. Asking sooner only earns `over_sms_send_rate_limit`.
  */
 export const RESEND_COOLDOWN_SECONDS = 60;
-
-/** Where the password-reset email sends people. The app uses the same URL (D20). */
-export const PASSWORD_RESET_REDIRECT = "https://bhutansalons.com/reset-password";
 
 /** localStorage key for this browser's install id; the app uses the same name. */
 export const INSTALL_ID_KEY = "tho_install_id";
@@ -199,6 +195,9 @@ export function browserInstallId(): string {
 
 // ---- the CAPTCHA ticket ------------------------------------------------------------------
 
+/** A failure whose `message` is already the sentence to show. */
+export class PhoneAuthNotice extends Error {}
+
 /** A refused or unreachable `otp-ticket`; `message` is already the sentence to show. */
 export class OtpTicketError extends Error {
   readonly status: number | null;
@@ -301,7 +300,10 @@ export async function verifyPhoneCode(
  * Attach `phone` to the **current** user — a guest becoming real, or an email account adding
  * a mobile. gotrue texts a `phone_change` code. Same user id throughout, so the salon,
  * bookings, staff links and loyalty all stay. A number on another account fails here with
- * `phone_exists`, before any code is sent and without creating anything.
+ * `phone_exists`, before any code is sent.
+ *
+ * `updateUser` needs a session. A visitor who reached the wall without saving or following
+ * anything has none, so the guest is created first — before the ticket, which lasts 2 minutes.
  */
 export async function startPhoneVerification(
   supabase: SupabaseClient,
@@ -312,6 +314,7 @@ export async function startPhoneVerification(
     fullName,
   }: { phone: string; captchaToken: string; installId: string; fullName?: string },
 ): Promise<void> {
+  if (!(await ensureGuestSession(supabase))) throw new PhoneAuthNotice(C_NO_SESSION);
   await requestOtpTicket(supabase, { phone, token: captchaToken, installId });
   const name = fullName?.trim();
   const { error } = await supabase.auth.updateUser({
@@ -326,8 +329,7 @@ export async function startPhoneVerification(
  * the stale-JWT fix in `lib/auth.ts`: `verifyOtp` hands back a session, but trusting that
  * something updated the token is exactly what the old bug was.
  *
- * There is no email in this path, so a token that still says guest can only be
- * `sessionStale` (the wall offers Continue), never "check your email".
+ * A token that still says guest is `sessionStale`: the wall offers Continue.
  */
 export async function confirmPhoneVerification(
   supabase: SupabaseClient,
@@ -366,26 +368,6 @@ async function fillProfileName(supabase: SupabaseClient, name?: string): Promise
   }
 }
 
-// ---- email, for existing accounts only ---------------------------------------------------
-
-/** Email + password sign-in. There is no email sign-up any more (spec §5.1). */
-export async function signInWithEmail(
-  supabase: SupabaseClient,
-  email: string,
-  password: string,
-): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-  if (error) throw error;
-}
-
-/** "Forgot password?" — the email links to the web's reset page (`app/reset-password`). */
-export async function sendPasswordReset(supabase: SupabaseClient, email: string): Promise<void> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: PASSWORD_RESET_REDIRECT,
-  });
-  if (error) throw error;
-}
-
 // ---- errors -----------------------------------------------------------------------------
 
 function describe(error: unknown): string {
@@ -412,7 +394,7 @@ export function phoneAuthErrorMessage(
   error: unknown,
   { verifying = false, addingToAccount = false }: { verifying?: boolean; addingToAccount?: boolean } = {},
 ): string {
-  if (error instanceof OtpTicketError) return error.message;
+  if (error instanceof OtpTicketError || error instanceof PhoneAuthNotice) return error.message;
   const s = describe(error);
 
   // The hook's no-ticket refusal (429 "Security check needed: …"): the ticket didn't arrive or
@@ -481,26 +463,4 @@ export function phoneAuthErrorMessage(
   return verifying
     ? "Couldn't check that code. Please try again."
     : "Couldn't send a code to that number. Please try again.";
-}
-
-/**
- * "Forgot password?" failures. A rate limit or the network says so; anything else means the
- * email didn't go out — gotrue's 500 "Error sending recovery email" when its mailer fails, or
- * the built-in mailer's 400 `email_address_invalid` for an address it won't send to — and
- * "Something went wrong" would leave the person guessing. The app says the same.
- */
-export function passwordResetErrorMessage(error: unknown): string {
-  const s = describe(error);
-  if (s.includes("rate limit") || s.includes("rate_limit") || s.includes("too many requests")) {
-    return C_TOO_MANY;
-  }
-  if (
-    s.includes("network") ||
-    s.includes("failed to fetch") ||
-    s.includes("fetch failed") ||
-    s.includes("load failed")
-  ) {
-    return C_NETWORK;
-  }
-  return C_RESET_EMAIL_FAILED;
 }

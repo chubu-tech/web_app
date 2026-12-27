@@ -136,7 +136,7 @@ export function SlotPicker({
               >
                 <span
                   className={cn(
-                    "text-caption-sm font-semibold uppercase",
+                    "text-caption-sm font-semibold",
                     isSelected ? "text-on-primary" : "text-muted",
                   )}
                 >
@@ -163,7 +163,7 @@ export function SlotPicker({
           <ul className="gap-md grid grid-cols-3 tablet:grid-cols-4">
             {Array.from({ length: 12 }, (_, i) => (
               <li key={i}>
-                <Skeleton className="h-12 rounded-full" />
+                <Skeleton className="h-12 rounded-control" />
               </li>
             ))}
           </ul>

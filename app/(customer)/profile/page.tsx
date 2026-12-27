@@ -87,23 +87,14 @@ export default async function ProfilePage() {
           phone: profile?.phone ?? null,
           avatarUrl: profile?.avatarUrl ?? null,
         }}
-        email={account.user.email ?? null}
       />
 
-      {/*
-        How this account signs in. The mobile row is first because it is the sign-in now
-        (1.9.0): a verified number, or "Verify" for an email account that has none — the same
-        flow as the add-a-phone sheet. A phone-only account has no email, so the email fact
-        below simply isn't there and the number is what identifies it.
-      */}
-      <div className="mt-lg border-hairline-soft rounded-md border">
+      {/* How this account signs in: its verified number, or "Verify" when it has none. */}
+      <div className="mt-lg border-hairline-soft border-t">
         <VerifyMobileRow phone={verifiedPhoneOf(account.user)} />
       </div>
 
-      <dl className="mt-lg border-hairline-soft divide-hairline-soft divide-y rounded-md border">
-        {account.user.email ? (
-          <Fact icon={Icons.mail} label="Email" value={account.user.email} />
-        ) : null}
+      <dl className="border-hairline-soft divide-hairline-soft divide-y border-y">
         <Fact
           icon={Icons.person}
           label="Account type"
@@ -115,7 +106,7 @@ export default async function ProfilePage() {
           carries only the five app tabs. Driven off the same list as the nav so the two
           can never disagree about what exists, and My bookings leads because it is what
           someone opening Profile most often wants. */}
-      <ul className="mt-lg border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+      <ul className="mt-lg border-hairline-soft divide-hairline-soft divide-y border-y">
         <Row href="/bookings" icon={Icons.booking} label="My bookings" />
         {readySecondary().map((d) => (
           <Row key={d.href} href={d.href} icon={d.icon} label={d.label} />
@@ -132,7 +123,7 @@ export default async function ProfilePage() {
         reachable and can say where blocking actually happens. The block sheet promises this
         row by name.
       */}
-      <ul className="mt-lg border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+      <ul className="mt-lg border-hairline-soft divide-hairline-soft divide-y border-y">
         <Row href="/profile/blocked" icon={Icons.locked} label="Blocked accounts" />
       </ul>
 
@@ -175,10 +166,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 function About() {
   return (
     <section className="mt-xl">
-      <h2 className="text-caption text-muted mb-sm font-semibold tracking-wide uppercase">
+      <h2 className="text-caption text-muted mb-sm font-semibold">
         About
       </h2>
-      <dl className="border-hairline-soft divide-hairline-soft divide-y rounded-md border">
+      <dl className="border-hairline-soft divide-hairline-soft divide-y border-y">
         <Fact
           icon={Icons.clock}
           label="Time zone"

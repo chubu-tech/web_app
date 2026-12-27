@@ -52,7 +52,7 @@ export function WalkInCard({
     : null;
 
   return (
-    <section className="border-hairline-soft bg-canvas shadow-card p-base mt-lg rounded-md border">
+    <section className="border-hairline-soft pt-lg mt-lg border-t">
       <SectionHeader title="Walk in today" as="h2" />
       <QueueWaitBadge
         waiting={summary?.waiting ?? null}
@@ -70,7 +70,7 @@ export function WalkInCard({
           // rather than opening a form that can only end at a wall.
           <Link
             href={`/sign-in?next=${encodeURIComponent(`/salon/${business.id}`)}`}
-            className="border-hairline text-ink bg-canvas text-title hover:bg-surface-soft flex min-h-12 items-center justify-center rounded-sm border font-medium"
+            className="border-control text-ink bg-canvas text-title hover:bg-surface-soft flex min-h-12 items-center justify-center rounded-control border font-medium"
           >
             Sign in to join the queue
           </Link>

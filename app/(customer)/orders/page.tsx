@@ -93,14 +93,14 @@ export default async function MyOrdersPage() {
 
   return (
     <Shell>
-      <ul className="gap-md flex flex-col">
+      <ul className="flex flex-col">
         {orders.map((order) => {
           const count = orderItemCount(order.items);
           return (
             <li key={order.id}>
               <Link
                 href={`/orders/${order.id}`}
-                className="border-hairline-soft p-base gap-sm hover:bg-surface-soft flex items-start rounded-md border"
+                className="border-hairline-soft py-base gap-sm hover:bg-surface-soft flex items-start border-b"
               >
                 <span className="min-w-0 flex-1">
                   <span className="gap-sm flex items-center">

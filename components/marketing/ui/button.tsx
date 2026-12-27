@@ -35,9 +35,9 @@ const VARIANTS: Record<Variant, string> = {
     "bg-rausch-cta text-white hover:bg-rausch-cta-pressed active:bg-rausch-cta-pressed",
   ink: "bg-ink text-white hover:bg-obsidian active:bg-obsidian",
   ghost:
-    "bg-canvas text-ink ring-1 ring-inset ring-border-strong hover:ring-ink hover:bg-surface-soft active:bg-surface-strong active:ring-ink",
+    "bg-canvas text-ink ring-1 ring-inset ring-control hover:ring-ink hover:bg-surface-soft active:bg-surface-strong active:ring-ink",
   light:
-    "bg-white/14 text-white ring-1 ring-inset ring-white/30 backdrop-blur-md hover:bg-white/24 active:bg-white/32",
+    "bg-white text-ink hover:bg-surface-soft active:bg-surface-strong",
 };
 
 /**
@@ -102,7 +102,7 @@ export function Button(props: AsLink | AsButton) {
   } = props;
 
   const classes = cn(
-    "group/btn inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium",
+    "group/btn inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium",
     "transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
     SIZES[size],
     VARIANTS[variant],

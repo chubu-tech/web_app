@@ -8,6 +8,7 @@ import type {
   Slot,
 } from "../types/booking";
 import type { Hairstyle } from "../types/salon";
+import { ensureGuestSession } from "../auth";
 import { toBooking, toHairstyle, toPayment, toSlot } from "./mappers";
 import { oneRow } from "./one-row";
 
@@ -54,6 +55,16 @@ export async function fetchAvailability(
     to,
   }: { staffId: string; serviceIds: string[]; from: Date; to: Date },
 ): Promise<Slot[]> {
+  // `compute_availability` is `authenticated` only (revoked from anon in
+  // `20260926000011`), so a visitor with no session got "Couldn't load times" and could
+  // never book. Picking a time is the first thing in the flow that needs an identity, so
+  // this is where the guest session starts — lazily, as `ensureGuestSession` asks.
+  // `getSession` reads local storage only, so a signed-in visitor pays no round trip.
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) await ensureGuestSession(supabase);
+
   const { data, error } = await supabase.rpc("compute_availability", {
     p_staff_member_id: staffId,
     p_service_ids: serviceIds,

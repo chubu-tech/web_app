@@ -144,7 +144,7 @@ export function QueuePosition({
   if (!loaded) {
     return (
       <div className="gap-md flex flex-col">
-        <Skeleton className="h-64 rounded-lg" />
+        <Skeleton className="h-64 rounded-md" />
         <Skeleton className="h-12 rounded-sm" />
       </div>
     );

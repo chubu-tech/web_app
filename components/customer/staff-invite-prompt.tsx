@@ -89,7 +89,7 @@ export function StaffInvitePrompt({
   }
 
   return (
-    <div className="border-hairline-soft bg-paper shadow-card p-lg mb-lg rounded-lg border">
+    <div className="border-hairline-soft bg-paper p-lg mb-lg rounded-md border">
       <div className="gap-base flex items-start">
         <span
           aria-hidden

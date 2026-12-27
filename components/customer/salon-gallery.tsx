@@ -146,7 +146,7 @@ export function SalonGallery({
           <button
             type="button"
             onClick={() => setOpenAt(0)}
-            className="bg-canvas text-ink text-caption shadow-card right-base bottom-base px-md py-sm hover:bg-surface-soft absolute rounded-full font-medium"
+            className="bg-canvas text-ink text-caption shadow-card right-base bottom-base px-md py-sm hover:bg-surface-soft absolute rounded-control font-medium"
           >
             See all {urls.length} photos
           </button>

@@ -222,24 +222,24 @@ export default async function BookingDetailPage({
         ) : null}
 
         {hasNote(booking) ? (
-          <section className="mt-lg">
+          <section className="border-hairline mt-lg border-t pt-lg">
             <SectionHeader title="Your note" as="h2" />
-            <p className="bg-surface-soft p-base text-body-md text-ink rounded-md">
+            <p className="bg-surface-soft p-base text-body-md text-ink rounded-control">
               {booking.customerNote}
             </p>
           </section>
         ) : null}
 
         {photoUrls.length > 0 ? (
-          <section className="mt-lg">
+          <section className="border-hairline mt-lg border-t pt-lg">
             <SectionHeader title="Photos you attached" as="h2" />
             <PhotoStrip urls={photoUrls} size={92} />
           </section>
         ) : null}
 
-        <section className="mt-lg">
+        <section className="border-hairline mt-lg border-t pt-lg">
           <SectionHeader title="Receipt" as="h2" />
-          <div className="border-hairline p-base rounded-md border">
+          <div>
             <dl>
               {(booking.items ?? []).map((item) => (
                 <div key={item.id} className="mb-sm flex items-baseline justify-between gap-4">

@@ -30,10 +30,8 @@ import { bhutanPhoneError, toE164, toLocal } from "@/lib/bhutan-phone";
  */
 export function ProfileEditor({
   initial,
-  email,
 }: {
   initial: { fullName: string | null; phone: string | null; avatarUrl: string | null };
-  email: string | null;
 }) {
   const [name, setName] = useState(initial.fullName ?? "");
   // Stored E.164, shown local: the field only ever holds the 8 digits people read.
@@ -137,9 +135,9 @@ export function ProfileEditor({
   }
 
   return (
-    <section className="border-hairline-soft p-base rounded-md border">
+    <section className="border-hairline-soft py-base border-y">
       <div className="gap-base flex items-center">
-        <Avatar name={name || email || "You"} photoUrl={avatarUrl} size={72} />
+        <Avatar name={name || "You"} photoUrl={avatarUrl} size={72} />
         <div className="min-w-0">
           <input
             ref={fileInput}
@@ -225,7 +223,7 @@ function Field({
         placeholder={placeholder}
         autoComplete={autoComplete}
         aria-describedby={hintId}
-        className="border-hairline text-body-md text-ink placeholder:text-muted-soft focus:border-rausch mt-xxs px-md min-h-12 w-full rounded-sm border bg-transparent outline-none"
+        className="border-control text-body-md text-ink placeholder:text-muted-soft focus:border-rausch mt-xxs px-md min-h-12 w-full rounded-control border bg-transparent outline-none"
       />
       {hint ? (
         <p id={hintId} className="text-caption-sm text-muted mt-xxs">

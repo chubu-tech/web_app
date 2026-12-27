@@ -84,7 +84,7 @@ database only changed when this repo changed it; that is over. `PARITY.md` §6 c
   locally. Both are now on `main` and present, and the 9 previously-untracked files are
   committed. Fetch before concluding something is missing upstream. Of the three things that
   fetch brought, the old note here was wrong about two:
-  - **Final launch pricing is already mirrored** — `lib/plans.ts` carries Nu 399 / 699 / 1,499
+  - **Final launch pricing is already mirrored** — `lib/plans.ts` carries Nu 999 / 2,499 / 4,499 (repriced 2026-12-09)
     and the no-free-tier rule, matching `plans_config.dart`.
   - **Multi-service bookings are mirrored on both sides now.**
     `components/owner/walk-in-form.tsx` builds a basket, and so does the customer wizard — four

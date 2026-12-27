@@ -68,7 +68,7 @@ export function BookingCard({ booking, now }: { booking: Booking; now: Date }) {
   const canReview = booking.status === "completed" && booking.businessId != null;
 
   return (
-    <article className="border-hairline bg-canvas shadow-card relative flex overflow-hidden rounded-md border">
+    <article className="border-hairline bg-canvas relative flex overflow-hidden rounded-md border">
       <span aria-hidden className={cn("w-1 shrink-0", rail)} />
       <div className="p-base min-w-0 flex-1">
         <div className="gap-sm flex items-center">
@@ -181,8 +181,8 @@ function servicesLine(b: Booking): string | null {
 function DateBlock({ start, dead }: { start: Date; dead: boolean }) {
   const tz = { timeZone: "Asia/Thimphu" } as const;
   return (
-    <div className="bg-surface-soft py-sm flex w-16 shrink-0 flex-col items-center rounded-sm">
-      <span className="text-caption-sm text-muted font-semibold uppercase">
+    <div className="bg-surface-soft py-sm flex w-16 shrink-0 flex-col items-center rounded-control">
+      <span className="text-caption-sm text-muted font-semibold">
         {start.toLocaleDateString("en-GB", { weekday: "short", ...tz })}
       </span>
       <span
@@ -193,7 +193,7 @@ function DateBlock({ start, dead }: { start: Date; dead: boolean }) {
       >
         {start.toLocaleDateString("en-GB", { day: "numeric", ...tz })}
       </span>
-      <span className="text-caption-sm text-muted font-semibold uppercase">
+      <span className="text-caption-sm text-muted font-semibold">
         {start.toLocaleDateString("en-GB", { month: "short", ...tz })}
       </span>
       <span className={cn("text-badge mt-xxs font-semibold", dead ? "text-muted" : "text-rausch")}>

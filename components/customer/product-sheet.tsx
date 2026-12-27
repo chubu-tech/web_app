@@ -246,7 +246,7 @@ export function ProductDetailBody({ product }: { product: Product }) {
       {product.businessName ? (
         <Link
           href={`/salon/${product.businessId}#shop`}
-          className="border-hairline-soft p-md gap-md hover:bg-surface-soft flex items-center rounded-md border"
+          className="border-control p-md gap-md hover:bg-surface-soft flex items-center rounded-control border"
         >
           <span className="bg-surface-soft text-ink grid size-10 shrink-0 place-items-center rounded-sm">
             <Icons.salon style={{ width: IconSize.xs, height: IconSize.xs }} aria-hidden />

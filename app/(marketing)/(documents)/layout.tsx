@@ -57,8 +57,8 @@ import { Container } from "@/components/marketing/ui/section";
  *
  * Arriving here from **inside the product** — the customer footer links to all four —
  * is a navigation between two top-level route groups, and Next scrolls the changed
- * segment into view. `shouldSkipElement` passes over the progress line and the header
- * because both are `position: fixed`, so the target is the page's own root element:
+ * segment into view. `shouldSkipElement` passes over the header because it is
+ * `position: fixed`, so the target is the page's own root element:
  * the `<article>`. Measured, on a build: `article.scrollIntoView()` lands at scrollY
  * 136, which puts the `<h1>` at viewport 0 — **underneath a bar that is 80px tall**.
  * `main.scrollIntoView()` lands at 0, which is why coming from `/` is fine and coming

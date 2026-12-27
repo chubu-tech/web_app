@@ -169,7 +169,7 @@ function WaitlistDialog({
         // `scrim`, the utility in `globals.css`, rather than a local `bg-black/45`:
         // the product's sheets and dialogs all sit behind the same 50% black, and a
         // marketing modal five points lighter was a second scrim nobody had decided on.
-        className="scrim absolute inset-0 cursor-default backdrop-blur-[2px]"
+        className="scrim absolute inset-0 cursor-default"
       />
 
       <motion.div
@@ -212,7 +212,7 @@ function WaitlistDialog({
           <X className="size-4" strokeWidth={2} aria-hidden />
         </button>
 
-        <span className="text-rausch text-caption-sm font-semibold tracking-[0.14em] uppercase">
+        <span className="text-rausch text-caption-sm font-semibold">
           {waitlist.eyebrow}
         </span>
 

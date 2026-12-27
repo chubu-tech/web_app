@@ -25,7 +25,7 @@ export default async function SignInPage({
 
     Validated against a closed set by `sessionEndedMessage`, not interpolated: this is a
     query parameter, so an unrecognised value renders no message rather than putting
-    attacker-chosen text above a password field. Same rule as `safeNext` on `next`.
+    attacker-chosen text above a sign-in form. Same rule as `safeNext` on `next`.
   */
   const endedMessage = sessionEndedMessage(reason);
 
@@ -40,12 +40,11 @@ export default async function SignInPage({
       {endedMessage ? (
         <p
           role="status"
-          className="border-hairline bg-surface text-body-sm text-body px-md py-sm mb-lg rounded-lg border text-center"
+          className="border-hairline bg-surface text-body-sm text-body px-md py-sm mb-lg rounded-md border text-center"
         >
           {endedMessage}
         </p>
       ) : null}
-      {/* The intro line is AuthForm's: it changes with the form. */}
       <AuthForm mode="sign-in" next={target} />
     </>
   );

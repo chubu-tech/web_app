@@ -127,11 +127,7 @@ export default async function AppLinkPage() {
         id="main"
         className="flex min-h-[70vh] flex-col items-center justify-center px-6 py-20 text-center"
       >
-        <p className="text-muted text-caption-sm font-semibold tracking-[0.14em] uppercase">
-          {brand.greeting}
-        </p>
-
-        <h1 className="text-display-md font-display text-ink mt-4 font-semibold">
+        <h1 className="text-display-md font-display text-ink font-semibold">
           {heading}
         </h1>
 
@@ -142,7 +138,7 @@ export default async function AppLinkPage() {
         </p>
 
         {/*
-          `StoreBadges`' pill, restyled inline rather than imported — and the reason is
+          `StoreBadges`' buttons, restyled inline rather than imported — and the reason is
           behaviour, not bundle size. That component reads `brand.stores`, finds it empty,
           and therefore renders *buttons* that open the waitlist modal. On this page that
           is precisely backwards: the app it would invite you to wait for is the one this
@@ -195,8 +191,8 @@ function StoreLink({
       href={href}
       className={
         primary
-          ? "bg-ink hover:bg-obsidian focus-visible:ring-rausch text-title inline-flex h-12 items-center rounded-full px-6 font-semibold text-white transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:outline-none"
-          : "border-hairline text-ink hover:border-border-strong focus-visible:ring-rausch text-title inline-flex h-12 items-center rounded-full border px-6 font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:outline-none"
+          ? "bg-ink hover:bg-obsidian focus-visible:ring-rausch text-title inline-flex h-12 items-center rounded-control px-6 font-semibold text-white transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:outline-none"
+          : "border-control text-ink hover:border-ink focus-visible:ring-rausch text-title inline-flex h-12 items-center rounded-control border px-6 font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:outline-none"
       }
     >
       {label}

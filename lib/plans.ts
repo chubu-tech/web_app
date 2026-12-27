@@ -8,7 +8,7 @@ import type { Feature, Plan } from "./entitlements";
  * the paywall sheet and `/business/plans` both read `PLAN_TIERS`, which is why they cannot
  * quote different numbers at the same owner.
  *
- * Prices are the final launch prices, set 2026-08-03 in `bddb23f`: **Nu 399 / 699 / 1,499**
+ * Prices are the final launch prices, set 2026-08-03 in `bddb23f` and repriced 2026-12-09: **Nu 999 / 2,499 / 4,499**
  * per month. **There is no free tier.** Basic is the entry price, not a giveaway, so nothing
  * in this app may describe any plan as free — the upstream file carries the same warning
  * because its own earlier version said "Free".
@@ -50,7 +50,7 @@ export const PLAN_TIERS: readonly PlanTier[] = [
     plan: "basic",
     name: "Basic",
     tagline: "Get listed and take bookings.",
-    priceLabel: "Nu 399/mo",
+    priceLabel: "Nu 999/mo",
     features: [
       { label: "Get listed & discoverable" },
       { label: "Online bookings" },
@@ -75,7 +75,7 @@ export const PLAN_TIERS: readonly PlanTier[] = [
     plan: "growth",
     name: "Growth",
     tagline: "Run your day and grow.",
-    priceLabel: "Nu 699/mo",
+    priceLabel: "Nu 2,499/mo",
     highlighted: true,
     /*
       **This list is wider than `plans_config.dart`'s Growth card, and deliberately.** Upstream
@@ -109,7 +109,7 @@ export const PLAN_TIERS: readonly PlanTier[] = [
     plan: "pro",
     name: "Pro",
     tagline: "Everything, for busy teams.",
-    priceLabel: "Nu 1,499/mo",
+    priceLabel: "Nu 4,499/mo",
     /*
       Two lines changed here on 2026-08-18, and both are corrections rather than edits.
 

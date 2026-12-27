@@ -50,11 +50,7 @@ export function SalonGrid({
   return (
     <ul className="gap-lg grid grid-cols-[repeat(auto-fill,minmax(268px,1fr))]">
       {businesses.map((b, i) => (
-        <li
-          key={b.id}
-          className="motion-safe:animate-card-in"
-          style={{ "--i": i, animationDelay: "calc(var(--i) * 45ms)" } as React.CSSProperties}
-        >
+        <li key={b.id}>
           <BusinessCard
             id={b.id}
             name={b.name}

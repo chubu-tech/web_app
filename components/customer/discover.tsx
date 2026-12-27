@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BusinessCard } from "@/components/ui/business-card";
@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Carousel } from "@/components/ui/carousel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icons, IconSize } from "@/components/ui/icons";
-import { SectionHeader } from "@/components/ui/section-header";
+import { SectionHeader, seeAllClass } from "@/components/ui/section-header";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet } from "@/components/ui/sheet";
 import { CUSTOMER_HOME } from "@/lib/auth";
 import { availableToday, presenceByBusiness } from "@/lib/available-today";
@@ -144,9 +145,6 @@ export function Discover({
     to anyone arriving on a shared `/discover?q=barber` link, and to every crawler.
   */
   const [query, setQuery] = useState(searchTerm);
-  // Open when the URL carries a term, or a shared `/discover?q=barber` link would show a
-  // narrowed list with the search box collapsed and no visible reason for it.
-  const [searchOpen, setSearchOpen] = useState(searchTerm.length > 0);
   const [filterOpen, setFilterOpen] = useState(false);
   const [productFilterOpen, setProductFilterOpen] = useState(false);
   /**
@@ -161,7 +159,6 @@ export function Discover({
    */
   const [expanded, setExpanded] = useState(false);
   const [fix, setFix] = useState<Fix | null>(null);
-  const searchInput = useRef<HTMLInputElement>(null);
   const location = fix?.coords ?? null;
 
   // The fix starts here, on mount — not lazily behind whichever section reads it
@@ -390,6 +387,27 @@ export function Discover({
    */
   const presence = useMemo(() => presenceByBusiness(availability), [availability]);
 
+  /**
+   * Which row owns the eager cover: the first non-empty row in the order below.
+   *
+   * Computed from the data the rows already take, so exactly one row passes `priority` and two
+   * preloaded covers never compete for one connection. Nearby is empty until a fix resolves, so
+   * the flag falls through to the next row that has something to draw.
+   */
+  const topRated5 = useMemo(() => topRated(inRange), [inRange]);
+  const priorityRow: "nearby" | "offers" | "topRated" | "recommended" | "available" | null =
+    nearby.length > 0
+      ? "nearby"
+      : offers.length > 0
+        ? "offers"
+        : topRated5.length > 0
+          ? "topRated"
+          : ranked.length > 0
+            ? "recommended"
+            : availableEntries.length > 0
+              ? "available"
+              : null;
+
   const active = filtersActive(filters);
   // Sections show on the default browse view; a live search shows just results.
   const showSections = q.length === 0;
@@ -481,7 +499,7 @@ export function Discover({
           normally. What it must not be is *keyword-stuffed*, which is why this is one
           plain descriptive sentence rather than a list of towns.
       */}
-      <div className="gap-sm mt-md flex items-center">
+      <div className="gap-sm mt-md flex flex-wrap items-center tablet:flex-nowrap">
         <h1 className="sr-only">
           {onProducts
             ? "Salon products to buy in Bhutan"
@@ -489,56 +507,63 @@ export function Discover({
               ? `Salons and barbers in Bhutan matching “${searchTerm}”`
               : "Find and book salons and barbers in Bhutan"}
         </h1>
-        <div
-          className="bg-surface-soft p-xxs flex flex-1 rounded-full tablet:max-w-[280px]"
-          role="tablist"
-          aria-label="Browse salons or products"
-        >
-          {(
-            [
-              ["salons", "Salons"],
-              ["products", "Products"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={(value === "products") === onProducts}
-              onClick={() => goToTab(value)}
-              className={cn(
-                "text-title min-h-10 flex-1 rounded-full font-medium transition-colors duration-[var(--duration-fast)]",
-                (value === "products") === onProducts
-                  ? "bg-canvas text-ink shadow-sm"
-                  : "text-muted hover:text-ink",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <IconToggle
-          icon={Icons.search}
-          label={onProducts ? "Search products" : "Search salons"}
-          pressed={searchOpen}
-          onClick={() => {
-            setSearchOpen((open) => {
-              if (open) setQuery("");
-              return !open;
-            });
-            // Focus after the field exists.
-            requestAnimationFrame(() => searchInput.current?.focus());
-          }}
+        <SegmentedControl
+          label="Browse salons or products"
+          labels={["Salons", "Products"]}
+          index={onProducts ? 1 : 0}
+          onChange={(i) => goToTab(i === 1 ? "products" : "salons")}
+          className="order-1 flex-1 tablet:w-[280px] tablet:flex-none"
         />
+        {/*
+          A real `<form>`, so Enter commits the search to the URL.
+
+          It is always on screen. It used to hide behind a magnifier toggle, which made the one
+          thing most visitors came to do an extra press away. Wrapping it in a form means the
+          keyboard's "Search" key and Enter both do the obvious thing, and the resulting
+          `/discover?q=…` is a link somebody can send to a friend or a crawler can follow.
+          `onSubmit` prevents the native GET because the term has to be merged with the filters
+          already in the URL rather than replacing them.
+
+          On a phone it takes its own full-width row under the switch; from `tablet` it sits on
+          the switch's row and takes the width the buttons leave.
+        */}
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            applySearch(query);
+          }}
+          className="border-control rounded-control gap-sm px-base focus-within:border-ink order-3 flex w-full items-center border focus-within:border-2 tablet:order-2 tablet:w-auto tablet:flex-1"
+        >
+          <Icons.search
+            className="text-ink shrink-0"
+            style={{ width: IconSize.sm, height: IconSize.sm }}
+            aria-hidden
+          />
+          <input
+            type="search"
+            name="q"
+            value={query}
+            onChange={(e) => {
+              const next = e.target.value;
+              setQuery(next);
+              // Emptying the box drops `?q=` immediately, including via the native "×"
+              // — which fires `change`, not `submit`, so waiting for a submit would leave
+              // the URL claiming a term the visitor has just removed.
+              if (next === "" && searchTerm !== "") applySearch("");
+            }}
+            placeholder={onProducts ? "Search products" : "Search salons & barbers"}
+            aria-label={onProducts ? "Search products" : "Search salons and barbers"}
+            className="text-body-md text-ink placeholder:text-muted min-h-12 min-w-0 flex-1 bg-transparent outline-none"
+          />
+        </form>
         {/* Scan, in the app's own position — an action beside search on the home surface
             (`customer_home.dart:72`). A `Link`, not a toggle: it goes to a route rather than
-            opening something here, and the camera has no business being on this page. Hidden
-            below `tablet` only if it ever crowds; at 390px this row is a segmented control plus
-            three 48px buttons, which fits. */}
+            opening something here, and the camera has no business being on this page. */}
         <Link
           href="/scan"
           aria-label="Scan a salon's queue QR"
-          className="text-ink hover:bg-surface-soft relative flex size-12 shrink-0 items-center justify-center rounded-full"
+          className="text-ink hover:bg-surface-soft order-2 relative flex size-12 shrink-0 items-center justify-center rounded-full tablet:order-3"
         >
           <Icons.qr style={{ width: IconSize.md, height: IconSize.md }} aria-hidden />
         </Link>
@@ -553,6 +578,7 @@ export function Discover({
             pressed={productFilterOpen}
             dot={productFilterIsActive(productFilter)}
             onClick={() => setProductFilterOpen(true)}
+            className="order-2 tablet:order-3"
           />
         ) : (
           <IconToggle
@@ -561,53 +587,10 @@ export function Discover({
             pressed={filterOpen}
             dot={active}
             onClick={() => setFilterOpen(true)}
-            className="desktop:hidden"
+            className="order-2 desktop:hidden tablet:order-3"
           />
         )}
       </div>
-
-      {/*
-        A real `<form>`, so Enter commits the search to the URL.
-
-        It was a bare input whose value never left the component. Wrapping it means the
-        keyboard's "Search" key and a press of Enter both do the obvious thing, and the
-        resulting `/discover?q=…` is a link somebody can send to a friend — or a crawler
-        can follow. `onSubmit` prevents the native GET navigation because the term has to
-        be merged with the filters already in the URL rather than replacing them.
-      */}
-      {searchOpen ? (
-        <form
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            applySearch(query);
-          }}
-          className="border-hairline shadow-card mt-sm gap-sm px-base flex items-center rounded-full border"
-        >
-          <Icons.search
-            className="text-ink shrink-0"
-            style={{ width: IconSize.sm, height: IconSize.sm }}
-            aria-hidden
-          />
-          <input
-            ref={searchInput}
-            type="search"
-            name="q"
-            value={query}
-            onChange={(e) => {
-              const next = e.target.value;
-              setQuery(next);
-              // Emptying the box drops `?q=` immediately, including via the native "×"
-              // — which fires `change`, not `submit`, so waiting for a submit would leave
-              // the URL claiming a term the visitor has just removed.
-              if (next === "" && searchTerm !== "") applySearch("");
-            }}
-            placeholder={onProducts ? "Search products" : "Search salons & barbers"}
-            aria-label={onProducts ? "Search products" : "Search salons and barbers"}
-            className="text-body-md text-ink placeholder:text-muted min-h-12 flex-1 bg-transparent outline-none"
-          />
-        </form>
-      ) : null}
 
       {onProducts ? (
         <div className="mt-lg">
@@ -627,7 +610,7 @@ export function Discover({
       <div className="gap-xl mt-lg flex items-start">
         {/* The filter rail, from 1128 up. Below that the same panel lives in a
             sheet — DESIGN.md's collapsing strategy, not two different forms. */}
-        <aside className="border-hairline-soft hidden w-[280px] shrink-0 rounded-lg border desktop:block">
+        <aside className="border-hairline-soft hidden w-[280px] shrink-0 rounded-md border desktop:block">
           <h2 className="text-display-sm text-ink px-base pt-base font-semibold">
             Filters
           </h2>
@@ -646,46 +629,40 @@ export function Discover({
                `gap-lg` (24px) is now the gap between cards. */
             <div className="gap-xxl mb-xxl flex flex-col">
               {/*
-                Offers, at the top of the page.
+                Order: Services, Nearby, Offers, Top rated, Recommended, Available today.
 
-                It sat fifth, between Nearby and Top rated, which is where a *browse* row
-                belongs and not where a promotion does: an offer is the one thing on Discover
-                with an expiry on it, so anything that pushes it below the fold is spending
-                the part of it that is perishable. It also renders **nothing at all** when no
-                salon has one — which is the majority state, 1 live offer platform-wide — so a
-                visitor with nothing on sale sees the browse open on Services exactly as
-                before, with no gap and no empty heading where this would have been.
+                The search and the category row come first because they are what a visitor
+                came to do; the salons near them are the first answer; promotions follow as a
+                break in the browse rather than a wall in front of it. Each row renders nothing
+                when it has nothing, so the order is only ever as long as the data is.
 
-                The banner is the section's own file; see `OffersRow` for why it is a banner
-                rather than a card and what each of its four animations is answering.
+                **`priority` goes to exactly one row** — the first non-empty one — because two
+                eager covers compete for one connection and neither arrives sooner. See
+                `priorityRow` above; Nearby is empty until a fix resolves, so the flag falls
+                through to whichever row has a card to draw.
               */}
-              <OffersRow offers={offers} priority />
               <ServicesRow
                 categories={categories}
                 selectedId={filters.categoryId}
                 onSelect={(id) => apply({ ...filters, categoryId: id })}
               />
-              {/*
-                The LCP element is whichever of these two draws first, so the eager flag
-                moves rather than being held by both — two preloaded covers compete for one
-                connection and neither arrives sooner. Offers takes it when there is an offer
-                to draw, because it is then the largest thing above the fold; Recommended
-                keeps it on every other load, which is most of them.
-              */}
-              <RecommendedRow ranked={ranked} priority={offers.length === 0} />
-              <NearbyRow nearby={nearby} />
+              <NearbyRow nearby={nearby} priority={priorityRow === "nearby"} />
+              <OffersRow offers={offers} priority={priorityRow === "offers"} />
               {/* `total` is every rated salon in the current set, so the row knows whether
                   its 5 are all of them — `topRated`'s own filter, applied twice rather than
                   guessed at from a length. */}
               <TopRatedRow
-                businesses={topRated(inRange)}
+                businesses={topRated5}
                 total={inRange.filter((b) => b.avgRating != null).length}
+                priority={priorityRow === "topRated"}
               />
-              {/* Last of the rows, as upstream has it: it is the most time-sensitive thing
-                  on the page and the one worth arriving at after the browse has failed to
-                  decide anything. Absent entirely for a signed-out visitor — the RPC is
-                  revoked from `anon`. */}
-              <AvailableTodayRow entries={availableEntries} total={availableTotal} />
+              <RecommendedRow ranked={ranked} priority={priorityRow === "recommended"} />
+              {/* Absent entirely for a signed-out visitor — the RPC is revoked from `anon`. */}
+              <AvailableTodayRow
+                entries={availableEntries}
+                total={availableTotal}
+                priority={priorityRow === "available"}
+              />
             </div>
           ) : null}
 
@@ -736,7 +713,7 @@ export function Discover({
                         type="button"
                         onClick={() => setExpanded((v) => !v)}
                         aria-expanded={expanded}
-                        className="text-caption text-rausch-cta px-sm hover:bg-rausch/10 inline-flex min-h-11 items-center justify-center rounded-full font-medium transition-colors duration-[var(--duration-fast)]"
+                        className={seeAllClass()}
                       >
                         {expanded ? "Show less" : `View all ${visible.length}`}
                       </button>
@@ -761,14 +738,8 @@ export function Discover({
               */}
               {showSections && !expanded ? (
                 <Carousel label="All salons">
-                  {visible.map((b, i) => (
-                    <li
-                      key={b.id}
-                      className="w-[240px] shrink-0 snap-start motion-safe:animate-card-in tablet:w-[264px]"
-                      style={
-                        { "--i": i, animationDelay: "calc(var(--i) * 45ms)" } as React.CSSProperties
-                      }
-                    >
+                  {visible.map((b) => (
+                    <li key={b.id} className="w-[240px] shrink-0 snap-start tablet:w-[264px]">
                       <SalonCard b={b} />
                     </li>
                   ))}
@@ -792,14 +763,8 @@ export function Discover({
                   exactly.
                 */
                 <ul className="gap-lg grid grid-cols-[repeat(auto-fill,minmax(268px,1fr))]">
-                  {visible.map((b, i) => (
-                    <li
-                      key={b.id}
-                      className="motion-safe:animate-card-in"
-                      style={
-                        { "--i": i, animationDelay: "calc(var(--i) * 45ms)" } as React.CSSProperties
-                      }
-                    >
+                  {visible.map((b) => (
+                    <li key={b.id}>
                       <SalonCard b={b} />
                     </li>
                   ))}
@@ -822,7 +787,7 @@ export function Discover({
               {showSections ? (
                 <Link
                   href="/salons"
-                  className="text-caption text-rausch-cta px-sm hover:bg-rausch/10 mt-base gap-xs inline-flex min-h-11 items-center rounded-full font-medium transition-colors duration-[var(--duration-fast)]"
+                  className={`${seeAllClass()} mt-base gap-xs`}
                 >
                   See all salons, sorted
                   <Icons.forward

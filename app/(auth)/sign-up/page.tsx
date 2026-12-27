@@ -18,7 +18,6 @@ export default async function SignUpPage({
   if (account.state === "registered") redirect(target);
 
   return (
-    // The intro line is AuthForm's: it changes with the form ("Use email instead" is sign-in only).
     <AuthForm mode="sign-up" next={target} />
   );
 }
