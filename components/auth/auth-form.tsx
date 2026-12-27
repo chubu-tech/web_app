@@ -5,8 +5,21 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icons, IconSize } from "@/components/ui/icons";
-import { friendlyAuthError, homeForRole, type Role } from "@/lib/auth";
-import { DEFAULT_NEXT, safeNext } from "@/lib/next-path";
+import { EmailCodeForm } from "@/components/auth/email-code-form";
+import { FormNote } from "@/components/auth/form-note";
+import { landAfterAuth } from "@/components/auth/land-after-auth";
+import { friendlyAuthError, type Role } from "@/lib/auth";
+import {
+  EMAIL_SEND_FAILED,
+  EMAIL_TAKEN,
+  isEmailNotConfirmed,
+  isEmailSentRecently,
+  isTakenSignUp,
+  resendSignUpEmail,
+  verifySignUpEmail,
+} from "@/lib/email-verification";
+import { safeNext } from "@/lib/next-path";
+import { sendPasswordReset } from "@/lib/password-reset";
 import { createClient } from "@/lib/supabase/client";
 import { Field, FieldIcon } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
@@ -71,6 +84,14 @@ export function AuthForm({
     password?: string | null;
   }>({});
 
+  /*
+    Set once Supabase has emailed a code to this address; the form gives way to the code step.
+    `newPassword` is true after a sign-up — see `verifySignUpEmail` for why that matters.
+  */
+  const [awaitingCode, setAwaitingCode] = useState<{ email: string; newPassword: boolean } | null>(
+    null,
+  );
+
   const signUp = mode === "sign-up";
   const target = safeNext(next);
 
@@ -119,16 +140,15 @@ export function AuthForm({
         });
         if (signUpError) throw signUpError;
 
-        // With "Confirm email" on — which this project has — sign-up returns no
-        // session. Say what actually has to happen next rather than claiming
-        // success and landing them somewhere that still treats them as a stranger.
+        if (isTakenSignUp(data)) {
+          setBusy(false);
+          setError(EMAIL_TAKEN);
+          return;
+        }
+        // "Confirm email" is on: the account waits for the code Supabase just mailed.
         if (!data.session) {
           setBusy(false);
-          // An owner's next step is not a customer's — they have a shop to add before
-          // the console has anything in it — and this note is the last thing they read
-          // before leaving for their inbox.
-          const then = role === "owner" ? " to add your salon" : "";
-          setInfo(`Account created. Check ${email.trim()} to confirm, then sign in${then}.`);
+          setAwaitingCode({ email: email.trim(), newPassword: true });
           return;
         }
       } else {
@@ -136,6 +156,16 @@ export function AuthForm({
           email: email.trim(),
           password,
         });
+        if (signInError && isEmailNotConfirmed(signInError)) {
+          // The password was right; only the address was never proved. Mail a fresh code. "One
+          // a minute" means one went out moments ago, so the code step is still the answer.
+          await resendSignUpEmail(supabase, email).catch((caught) => {
+            if (!isEmailSentRecently(caught)) throw caught;
+          });
+          setBusy(false);
+          setAwaitingCode({ email: email.trim(), newPassword: false });
+          return;
+        }
         if (signInError) throw signInError;
       }
 
@@ -144,6 +174,38 @@ export function AuthForm({
       setBusy(false);
       setError(friendlyAuthError(caught));
     }
+  }
+
+  async function forgot() {
+    const problem = emailError(email);
+    setFieldErrors({ email: problem });
+    setError(null);
+    setInfo(null);
+    if (problem) return;
+    setBusy(true);
+    try {
+      await sendPasswordReset(createClient(), email);
+      // Said the same way whether or not the address has an account.
+      setInfo("If that email has an account, a reset link is on its way.");
+    } catch (caught) {
+      setError(friendlyAuthError(caught, EMAIL_SEND_FAILED));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (awaitingCode) {
+    return (
+      <EmailCodeForm
+        email={awaitingCode.email}
+        onVerify={async (code) => {
+          await verifySignUpEmail(createClient(), { ...awaitingCode, code, password });
+          await landAfterAuth(router, target);
+        }}
+        onResend={() => resendSignUpEmail(createClient(), awaitingCode.email)}
+        onChangeEmail={() => setAwaitingCode(null)}
+      />
+    );
   }
 
   return (
@@ -208,10 +270,21 @@ export function AuthForm({
         }
       />
 
+      {signUp ? null : (
+        <button
+          type="button"
+          onClick={() => void forgot()}
+          disabled={busy}
+          className="text-body-sm text-rausch-cta min-h-12 self-end font-medium underline"
+        >
+          Forgot password?
+        </button>
+      )}
+
       {signUp ? <RolePicker value={role} onChange={setRole} /> : null}
 
-      {error ? <Note kind="error">{error}</Note> : null}
-      {info ? <Note kind="success">{info}</Note> : null}
+      {error ? <FormNote kind="error">{error}</FormNote> : null}
+      {info ? <FormNote kind="success">{info}</FormNote> : null}
 
       <Button type="submit" busy={busy} fullWidth className="mt-sm">
         {signUp ? "Create account" : "Sign in"}
@@ -247,42 +320,6 @@ export function AuthForm({
       </p>
     </form>
   );
-}
-
-/**
- * Where a freshly signed-in user belongs.
- *
- * **An explicit `?next=` wins; the role decides the default.** Someone who signed in
- * halfway through a booking gets their booking back, whatever their role — that is the
- * whole reason `next` exists, and an owner who followed a link to a salon page meant to
- * go there. Only when `next` is the bare default does the role choose, which is what
- * makes a plain sign-in land an owner on `/business` instead of Discover.
- *
- * `router.refresh()` is required either way: role resolution happens in a server
- * component (`lib/session.ts`), so the shell has to re-render against the new cookie
- * before the navigation, or the owner nav renders for the previous session.
- */
-async function landAfterAuth(
-  router: ReturnType<typeof useRouter>,
-  target: string,
-) {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  let destination = target;
-  if (user && target === DEFAULT_NEXT) {
-    const { data } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-    destination = homeForRole((data?.role as Role | undefined) ?? "customer");
-  }
-
-  router.refresh();
-  router.replace(destination);
 }
 
 /**
@@ -364,33 +401,5 @@ function RolePicker({
         })}
       </div>
     </fieldset>
-  );
-}
-
-function Note({
-  kind,
-  children,
-}: {
-  kind: "error" | "success";
-  children: React.ReactNode;
-}) {
-  const Icon = kind === "error" ? Icons.error : Icons.info;
-  return (
-    <p
-      role={kind === "error" ? "alert" : "status"}
-      className={cn(
-        "text-body-sm p-md gap-sm flex items-start rounded-sm",
-        kind === "error"
-          ? "bg-error-soft text-error-text"
-          : "bg-success-soft text-success-text",
-      )}
-    >
-      <Icon
-        className="mt-0.5 shrink-0"
-        style={{ width: IconSize.xs, height: IconSize.xs }}
-        aria-hidden
-      />
-      {children}
-    </p>
   );
 }

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icons, IconSize } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
+import { EmailCodeForm } from "@/components/auth/email-code-form";
 import {
   GUEST_ACTIONS,
   resumeUpgrade,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { resendGuestEmail, verifyGuestEmail } from "@/lib/email-verification";
 import { emailError, nameError, newPasswordError } from "@/lib/credentials";
 
 /**
@@ -129,7 +131,7 @@ export function GuestWall({
         madeAccount == null ? `Create an account to ${GUEST_ACTIONS[action]}` : "One more step"
       }
     >
-      <form onSubmit={create} className="p-base gap-base flex flex-col">
+      <div className="p-base gap-base flex flex-col">
         <div className="flex flex-col items-center text-center">
           <span className="bg-surface-soft flex size-16 items-center justify-center rounded-full">
             <Icons.person
@@ -141,12 +143,14 @@ export function GuestWall({
           <p className="text-body-sm text-muted mt-md">
             {madeAccount == null
               ? "It takes a moment, and you keep everything you've saved so far."
-              : "Your account is made — we just need this browser signed in to it."}
+              : madeAccount === "awaitingEmailConfirmation"
+                ? "Confirm your email and you can carry on where you were."
+                : "Your account is made — we just need this browser signed in to it."}
           </p>
         </div>
 
         {madeAccount == null ? (
-          <>
+          <form onSubmit={create} className="gap-base flex flex-col">
             {/*
               **No longer "Optional".** The salon sees this name on the booking — and until
               `20260902000004` it was the *only* way it reached `profiles` at all, because
@@ -178,42 +182,43 @@ export function GuestWall({
               hint="At least 8 characters, with a letter and a number"
               required
             />
-          </>
-        ) : null}
-
-        {error ? (
-          <p role="alert" className="text-body-sm text-error-text">
-            {error}
-          </p>
+            {error ? (
+              <p role="alert" className="text-body-sm text-error-text">
+                {error}
+              </p>
+            ) : null}
+            <Button type="submit" busy={busy} fullWidth>
+              Create account
+            </Button>
+          </form>
         ) : null}
 
         {madeAccount === "awaitingEmailConfirmation" ? (
-          <p role="status" className="text-body-sm text-body">
-            Account created. Confirm your address from the email we sent to{" "}
-            <strong className="text-ink font-medium">{email.trim()}</strong>, then tap Continue.
-          </p>
+          <EmailCodeForm
+            email={email.trim()}
+            onVerify={async (code) =>
+              settle(await verifyGuestEmail(createClient(), { email, code, fullName }))
+            }
+            onResend={() => resendGuestEmail(createClient(), email)}
+            onChangeEmail={() => setMadeAccount(null)}
+          />
         ) : null}
         {madeAccount === "sessionStale" ? (
-          /*
-            Not phrased as a failure to create the account, because the account exists. What
-            failed is this browser proving it — and the fix is one more tap, not a second
-            sign-up.
-          */
-          <p role="alert" className="text-body-sm text-error-text">
-            Your account is ready, but this browser couldn&apos;t finish signing you in. Tap
-            Continue to try again.
-          </p>
+          <>
+            {/*
+              Not phrased as a failure to create the account, because the account exists. What
+              failed is this browser proving it — and the fix is one more tap, not a second
+              sign-up.
+            */}
+            <p role="alert" className="text-body-sm text-error-text">
+              Your account is ready, but this browser couldn&apos;t finish signing you in. Tap
+              Continue to try again.
+            </p>
+            <Button type="button" busy={busy} fullWidth onClick={() => void check()}>
+              Continue
+            </Button>
+          </>
         ) : null}
-
-        {madeAccount == null ? (
-          <Button type="submit" busy={busy} fullWidth>
-            Create account
-          </Button>
-        ) : (
-          <Button type="button" busy={busy} fullWidth onClick={() => void check()}>
-            Continue
-          </Button>
-        )}
 
         <p className="text-body-sm text-muted text-center">
           Already have an account?{" "}
@@ -225,7 +230,7 @@ export function GuestWall({
         <Button variant="quiet" fullWidth onClick={onClose} disabled={busy}>
           {madeAccount == null ? "Keep looking around" : "Not now"}
         </Button>
-      </form>
+      </div>
     </Sheet>
   );
 }

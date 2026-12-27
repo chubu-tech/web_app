@@ -166,11 +166,13 @@ export async function upgradeGuest(
     };
   }
 
-  const { error } = await supabase.auth.updateUser({
-    email,
-    password,
-    data: fullName ? { full_name: fullName } : undefined,
-  });
+  const data = fullName ? { full_name: fullName } : undefined;
+  let { error } = await supabase.auth.updateUser({ email, password, data });
+  if (error && (error.code === "same_password" || /different from the old/i.test(error.message))) {
+    // Second try after "Change email": the password was stored the first time round, and
+    // Supabase refuses to set the one it already has.
+    ({ error } = await supabase.auth.updateUser({ email, data }));
+  }
   if (error) {
     return { ok: false, outcome: "sessionStale", error: friendlyAuthError(error) };
   }
@@ -226,7 +228,11 @@ export async function resumeUpgrade(supabase: SupabaseClient): Promise<GuestUpgr
  * five failures people actually hit — a shared, well-judged mapping is worth more
  * than each surface inventing its own.
  */
-export function friendlyAuthError(error: unknown): string {
+export function friendlyAuthError(
+  error: unknown,
+  /** What to say when nothing below matches. */
+  fallback = "Something went wrong. Please try again.",
+): string {
   const s = String(
     typeof error === "object" && error !== null && "message" in error
       ? (error as { message: unknown }).message
@@ -270,7 +276,14 @@ export function friendlyAuthError(error: unknown): string {
   if (s.includes("network") || s.includes("socket") || s.includes("timed out")) {
     return "Network trouble — check your connection and try again.";
   }
-  return "Something went wrong. Please try again.";
+  if (s.includes("rate limit") || s.includes("too many requests") || s.includes("for security purposes")) {
+    return "Too many attempts just now. Please wait a few minutes and try again.";
+  }
+  // GoTrue's 500 when its mailer fails: "Error sending confirmation email" and its siblings.
+  if (s.includes("error sending")) {
+    return "We couldn't send the email right now. Please try again later.";
+  }
+  return fallback;
 }
 
 /**
