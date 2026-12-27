@@ -47,8 +47,8 @@ export const OWNER_ERROR = {
    */
   /**
    * `create_business` refused because the caller is a guest. A guest has a uid, so the
-   * insert-shaped check would have passed — what it has no is an email the moderation queue
-   * could reach them on.
+   * insert-shaped check would have passed — what it has not got is a real account the
+   * moderation queue could reach.
    */
   guestRefused: "P0003",
   /**
@@ -142,7 +142,7 @@ const FALLBACK: Record<OwnerAction, string> = {
   enableCatalogService: "Couldn't update.",
   createStaff: "Couldn't add staff.",
   saveStaff: "Some changes couldn't be saved — please try again.",
-  inviteStaff: "Couldn't send that invite. Check the email and try again.",
+  inviteStaff: "Couldn't send that invite. Check the number and try again.",
   unlinkStaff: "Couldn't unlink.",
   saveStaffPay: "Couldn't save pay.",
   recordPayment: "Couldn't record that payment. Please try again.",
@@ -241,7 +241,8 @@ export function ownerErrorMessage(action: OwnerAction, error: unknown): string {
   }
 
   if (code === OWNER_ERROR.guestRefused) {
-    return "Create an account with your email before listing a salon.";
+    // The server's own 1.9.0 wording: no email in it, because new accounts have none.
+    return "Create an account before listing a salon.";
   }
   if (code === OWNER_ERROR.invalidArgument) {
     // The server names which value it refused, and it is the only party that knows.

@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import { fetchAvailability } from "./api/booking";
 import { isNetworkFailure } from "./api/booking-errors";
-import { ensureGuestSession, upgradeGuest } from "./auth";
+import { ensureGuestSession } from "./auth";
+import { C_NO_SESSION, phoneAuthErrorMessage, startPhoneVerification } from "./phone-auth";
 
 /**
  * A signed-out visitor could not book on the website: `compute_availability` is
@@ -48,7 +49,13 @@ function fakeClient(opts: { signedIn?: boolean; anonFails?: boolean } = {}) {
       ? { data: [], error: null }
       : { data: null, error: { code: "42501", message: "permission denied for function compute_availability" } };
   });
-  const client = { auth, rpc } as unknown as SupabaseClient;
+  const functions = {
+    invoke: vi.fn(async () => {
+      calls.push("ticket");
+      return { data: { ok: true }, error: null };
+    }),
+  };
+  const client = { auth, rpc, functions } as unknown as SupabaseClient;
   return { client, auth, rpc, calls };
 }
 
@@ -89,19 +96,20 @@ describe("ensureGuestSession", () => {
   });
 });
 
-describe("upgradeGuest with no session yet", () => {
-  it("creates the guest first, then turns it into the account", async () => {
+describe("the wall's phone upgrade with no session yet", () => {
+  const args = { phone: "+97517123456", captchaToken: "tok", installId: "inst" };
+
+  it("creates the guest first, then asks for the code", async () => {
     const { client, calls } = fakeClient();
-    const result = await upgradeGuest(client, "a@b.test", "password123");
-    expect(result).toEqual({ ok: true, outcome: "ready" });
-    expect(calls.indexOf("signInAnonymously")).toBeLessThan(calls.indexOf("updateUser"));
+    await startPhoneVerification(client, args);
+    expect(calls.filter((c) => c !== "getUser")).toEqual(["signInAnonymously", "ticket", "updateUser"]);
   });
 
-  it("says so in plain words when no guest session can be started", async () => {
-    const { client, auth } = fakeClient({ anonFails: true });
-    const result = await upgradeGuest(client, "a@b.test", "password123");
-    expect(result.ok).toBe(false);
-    expect(result.error).toBe("Couldn't start your account just now. Please try again.");
+  it("says so in plain words when no guest session can be started, and spends no ticket", async () => {
+    const { client, auth, calls } = fakeClient({ anonFails: true });
+    const caught = await startPhoneVerification(client, args).catch((e) => e);
+    expect(phoneAuthErrorMessage(caught, { addingToAccount: true })).toBe(C_NO_SESSION);
+    expect(calls).not.toContain("ticket");
     expect(auth.updateUser).not.toHaveBeenCalled();
   });
 });

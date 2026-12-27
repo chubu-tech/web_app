@@ -191,7 +191,7 @@ const TOPICS: { q: string; a: string; href?: string; cta?: string }[] = [
   },
   {
     q: "How do I delete my account?",
-    a: "From your profile, at the bottom. It removes your sign-in and your personal details permanently and frees the email for reuse. Past bookings and reviews stay with the salon as its business record, with your name removed.",
+    a: "From your profile, at the bottom. It removes your sign-in and your personal details permanently and frees your mobile number for reuse. Past bookings and reviews stay with the salon as its business record, with your name removed.",
     href: "/profile",
     cta: "My profile",
   },

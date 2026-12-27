@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { formatPhoneForDisplay } from "../phone-auth";
 
 /**
  * The staff-invite handshake — asking someone before making them your stylist.
@@ -59,6 +60,8 @@ export type PendingInvite = {
   address: string;
   /** Which of the two [address] is. */
   channel: "email" | "phone";
+  /** What the card prints: the email, or the number as `+975 17 12 34 56`. */
+  label: string;
   createdAt: Date;
   expiresAt: Date;
 };
@@ -72,19 +75,42 @@ export function pendingInviteFromRow(row: Record<string, unknown>): PendingInvit
   const email = typeof row.email === "string" && row.email.trim() !== "" ? row.email : null;
   const phone = typeof row.phone === "string" && row.phone.trim() !== "" ? row.phone : null;
   const channel = email === null && phone !== null ? "phone" : "email";
+  const address = (channel === "phone" ? phone : email) ?? "";
   return {
     id: row.id as string,
     email,
     phone,
-    address: (channel === "phone" ? phone : email) ?? "",
+    address,
     channel,
+    label: channel === "phone" && address ? formatPhoneForDisplay(address) : address,
     createdAt: new Date(row.created_at as string),
     expiresAt: new Date(row.expires_at as string),
   };
 }
 
 /**
+ * Invite a Bhutan mobile number to a chair — **how every new invite goes since 1.9.0**
+ * (spec 2026-12-23 §5.5). `phone` is E.164 (`toE164`). The invitee signs in with that number
+ * and accepts. Same constant answer as the email RPC, for the same reason (see above).
+ */
+export async function createStaffPhoneInvite(
+  supabase: SupabaseClient,
+  staffId: string,
+  phone: string,
+): Promise<void> {
+  const { error } = await supabase.rpc("create_staff_phone_invite", {
+    p_staff_id: staffId,
+    p_phone: phone,
+  });
+  if (error) throw error;
+}
+
+/**
  * Invite an email address to a chair.
+ *
+ * **No longer called from this app** (new invites go by phone), and kept because the RPC
+ * stays for older app builds; pending email invites still display and can still be accepted
+ * by an email sign-in.
  *
  * Resolves whether or not that address belongs to anyone — see above. The caller must
  * not branch on the result.

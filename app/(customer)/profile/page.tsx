@@ -3,11 +3,13 @@ import Link from "next/link";
 import { readySecondary } from "@/components/customer/destinations";
 import { ProfileEditor } from "@/components/customer/profile-editor";
 import { DeleteAccountCard } from "@/components/auth/delete-account";
+import { VerifyMobileRow } from "@/components/auth/add-phone";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icons, IconSize } from "@/components/ui/icons";
 import { fetchMyProfile } from "@/lib/api/profile";
+import { verifiedPhoneOf } from "@/lib/phone-prompt";
 import { getAccount } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { THIMPHU_TZ } from "@/lib/time";
@@ -85,13 +87,14 @@ export default async function ProfilePage() {
           phone: profile?.phone ?? null,
           avatarUrl: profile?.avatarUrl ?? null,
         }}
-        email={account.user.email ?? null}
       />
 
-      <dl className="mt-lg border-hairline-soft divide-hairline-soft divide-y border-y">
-        {account.user.email ? (
-          <Fact icon={Icons.mail} label="Email" value={account.user.email} />
-        ) : null}
+      {/* How this account signs in: its verified number, or "Verify" when it has none. */}
+      <div className="mt-lg border-hairline-soft border-t">
+        <VerifyMobileRow phone={verifiedPhoneOf(account.user)} />
+      </div>
+
+      <dl className="border-hairline-soft divide-hairline-soft divide-y border-y">
         <Fact
           icon={Icons.person}
           label="Account type"

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PhoneBanner } from "@/components/auth/add-phone";
 import { GuideLauncher } from "@/components/guide/guide-launcher";
 import { OwnerHeader } from "@/components/owner/owner-nav";
 import { SalonSwitcher } from "@/components/owner/salon-switcher";
@@ -7,6 +8,8 @@ import { unreadNotificationCount } from "@/lib/api/notifications";
 import { fetchOwnerConversations } from "@/lib/api/owner-back-office";
 import { unreadThreadCount } from "@/lib/chat-logic";
 import { getOwnerContext } from "@/lib/owner/context";
+import { phoneBannerShown } from "@/lib/phone-prompt";
+import { getAccount } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -63,6 +66,8 @@ export default async function OwnerLayout({
       : Promise.resolve([]),
   ]);
   const unreadMessages = unreadThreadCount(conversations, userId);
+  // `getAccount` is memoised, and `getOwnerContext` has already resolved it.
+  const account = await getAccount();
 
   return (
     /*
@@ -97,6 +102,10 @@ export default async function OwnerLayout({
         It renders nothing when there is no salon yet, so `NoSalonYet` below is the only
         thing that states that case.
       */}
+      {/* Until the owner has a verified mobile (spec 2026-12-23 §5.3). Never dismissible,
+          never a wall: the console works underneath it. */}
+      {phoneBannerShown(account.user) ? <PhoneBanner /> : null}
+
       <SalonSwitcher active={active} businesses={businesses} />
 
       {/* `id="main"` — the root layout's skip link targets it on every route. */}
